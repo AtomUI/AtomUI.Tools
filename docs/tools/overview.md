@@ -4,6 +4,6 @@
 版本化格式与协议（配置 schema、源文档树契约、目标库布局）由 [Reference](../reference/overview.md) 拥有，
 本文只链接不复述。工程级通用规则见 [工程规范](../engineering/overview.md)；过程记录见 `docs/superpowers/`。
 
-| 工具 | 对应源码项目 | 设计文档 |
-|---|---|---|
-| LLMS 文档生成器 | `src/AtomUI.Docs.LLMsGenerator` | [llms-generator/overview.md](llms-generator/overview.md) |
+| 工具 | 对应源码项目 | dotnet tool | 设计文档 |
+|---|---|---|---|
+| LLMS 文档生成器 | `src/AtomUI.Tools.LLMsGenerator` | `atomui-llms-gen`（包 `AtomUI.Tools.LLMsGenerator`） | [llms-generator/overview.md](llms-generator/overview.md) |

@@ -1,15 +1,14 @@
 <Project>
+    <!-- 共享包元数据：所有可打包项目通用。工具专属的 Title / Description /
+         ToolCommandName / 图标与 README 由各工具 csproj 自行声明并覆盖。 -->
     <PropertyGroup>
         <PackageId>$(MSBuildProjectName)</PackageId>
-        <Title>AtomUI.Tools</Title>
         <Author>Qinware Technologies Ltd.</Author>
         <Authors>$(Author)</Authors>
-        <Description>Helper tooling for the AtomUI ecosystem.</Description>
-        <PackageTags>avalonia;AtomUI;tools</PackageTags>
         <ProjectUrl>https://qinware.com</ProjectUrl>
         <RepositoryUrl>https://github.com/AtomUI/AtomUI.Tools</RepositoryUrl>
         <Company>Qinware Technologies Ltd.</Company>
         <Copyright>Copyright ©2018-2026, Qinware Technologies Co.,Ltd., All Rights Reserved.</Copyright>
-        <Version>$(AtomUIToolsVersion)</Version>
+        <Version Condition="'$(Version)' == ''">$(AtomUIToolsVersion)</Version>
     </PropertyGroup>
 </Project>

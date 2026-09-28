@@ -1,6 +1,6 @@
 # LLMS 文档生成器
 
-LLMS 文档生成器（`src/AtomUI.Docs.LLMsGenerator`）是确定性文档工具，服务整个 AtomUI 生态：把任意生态项目
+LLMS 文档生成器（`src/AtomUI.Tools.LLMsGenerator`）是确定性文档工具，服务整个 AtomUI 生态：把任意生态项目
 已维护好的源文档、Gallery 示例和源码索引转换为面向 AI 编程工具消费的 LLMS 文档，写入专门的 LLMS 库。
 它不是运行时库、不是 Roslyn source generator，也不是 AI 内容总结器。
 
@@ -13,7 +13,7 @@ LLMS 文档生成器（`src/AtomUI.Docs.LLMsGenerator`）是确定性文档工�
 ## 命令
 
 ```text
-AtomUI.Docs.LLMsGenerator <command> <sourceRoot> <targetRoot> [--config <relative-config-path>]
+atomui-llms-gen <command> <sourceRoot> <targetRoot> [--config <relative-config-path>]
 ```
 
 | 参数 | 说明 |
@@ -25,9 +25,30 @@ AtomUI.Docs.LLMsGenerator <command> <sourceRoot> <targetRoot> [--config <relativ
 
 退出码：0 成功；1 参数错误、配置错误或校验失败（诊断输出到 stderr）。
 
+安装为 dotnet tool 后：
+
 ```bash
-dotnet run --project src/AtomUI.Docs.LLMsGenerator/AtomUI.Docs.LLMsGenerator.csproj -- generate <sourceRoot> <targetRoot>
+atomui-llms-gen generate <sourceRoot> <targetRoot>
 ```
+
+开发态直接运行：
+
+```bash
+dotnet run --project src/AtomUI.Tools.LLMsGenerator/AtomUI.Tools.LLMsGenerator.csproj -- generate <sourceRoot> <targetRoot>
+```
+
+## dotnet tool 发布
+
+- 包 ID `AtomUI.Tools.LLMsGenerator`，命令名 `atomui-llms-gen`（`PackAsTool` + `ToolCommandName`），
+  版本来自 `build/Versions.props` 的 `LLMsGeneratorVersion`（按工具独立发版）。
+- 包随附 `LICENSE`（LGPL-3.0）、`resources/logo.png` 图标与 `README.nuget.md`。
+- 打包：`dotnet pack src/AtomUI.Tools.LLMsGenerator/AtomUI.Tools.LLMsGenerator.csproj -c Release`，
+  产物在 `.artifacts/Nuget/Release/`。
+- 本地自测：`dotnet tool install --global --add-source .artifacts/Nuget/Release AtomUI.Tools.LLMsGenerator`，
+  用 fixture 源跑 `atomui-llms-gen generate`，测完 `dotnet tool uninstall` 或 `dotnet tool update`。
+- 消费仓库用本地工具清单锁定版本：`dotnet new tool-manifest` + `dotnet tool install`，CI `dotnet tool restore`。
+- 发布到 nuget.org：`dotnet nuget push`；CI 手动触发工作流（待建）沿用 AtomUI 仓库
+  release 工作流形态（`workflow_dispatch` + 显式发布开关 + 最小权限）。
 
 ## 内部模块
 
@@ -59,13 +80,13 @@ verify:   解析 CLI → 内存重新生成全部产物 → 校验目标库文�
 
 ## 测试与验证
 
-测试项目 `tests/AtomUI.Docs.LLMsGenerator.Tests/` 使用合成 fixture（`fixtures/` 下两个假项目：桌面中文项目 +
+测试项目 `tests/AtomUI.Tools.LLMsGenerator.Tests/` 使用合成 fixture（`fixtures/` 下两个假项目：桌面中文项目 +
 英文最小项目），不依赖任何真实生态项目文档树。覆盖配置校验（含旧版本拒绝）、控件发现、路径形态、Reader 全链路、
 Gallery 抽取、生成物章节契约、聚合与库级索引、校验通过/失败路径、CLI 参数解析、多项目共库隔离与
 基准对齐（项目索引与聚合节结构同 AtomUI OSS 现行产物，且无源文档树相对死链）。
 
 ```bash
-dotnet test tests/AtomUI.Docs.LLMsGenerator.Tests/AtomUI.Docs.LLMsGenerator.Tests.csproj --framework net10.0
+dotnet test tests/AtomUI.Tools.LLMsGenerator.Tests/AtomUI.Tools.LLMsGenerator.Tests.csproj --framework net10.0
 ```
 
 ## 维护不变量
