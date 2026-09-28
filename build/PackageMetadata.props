@@ -1,0 +1,15 @@
+<Project>
+    <PropertyGroup>
+        <PackageId>$(MSBuildProjectName)</PackageId>
+        <Title>AtomUI.Tools</Title>
+        <Author>Qinware Technologies Ltd.</Author>
+        <Authors>$(Author)</Authors>
+        <Description>Helper tooling for the AtomUI ecosystem.</Description>
+        <PackageTags>avalonia;AtomUI;tools</PackageTags>
+        <ProjectUrl>https://qinware.com</ProjectUrl>
+        <RepositoryUrl>https://github.com/AtomUI/AtomUI.Tools</RepositoryUrl>
+        <Company>Qinware Technologies Ltd.</Company>
+        <Copyright>Copyright ©2018-2026, Qinware Technologies Co.,Ltd., All Rights Reserved.</Copyright>
+        <Version>$(AtomUIToolsVersion)</Version>
+    </PropertyGroup>
+</Project>

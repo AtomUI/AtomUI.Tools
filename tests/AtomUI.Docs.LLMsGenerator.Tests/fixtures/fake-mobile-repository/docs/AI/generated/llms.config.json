@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 2,
+  "projectId": "AtomUI.Tools.FakeMobile",
+  "displayName": "AtomUI Tools Fake Mobile",
+  "defaultLanguage": "en",
+  "languages": ["en"],
+  "visibility": {
+    "default": "public",
+    "included": ["public"],
+    "excluded": ["internal", "private"]
+  },
+  "defaultPackage": "AtomUI.FakeMobile.Controls",
+  "defaultNamespace": "AtomUI.FakeMobile.Controls",
+  "defaultAxamlNamespace": "https://fake-mobile.atomui.net",
+  "controlSets": [
+    {
+      "id": "mobile",
+      "platform": "mobile",
+      "docsRoot": "docs/controls/mobile",
+      "galleryRoot": "gallery-mobile",
+      "sourceRoots": ["src"],
+      "categoryOrder": ["general"]
+    }
+  ]
+}

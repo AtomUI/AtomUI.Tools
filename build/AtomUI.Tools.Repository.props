@@ -1,0 +1,10 @@
+<Project>
+    <Import Project="$(MSBuildThisFileDirectory)Versions.props" />
+    <Import Project="$(MSBuildThisFileDirectory)ProjectDefaults.props" />
+    <Import Project="$(MSBuildThisFileDirectory)PackageMetadata.props" />
+    <Import Project="$(MSBuildThisFileDirectory)OutputPaths.props" />
+
+    <PropertyGroup>
+        <AtomUIToolsRepositoryBuild>true</AtomUIToolsRepositoryBuild>
+    </PropertyGroup>
+</Project>

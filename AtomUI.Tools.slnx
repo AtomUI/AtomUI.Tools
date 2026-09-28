@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/AtomUI.Docs.LLMsGenerator/AtomUI.Docs.LLMsGenerator.csproj" />
+  <Project Path="tests/AtomUI.Docs.LLMsGenerator.Tests/AtomUI.Docs.LLMsGenerator.Tests.csproj" />
+</Solution>

@@ -1,0 +1,16 @@
+<Project>
+    <PropertyGroup>
+        <PackageOutputPath>$(MSBuildThisFileDirectory)../.artifacts/Nuget/$(Configuration)</PackageOutputPath>
+        <OutputPathWithoutFramework>$(MSBuildThisFileDirectory)../.artifacts/bin/$(Configuration)</OutputPathWithoutFramework>
+        <OutputPath>$(OutputPathWithoutFramework)</OutputPath>
+        <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../.artifacts/$(MSBuildProjectName)/obj</BaseIntermediateOutputPath>
+        <IntermediateOutputPathWithoutFramework>$(BaseIntermediateOutputPath)</IntermediateOutputPathWithoutFramework>
+        <IntermediateOutputPath>$(BaseIntermediateOutputPath)/$(Configuration)</IntermediateOutputPath>
+
+        <AtomUIToolsTestResultsRoot Condition="'$(IsTestProject)' == 'true' and '$(AtomUIToolsTestResultsRoot)' == ''">$(MSBuildThisFileDirectory)../.artifacts/TestResults</AtomUIToolsTestResultsRoot>
+        <AtomUIToolsTestResultsDirectory Condition="'$(IsTestProject)' == 'true' and '$(AtomUIToolsTestResultsDirectory)' == ''">$(AtomUIToolsTestResultsRoot)/$(MSBuildProjectName)</AtomUIToolsTestResultsDirectory>
+        <VSTestResultsDirectory Condition="'$(IsTestProject)' == 'true' and '$(VSTestResultsDirectory)' == ''">$(AtomUIToolsTestResultsDirectory)</VSTestResultsDirectory>
+        <VSTestBlameHangDumpType Condition="'$(IsTestProject)' == 'true' and '$(VSTestBlameHang)' == 'true' and '$(VSTestBlameHangDumpType)' == ''">none</VSTestBlameHangDumpType>
+        <VSTestBlameCrashDumpType Condition="'$(IsTestProject)' == 'true' and '$(VSTestBlameCrash)' == 'true' and '$(VSTestBlameCrashDumpType)' == ''">none</VSTestBlameCrashDumpType>
+    </PropertyGroup>
+</Project>

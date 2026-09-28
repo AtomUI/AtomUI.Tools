@@ -1,0 +1,39 @@
+<Project>
+    <!-- https://github.com/dotnet/sdk/issues/22515 -->
+    <ItemGroup>
+        <None Remove="*.csproj.DotSettings" />
+    </ItemGroup>
+
+    <Target Name="AtomUIToolsCleanTestResultsBeforeRun"
+            BeforeTargets="VSTest"
+            Condition="'$(IsTestProject)' == 'true'">
+        <ItemGroup>
+            <_AtomUIToolsTestResultsDirectoryToCleanBeforeRun Include="$(MSBuildProjectDirectory)/TestResults"
+                                                              Condition="Exists('$(MSBuildProjectDirectory)/TestResults')" />
+            <_AtomUIToolsTestResultsDirectoryToCleanBeforeRun Include="$(AtomUIToolsTestResultsDirectory)"
+                                                              Condition="'$(AtomUIToolsTestResultsDirectory)' != '' and Exists('$(AtomUIToolsTestResultsDirectory)')" />
+        </ItemGroup>
+        <RemoveDir Directories="@(_AtomUIToolsTestResultsDirectoryToCleanBeforeRun)" />
+    </Target>
+
+    <Target Name="AtomUIToolsRejectPersistentVSTestDumps"
+            BeforeTargets="VSTest"
+            Condition="'$(IsTestProject)' == 'true'">
+        <Error Condition="'$(VSTestBlameHangDumpType)' == 'full' or '$(VSTestBlameHangDumpType)' == 'mini'"
+               Text="AtomUI.Tools test runs must not collect persistent VSTest hang dumps. Use --blame-hang-dump-type none or move dump collection outside the repository." />
+        <Error Condition="'$(VSTestBlameCrashDumpType)' == 'full' or '$(VSTestBlameCrashDumpType)' == 'mini'"
+               Text="AtomUI.Tools test runs must not collect persistent VSTest crash dumps. Use --blame-crash-dump-type none or move dump collection outside the repository." />
+    </Target>
+
+    <Target Name="AtomUIToolsCleanTestResultsAfterRun"
+            AfterTargets="VSTest"
+            Condition="'$(IsTestProject)' == 'true'">
+        <ItemGroup>
+            <_AtomUIToolsTestResultsDirectoryToCleanAfterRun Include="$(MSBuildProjectDirectory)/TestResults"
+                                                              Condition="Exists('$(MSBuildProjectDirectory)/TestResults')" />
+            <_AtomUIToolsTestResultsDirectoryToCleanAfterRun Include="$(AtomUIToolsTestResultsDirectory)"
+                                                             Condition="'$(AtomUIToolsTestResultsDirectory)' != '' and Exists('$(AtomUIToolsTestResultsDirectory)')" />
+        </ItemGroup>
+        <RemoveDir Directories="@(_AtomUIToolsTestResultsDirectoryToCleanAfterRun)" />
+    </Target>
+</Project>
