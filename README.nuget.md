@@ -34,7 +34,7 @@ atomui-llms-gen verify   <sourceRoot> <targetRoot> [--config <relative-config-pa
 
 退出码：0 成功；1 参数错误、配置错误或校验失败（诊断输出到 stderr）。
 
-源项目通过 `llms.config.json`（schemaVersion 2）声明文档树位置、语言与可见性；协议契约见
+源项目通过 `llms.config.json`（schemaVersion 1）声明文档树位置、语言与可见性；协议契约见
 [AtomUI.Tools 仓库](https://github.com/AtomUI/AtomUI.Tools)的 `docs/reference/llms/` 目录。
 
 ## 要求

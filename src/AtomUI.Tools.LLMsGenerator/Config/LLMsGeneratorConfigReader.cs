@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace AtomUI.Tools.LLMsGenerator.Config;
 
@@ -10,6 +11,37 @@ public static class LLMsGeneratorConfigReader
         PropertyNameCaseInsensitive = true,
         ReadCommentHandling = JsonCommentHandling.Skip
     };
+
+    public const int SupportedSchemaVersion = 1;
+
+    public static IReadOnlyList<LLMsForbiddenPattern> CompileForbiddenPatterns(
+        LLMsGeneratorConfig config,
+        string configPath)
+    {
+        var patterns = new List<LLMsForbiddenPattern>();
+        foreach (var entry in config.ForbiddenPatterns)
+        {
+            if (entry.Length != 2 || string.IsNullOrWhiteSpace(entry[0]) || string.IsNullOrWhiteSpace(entry[1]))
+            {
+                throw new InvalidOperationException(
+                    $"LLMS config '{configPath}' forbiddenPatterns entries must be non-empty [label, pattern] pairs.");
+            }
+
+            try
+            {
+                patterns.Add(new LLMsForbiddenPattern(
+                    entry[0],
+                    new Regex(entry[1], RegexOptions.IgnoreCase | RegexOptions.Compiled)));
+            }
+            catch (ArgumentException exception)
+            {
+                throw new InvalidOperationException(
+                    $"LLMS config '{configPath}' forbiddenPatterns pattern for '{entry[0]}' is invalid: {exception.Message}");
+            }
+        }
+
+        return patterns;
+    }
 
     public static LLMsGeneratorConfig Read(string configPath)
     {
@@ -36,11 +68,13 @@ public static class LLMsGeneratorConfigReader
 
     private static void Validate(LLMsGeneratorConfig config, string configPath)
     {
-        if (config.SchemaVersion != 2)
+        if (config.SchemaVersion != SupportedSchemaVersion)
         {
             throw new InvalidOperationException(
                 $"Unsupported LLMS config schemaVersion '{config.SchemaVersion}' in {configPath}.");
         }
+
+        _ = CompileForbiddenPatterns(config, configPath);
 
         Require(config.ProjectId, nameof(config.ProjectId), configPath);
         Require(config.DisplayName, nameof(config.DisplayName), configPath);

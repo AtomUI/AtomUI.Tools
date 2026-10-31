@@ -11,7 +11,7 @@ public class LLMsGeneratorConfigTests
     {
         var config = ReadTempConfig("""
         {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "projectId": "AtomUI.Tools.Fake",
           "displayName": "AtomUI Tools Fake Controls",
           "defaultLanguage": "cn",
@@ -25,6 +25,10 @@ public class LLMsGeneratorConfigTests
           "defaultNamespace": "AtomUI.Fake.Controls",
           "defaultAxamlNamespace": "https://fake.atomui.net",
           "relatedDocs": [["控件文档规范", "https://example.com/docs"]],
+          "forbiddenPatterns": [
+            ["外部项目名", "Ant\\s+Design|ant\\.design|antd"],
+            ["旧组件路径", "components/"]
+          ],
           "controlSets": [
             {
               "id": "desktop",
@@ -38,7 +42,7 @@ public class LLMsGeneratorConfigTests
         }
         """);
 
-        config.SchemaVersion.ShouldBe(2);
+        config.SchemaVersion.ShouldBe(1);
         config.ProjectId.ShouldBe("AtomUI.Tools.Fake");
         config.DisplayName.ShouldBe("AtomUI Tools Fake Controls");
         config.DefaultLanguage.ShouldBe("cn");
@@ -51,6 +55,9 @@ public class LLMsGeneratorConfigTests
         config.DefaultAxamlNamespace.ShouldBe("https://fake.atomui.net");
         config.RelatedDocs.Count.ShouldBe(1);
         config.RelatedDocs[0].ShouldBe(["控件文档规范", "https://example.com/docs"]);
+        config.ForbiddenPatterns.Count.ShouldBe(2);
+        config.ForbiddenPatterns[0].ShouldBe(["外部项目名", "Ant\\s+Design|ant\\.design|antd"]);
+        config.ForbiddenPatterns[1].ShouldBe(["旧组件路径", "components/"]);
         config.ControlSets.Count.ShouldBe(1);
         config.ControlSets[0].Id.ShouldBe("desktop");
         config.ControlSets[0].Platform.ShouldBe("desktop");
@@ -64,7 +71,7 @@ public class LLMsGeneratorConfigTests
     {
         Should.Throw<InvalidOperationException>(() => ReadTempConfig("""
         {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "projectId": "X",
           "displayName": "X",
           "defaultLanguage": "cn",
@@ -75,11 +82,11 @@ public class LLMsGeneratorConfigTests
     }
 
     [Fact]
-    public void ReaderRejectsLegacyAndUnsupportedSchemaVersions()
+    public void ReaderRejectsSchemaVersionTwoAndThree()
     {
         Should.Throw<InvalidOperationException>(() => ReadTempConfig("""
         {
-          "schemaVersion": 1,
+          "schemaVersion": 2,
           "projectId": "AtomUI.Desktop",
           "displayName": "AtomUI Desktop Controls",
           "defaultLanguage": "cn",
@@ -106,7 +113,7 @@ public class LLMsGeneratorConfigTests
     {
         Should.Throw<InvalidOperationException>(() => ReadTempConfig("""
         {
-          "schemaVersion": 2,
+          "schemaVersion": 1,
           "projectId": "X",
           "displayName": "X",
           "defaultLanguage": "cn",
@@ -117,6 +124,59 @@ public class LLMsGeneratorConfigTests
           "controlSets": [{ "id": "a", "platform": "desktop", "docsRoot": "docs" }]
         }
         """));
+    }
+
+    [Fact]
+    public void CompileForbiddenPatternsBuildsLabelledIgnoreCaseRegexes()
+    {
+        var config = ReadTempConfig("""
+        {
+          "schemaVersion": 1,
+          "projectId": "X",
+          "displayName": "X",
+          "defaultLanguage": "cn",
+          "languages": ["cn"],
+          "defaultPackage": "P",
+          "defaultNamespace": "N",
+          "defaultAxamlNamespace": "https://x",
+          "forbiddenPatterns": [["外部项目名", "Ant\\s+Design"], ["旧组件路径", "components/"]],
+          "controlSets": [{ "id": "a", "platform": "desktop", "docsRoot": "docs" }]
+        }
+        """);
+
+        var patterns = LLMsGeneratorConfigReader.CompileForbiddenPatterns(config, "unused-path");
+
+        patterns.Count.ShouldBe(2);
+        patterns[0].Label.ShouldBe("外部项目名");
+        patterns[0].Pattern.IsMatch("ANT DESIGN 风格").ShouldBeTrue();
+        patterns[1].Label.ShouldBe("旧组件路径");
+        patterns[1].Pattern.IsMatch("see components/button/index.md").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ReaderRejectsMalformedForbiddenPatterns()
+    {
+        Should.Throw<InvalidOperationException>(() => ReadTempConfig(ConfigJsonWithForbiddenPatterns(@"[[""外部项目名""]]")));
+        Should.Throw<InvalidOperationException>(() => ReadTempConfig(ConfigJsonWithForbiddenPatterns(@"[["""", ""antd""]]")));
+        Should.Throw<InvalidOperationException>(() => ReadTempConfig(ConfigJsonWithForbiddenPatterns(@"[[""坏正则"", ""(""]]")));
+    }
+
+    private static string ConfigJsonWithForbiddenPatterns(string forbiddenPatternsJson)
+    {
+        return """
+        {
+          "schemaVersion": 1,
+          "projectId": "X",
+          "displayName": "X",
+          "defaultLanguage": "cn",
+          "languages": ["cn"],
+          "defaultPackage": "P",
+          "defaultNamespace": "N",
+          "defaultAxamlNamespace": "https://x",
+          "forbiddenPatterns": __FORBIDDEN__,
+          "controlSets": [{ "id": "a", "platform": "desktop", "docsRoot": "docs" }]
+        }
+        """.Replace("__FORBIDDEN__", forbiddenPatternsJson);
     }
 
     private static LLMsGeneratorConfig ReadTempConfig(string json)

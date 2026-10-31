@@ -6,6 +6,11 @@ public static class ControlInventory
 {
     public const string DefaultLanguage = "cn";
 
+    public static string SanitizeProjectId(string projectId)
+    {
+        return string.Join("-", projectId.Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries));
+    }
+
     public static IReadOnlyList<ControlDocumentInfo> Discover(
         string repositoryRoot,
         LLMsControlSetConfig controlSet,

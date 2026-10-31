@@ -1,3 +1,4 @@
+using AtomUI.Tools.LLMsGenerator.Catalog;
 using AtomUI.Tools.LLMsGenerator.Config;
 using AtomUI.Tools.LLMsGenerator.Reader;
 
@@ -5,16 +6,11 @@ namespace AtomUI.Tools.LLMsGenerator.Writers;
 
 public static class LLMsDocumentationWriter
 {
-    public static string SanitizeProjectId(string projectId)
-    {
-        return string.Join("-", projectId.Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries));
-    }
-
     public static IReadOnlyList<GeneratedLLMsFile> WriteAll(
         IReadOnlyList<ControlDocModel> models,
         LLMsGeneratorConfig config)
     {
-        var projectRoot = SanitizeProjectId(config.ProjectId);
+        var projectRoot = ControlInventory.SanitizeProjectId(config.ProjectId);
         var language = config.DefaultLanguage;
         var languageLabel = language.ToUpperInvariant();
 
@@ -63,7 +59,7 @@ public static class LLMsDocumentationWriter
         foreach (var path in Directory.GetFiles(projectRoot, "*", SearchOption.AllDirectories))
         {
             var relativePath = Path.GetRelativePath(targetRoot, path).Replace(Path.DirectorySeparatorChar, '/');
-            if (IsGeneratedLLMsPath(relativePath, projectId) && !expectedPaths.Contains(relativePath))
+            if (GeneratedPathRules.IsGeneratedPath(relativePath, projectId) && !expectedPaths.Contains(relativePath))
             {
                 File.Delete(path);
             }
@@ -83,18 +79,5 @@ public static class LLMsDocumentationWriter
                 Directory.Delete(directory);
             }
         }
-    }
-
-    private static bool IsGeneratedLLMsPath(string path, string projectId)
-    {
-        var relativeToProject = path.StartsWith($"{projectId}/", StringComparison.Ordinal)
-            ? path[(projectId.Length + 1)..]
-            : path;
-        return relativeToProject is "llms.txt" ||
-               (relativeToProject.StartsWith("llms-full-", StringComparison.Ordinal) &&
-                relativeToProject.EndsWith(".txt", StringComparison.Ordinal)) ||
-               (relativeToProject.StartsWith("llms-semantic-", StringComparison.Ordinal) &&
-                relativeToProject.EndsWith(".md", StringComparison.Ordinal)) ||
-               relativeToProject.StartsWith("controls/", StringComparison.Ordinal);
     }
 }

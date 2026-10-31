@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AtomUI.Tools.LLMsGenerator.Config;
 using AtomUI.Tools.LLMsGenerator.Reader;
 using AtomUI.Tools.LLMsGenerator.Writers;
 
@@ -6,10 +7,6 @@ namespace AtomUI.Tools.LLMsGenerator.Verification;
 
 public static partial class LLMsVerifier
 {
-    private static readonly Regex ForbiddenExternalProjectRegex = new(
-        string.Join('|', ["Ant\\s+Design", "ant\\s+design", "ant\\.design", "ant" + "d"]),
-        RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
     public static IReadOnlyList<string> ValidateSource(ControlDocModel model)
     {
         var diagnostics = new List<string>();
@@ -47,18 +44,15 @@ public static partial class LLMsVerifier
         return diagnostics;
     }
 
-    public static IReadOnlyList<string> ValidateGeneratedContent(string path, string content)
+    public static IReadOnlyList<string> ValidateGeneratedContent(
+        string path,
+        string content,
+        IReadOnlyList<LLMsForbiddenPattern> forbiddenPatterns)
     {
         var diagnostics = new List<string>();
         if (!content.Contains(LLMsWriterConstants.GeneratedMarker, StringComparison.Ordinal))
         {
             diagnostics.Add($"{path}: generated marker is missing.");
-        }
-
-        if (content.Contains("components/", StringComparison.Ordinal) ||
-            content.Contains("./components", StringComparison.Ordinal))
-        {
-            diagnostics.Add($"{path}: stale component path found.");
         }
 
         if (LanguageDirectoryRegex().IsMatch(content))
@@ -71,9 +65,12 @@ public static partial class LLMsVerifier
             diagnostics.Add($"{path}: placeholder marker found.");
         }
 
-        if (ForbiddenExternalProjectRegex.IsMatch(content))
+        foreach (var forbiddenPattern in forbiddenPatterns)
         {
-            diagnostics.Add($"{path}: forbidden external project name found.");
+            if (forbiddenPattern.Pattern.IsMatch(content))
+            {
+                diagnostics.Add($"{path}: forbidden pattern matched ({forbiddenPattern.Label}).");
+            }
         }
 
         return diagnostics;
@@ -82,14 +79,15 @@ public static partial class LLMsVerifier
     public static IReadOnlyList<string> VerifyGeneratedFiles(
         string targetRoot,
         IReadOnlyList<GeneratedLLMsFile> expectedFiles,
-        string projectId)
+        string projectId,
+        IReadOnlyList<LLMsForbiddenPattern> forbiddenPatterns)
     {
         var diagnostics = new List<string>();
         var expectedPaths = expectedFiles.Select(file => file.Path).ToHashSet(StringComparer.Ordinal);
 
         foreach (var file in expectedFiles)
         {
-            diagnostics.AddRange(ValidateGeneratedContent(file.Path, file.Content));
+            diagnostics.AddRange(ValidateGeneratedContent(file.Path, file.Content, forbiddenPatterns));
 
             var absolutePath = Path.Combine(targetRoot, file.Path);
             if (!File.Exists(absolutePath))
@@ -111,7 +109,7 @@ public static partial class LLMsVerifier
             foreach (var path in Directory.GetFiles(projectRoot, "*", SearchOption.AllDirectories))
             {
                 var relativePath = Path.GetRelativePath(targetRoot, path).Replace(Path.DirectorySeparatorChar, '/');
-                if (IsGeneratedLLMsPath(relativePath, projectId) && !expectedPaths.Contains(relativePath))
+                if (GeneratedPathRules.IsGeneratedPath(relativePath, projectId) && !expectedPaths.Contains(relativePath))
                 {
                     diagnostics.Add($"{relativePath}: stale generated file found.");
                 }
@@ -134,19 +132,6 @@ public static partial class LLMsVerifier
         return actual == expected
             ? []
             : [$"{LLMsRepositoryIndexWriter.RepositoryIndexFileName}: repository index is stale."];
-    }
-
-    private static bool IsGeneratedLLMsPath(string path, string projectId)
-    {
-        var relativeToProject = path.StartsWith($"{projectId}/", StringComparison.Ordinal)
-            ? path[(projectId.Length + 1)..]
-            : path;
-        return relativeToProject is "llms.txt" ||
-               (relativeToProject.StartsWith("llms-full-", StringComparison.Ordinal) &&
-                relativeToProject.EndsWith(".txt", StringComparison.Ordinal)) ||
-               (relativeToProject.StartsWith("llms-semantic-", StringComparison.Ordinal) &&
-                relativeToProject.EndsWith(".md", StringComparison.Ordinal)) ||
-               relativeToProject.StartsWith("controls/", StringComparison.Ordinal);
     }
 
     [GeneratedRegex(@"-[a-z][a-z]/(?:index|semantic)-[a-z][a-z]\.md", RegexOptions.IgnoreCase)]

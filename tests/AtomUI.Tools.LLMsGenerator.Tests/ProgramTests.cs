@@ -99,6 +99,43 @@ public class ProgramTests
     }
 
     [Fact]
+    public void GenerateAndVerifyReportMissingSourceDocuments()
+    {
+        using var workingCopy = FixtureRepository.CreateWorkingCopy();
+        var targetRoot = FixtureRepository.CreateTempTargetRoot();
+        try
+        {
+            File.Delete(Path.Combine(workingCopy.Root, "docs/controls/general/fake-control/changelog.md"));
+
+            Program.Main(["generate", workingCopy.Root, targetRoot]).ShouldBe(1);
+            Program.Main(["verify", workingCopy.Root, targetRoot]).ShouldBe(1);
+        }
+        finally
+        {
+            Directory.Delete(targetRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void TopLevelErrorsIncludeExceptionTypeName()
+    {
+        var targetRoot = FixtureRepository.CreateTempTargetRoot();
+        using var stderr = new StringWriter();
+        var originalError = Console.Error;
+        Console.SetError(stderr);
+        try
+        {
+            Program.Main(["generate", "/does/not/exist", targetRoot]).ShouldBe(1);
+            stderr.ToString().ShouldContain("DirectoryNotFoundException");
+        }
+        finally
+        {
+            Console.SetError(originalError);
+            Directory.Delete(targetRoot, recursive: true);
+        }
+    }
+
+    [Fact]
     public void CustomConfigPathIsResolvedAgainstSourceRoot()
     {
         using var workingCopy = FixtureRepository.CreateWorkingCopy();

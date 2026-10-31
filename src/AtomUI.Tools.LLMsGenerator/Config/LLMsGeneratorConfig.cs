@@ -23,6 +23,8 @@ public sealed class LLMsGeneratorConfig
     public string DefaultAxamlNamespace { get; set; } = string.Empty;
 
     public List<string[]> RelatedDocs { get; set; } = [];
+
+    public List<string[]> ForbiddenPatterns { get; set; } = [];
 }
 
 public sealed class LLMsVisibilityConfig

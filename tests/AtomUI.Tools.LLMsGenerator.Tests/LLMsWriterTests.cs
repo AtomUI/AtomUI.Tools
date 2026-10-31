@@ -1,3 +1,4 @@
+using AtomUI.Tools.LLMsGenerator.Catalog;
 using AtomUI.Tools.LLMsGenerator.Reader;
 using AtomUI.Tools.LLMsGenerator.Verification;
 using AtomUI.Tools.LLMsGenerator.Writers;
@@ -173,7 +174,7 @@ public class LLMsWriterTests
                 File.Exists(Path.Combine(targetRoot, file.Path)).ShouldBeTrue();
             }
 
-            LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, "AtomUI.Tools.Fake").ShouldBeEmpty();
+            LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, "AtomUI.Tools.Fake", []).ShouldBeEmpty();
             LLMsVerifier.VerifyRepositoryIndex(targetRoot).ShouldBeEmpty();
         }
         finally
@@ -233,10 +234,40 @@ public class LLMsWriterTests
         }
     }
 
+    [Fact]
+    public void PruneAndVerifyShareTheGeneratedPathBoundary()
+    {
+        var targetRoot = FixtureRepository.CreateTempTargetRoot();
+        try
+        {
+            var config = FixtureRepository.ReadConfig(FixtureRepository.RootPath);
+            var projectId = ControlInventory.SanitizeProjectId(config.ProjectId);
+            var files = LLMsDocumentationWriter.WriteAll(FixtureRepository.ReadModels(FixtureRepository.RootPath), config);
+
+            LLMsDocumentationWriter.WriteFiles(targetRoot, files, projectId);
+            LLMsRepositoryIndexWriter.Write(targetRoot);
+
+            var foreignPath = Path.Combine(targetRoot, "AtomUI.Tools.Fake/controls/fake-control/foreign-index-cn.md");
+            File.WriteAllText(foreignPath, "foreign");
+
+            LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, projectId, [])
+                        .ShouldContain(diagnostic => diagnostic.Contains("foreign-index-cn.md", StringComparison.Ordinal));
+
+            LLMsDocumentationWriter.WriteFiles(targetRoot, files, projectId);
+
+            File.Exists(foreignPath).ShouldBeFalse();
+            LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, projectId, []).ShouldBeEmpty();
+        }
+        finally
+        {
+            Directory.Delete(targetRoot, recursive: true);
+        }
+    }
+
     private static void GenerateInto(string sourceRoot, string targetRoot)
     {
         var config = FixtureRepository.ReadConfig(sourceRoot);
-        var projectId = LLMsDocumentationWriter.SanitizeProjectId(config.ProjectId);
+        var projectId = ControlInventory.SanitizeProjectId(config.ProjectId);
         var files = LLMsDocumentationWriter.WriteAll(FixtureRepository.ReadModels(sourceRoot), config);
         LLMsDocumentationWriter.WriteFiles(targetRoot, files, projectId);
         LLMsRepositoryIndexWriter.Write(targetRoot);

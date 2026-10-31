@@ -8,23 +8,11 @@ namespace AtomUI.Tools.LLMsGenerator.Reader;
 
 public static partial class ControlDocReader
 {
-    private static readonly IReadOnlyDictionary<string, string> CategoryGalleryNames =
-        new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["data-display"] = "DataDisplay",
-            ["data-entry"] = "DataEntry",
-            ["feedback"] = "Feedback",
-            ["general"] = "General",
-            ["layout"] = "Layout",
-            ["navigation"] = "Navigation",
-            ["other"] = "Other",
-            ["window"] = "Window"
-        };
-
     public static ControlDocModel Read(
         string repositoryRoot,
         ControlDocumentInfo control,
-        LLMsGeneratorConfig config)
+        LLMsGeneratorConfig config,
+        IReadOnlyList<LLMsForbiddenPattern> forbiddenPatterns)
     {
         var overviewText = File.ReadAllText(control.OverviewPath);
         var implementationText = File.ReadAllText(control.ImplementationPath);
@@ -118,7 +106,7 @@ public static partial class ControlDocReader
                 implementation,
                 "11. 测试与验证",
                 "10. 测试与验证").Content.Trim(),
-            GalleryExamplesMarkdown = GalleryExampleReader.ReadMarkdown(repositoryRoot, galleryPath, displayName),
+            GalleryExamplesMarkdown = GalleryExampleReader.ReadMarkdown(repositoryRoot, galleryPath, displayName, forbiddenPatterns),
             SourceOverviewRelativePath = ToRelativePath(repositoryRoot, control.OverviewPath),
             SourceImplementationRelativePath = ToRelativePath(repositoryRoot, control.ImplementationPath),
             SourceSemanticPartRelativePath = control.SemanticPartPath is null
@@ -145,9 +133,10 @@ public static partial class ControlDocReader
     public static IReadOnlyList<ControlDocModel> ReadAll(
         string repositoryRoot,
         IReadOnlyList<ControlDocumentInfo> controls,
-        LLMsGeneratorConfig config)
+        LLMsGeneratorConfig config,
+        IReadOnlyList<LLMsForbiddenPattern> forbiddenPatterns)
     {
-        return controls.Select(control => Read(repositoryRoot, control, config)).ToArray();
+        return controls.Select(control => Read(repositoryRoot, control, config, forbiddenPatterns)).ToArray();
     }
 
     private static IReadOnlyDictionary<string, string> ReadMetadata(string section)
@@ -211,7 +200,7 @@ public static partial class ControlDocReader
             return string.Empty;
         }
 
-        var categoryName = CategoryGalleryNames.GetValueOrDefault(control.Category, ToPascalName(control.Category));
+        var categoryName = ToPascalName(control.Category);
         var categoryRoot = Path.Combine(control.GalleryRoot, categoryName);
         if (!Directory.Exists(categoryRoot))
         {

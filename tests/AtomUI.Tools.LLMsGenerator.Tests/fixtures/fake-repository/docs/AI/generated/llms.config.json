@@ -1,5 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 1,
+  "forbiddenPatterns": [
+    ["外部项目名", "Ant\\s+Design|ant\\.design|antd"],
+    ["旧组件路径", "components/"]
+  ],
   "projectId": "AtomUI.Tools.Fake",
   "displayName": "AtomUI Tools Fake Controls",
   "defaultLanguage": "cn",

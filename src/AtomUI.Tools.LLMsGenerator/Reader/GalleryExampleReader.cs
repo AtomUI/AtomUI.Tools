@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
+using AtomUI.Tools.LLMsGenerator.Config;
 
 namespace AtomUI.Tools.LLMsGenerator.Reader;
 
@@ -14,7 +15,8 @@ public static partial class GalleryExampleReader
     public static string ReadMarkdown(
         string repositoryRoot,
         string galleryPath,
-        string? targetControlType = null)
+        string? targetControlType = null,
+        IReadOnlyList<LLMsForbiddenPattern>? forbiddenPatterns = null)
     {
         if (string.IsNullOrWhiteSpace(galleryPath))
         {
@@ -39,7 +41,7 @@ public static partial class GalleryExampleReader
                        .ToArray();
         IEnumerable<GalleryExample> examples = showCasePaths
             .SelectMany(path => ReadExamplesFromShowCase(path, repositoryRoot, galleryControlPath))
-            .Where(IsPublicDocumentationExample);
+            .Where(example => IsPublicDocumentationExample(example, forbiddenPatterns));
         if (isShowCaseFile && !string.IsNullOrWhiteSpace(targetControlType))
         {
             var matchingExamples = examples
@@ -159,7 +161,9 @@ public static partial class GalleryExampleReader
         return true;
     }
 
-    private static bool IsPublicDocumentationExample(GalleryExample example)
+    private static bool IsPublicDocumentationExample(
+        GalleryExample example,
+        IReadOnlyList<LLMsForbiddenPattern>? forbiddenPatterns)
     {
         if (string.IsNullOrWhiteSpace(example.Axaml))
         {
@@ -172,13 +176,22 @@ public static partial class GalleryExampleReader
             return false;
         }
 
-        if (ContainsBlockedTerm(example.Axaml) || ContainsBlockedTerm(example.Title))
+        if (MatchesForbiddenPatterns(example.Axaml, forbiddenPatterns) ||
+            MatchesForbiddenPatterns(example.Title, forbiddenPatterns))
         {
             return false;
         }
 
         return !example.Axaml.Contains("ShowCase", StringComparison.Ordinal) &&
                !example.Axaml.Contains("gallery:", StringComparison.Ordinal);
+    }
+
+    private static bool MatchesForbiddenPatterns(
+        string value,
+        IReadOnlyList<LLMsForbiddenPattern>? forbiddenPatterns)
+    {
+        return forbiddenPatterns is not null &&
+               forbiddenPatterns.Any(pattern => pattern.Pattern.IsMatch(value));
     }
 
     private static string FormatExamples(IReadOnlyList<GalleryExample> examples)
@@ -464,7 +477,7 @@ public static partial class GalleryExampleReader
         {
             var key = match.Groups["key"].Value;
             return localization.TryGetValue(key, out var value)
-                ? EscapeXmlAttribute(SanitizeValue(value))
+                ? EscapeXmlAttribute(value)
                 : match.Value;
         });
     }
@@ -479,20 +492,10 @@ public static partial class GalleryExampleReader
         var match = GalleryResourceRegex().Match(text);
         if (match.Success && localization.TryGetValue(match.Groups["key"].Value, out var value))
         {
-            return SanitizeValue(value);
+            return value;
         }
 
         return text;
-    }
-
-    private static string SanitizeValue(string value)
-    {
-        return BlockedTermRegex().Replace(value, "AtomUI");
-    }
-
-    private static bool ContainsBlockedTerm(string value)
-    {
-        return BlockedTermRegex().IsMatch(value);
     }
 
     private static bool ContainsControlElement(string axaml, string controlType)
@@ -568,9 +571,6 @@ public static partial class GalleryExampleReader
 
     [GeneratedRegex(@"\{gallery:[A-Za-z0-9_]+LangResource\s+(?<key>[A-Za-z0-9_]+)\}")]
     private static partial Regex GalleryResourceRegex();
-
-    [GeneratedRegex("Ant Design|ant design|ant\\.design|antd", RegexOptions.IgnoreCase)]
-    private static partial Regex BlockedTermRegex();
 
     private sealed record GalleryExample(
         string Title,

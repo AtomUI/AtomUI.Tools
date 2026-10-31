@@ -61,7 +61,7 @@ public class LLMsVerifierTests
     }
 
     [Fact]
-    public void GeneratedContentVerifierRejectsStalePathsPlaceholdersAndForbiddenNames()
+    public void GeneratedContentVerifierAppliesStructuralRulesWithoutConfiguredPatterns()
     {
         var content = $"""
         # Broken
@@ -71,12 +71,31 @@ public class LLMsVerifierTests
         {ForbiddenExternalName()}
         """;
 
-        var diagnostics = LLMsVerifier.ValidateGeneratedContent("AtomUI.Tools.Fake/controls/broken/index-cn.md", content);
+        var diagnostics = LLMsVerifier.ValidateGeneratedContent(
+            "AtomUI.Tools.Fake/controls/broken/index-cn.md", content, []);
 
         diagnostics.ShouldContain(diagnostic => diagnostic.Contains("generated marker", StringComparison.OrdinalIgnoreCase));
-        diagnostics.ShouldContain(diagnostic => diagnostic.Contains("stale component path", StringComparison.OrdinalIgnoreCase));
         diagnostics.ShouldContain(diagnostic => diagnostic.Contains("placeholder", StringComparison.OrdinalIgnoreCase));
-        diagnostics.ShouldContain(diagnostic => diagnostic.Contains("forbidden external project name", StringComparison.OrdinalIgnoreCase));
+        diagnostics.ShouldNotContain(diagnostic => diagnostic.Contains("forbidden pattern", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void GeneratedContentVerifierFlagsConfiguredForbiddenPatterns()
+    {
+        var content = $"""
+        # Broken
+
+        Generated output contains components/button/index-cn.md.
+        {ForbiddenExternalName()}
+        """;
+
+        var diagnostics = LLMsVerifier.ValidateGeneratedContent(
+            "AtomUI.Tools.Fake/controls/broken/index-cn.md",
+            content,
+            FixtureRepository.CompileForbiddenPatterns(FixtureRepository.RootPath));
+
+        diagnostics.ShouldContain(diagnostic => diagnostic.Contains("forbidden pattern matched (旧组件路径)", StringComparison.Ordinal));
+        diagnostics.ShouldContain(diagnostic => diagnostic.Contains("forbidden pattern matched (外部项目名)", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -92,7 +111,7 @@ public class LLMsVerifierTests
             Directory.CreateDirectory(Path.GetDirectoryName(stalePath)!);
             File.WriteAllText(stalePath, "stale");
 
-            var diagnostics = LLMsVerifier.VerifyGeneratedFiles(directory.FullName, [expected], "AtomUI.Tools.Fake");
+            var diagnostics = LLMsVerifier.VerifyGeneratedFiles(directory.FullName, [expected], "AtomUI.Tools.Fake", []);
 
             diagnostics.ShouldContain(diagnostic => diagnostic.Contains("stale generated file", StringComparison.OrdinalIgnoreCase));
         }

@@ -35,50 +35,46 @@ internal static class Program
             var targetRoot = Path.GetFullPath(args[2]);
             var configPath = ReadConfigPath(args);
             var config = LLMsGeneratorConfigReader.Read(Path.GetFullPath(Path.Combine(sourceRoot, configPath)));
+            var forbiddenPatterns = LLMsGeneratorConfigReader.CompileForbiddenPatterns(config, configPath);
 
             return command switch
             {
-                "generate" => RunGenerate(sourceRoot, targetRoot, config),
-                "verify" => RunVerify(sourceRoot, targetRoot, config),
+                "generate" => RunGenerate(sourceRoot, targetRoot, config, forbiddenPatterns),
+                "verify" => RunVerify(sourceRoot, targetRoot, config, forbiddenPatterns),
                 _ => Fail($"Unknown command '{command}'.")
             };
         }
         catch (Exception exception)
         {
-            Console.Error.WriteLine(exception.Message);
+            Console.Error.WriteLine($"{exception.GetType().Name}: {exception.Message}");
             return 1;
         }
     }
 
-    private static int RunGenerate(string sourceRoot, string targetRoot, LLMsGeneratorConfig config)
+    private static int RunGenerate(
+        string sourceRoot,
+        string targetRoot,
+        LLMsGeneratorConfig config,
+        IReadOnlyList<LLMsForbiddenPattern> forbiddenPatterns)
     {
-        var models = ReadModels(sourceRoot, config);
-        var sourceDiagnostics = models.SelectMany(LLMsVerifier.ValidateSource).ToArray();
-        if (sourceDiagnostics.Length > 0)
+        var (models, readDiagnostics) = ReadModels(sourceRoot, config, forbiddenPatterns);
+        if (readDiagnostics.Count > 0)
         {
-            foreach (var diagnostic in sourceDiagnostics)
-            {
-                Console.Error.WriteLine(diagnostic);
-            }
-
+            PrintDiagnostics(readDiagnostics);
             return 1;
         }
 
-        var projectId = LLMsDocumentationWriter.SanitizeProjectId(config.ProjectId);
+        var projectId = ControlInventory.SanitizeProjectId(config.ProjectId);
         var files = LLMsDocumentationWriter.WriteAll(models, config);
         LLMsDocumentationWriter.WriteFiles(targetRoot, files, projectId);
         LLMsRepositoryIndexWriter.Write(targetRoot);
 
-        var diagnostics = LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, projectId)
+        var diagnostics = LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, projectId, forbiddenPatterns)
                              .Concat(LLMsVerifier.VerifyRepositoryIndex(targetRoot))
                              .ToArray();
         if (diagnostics.Length > 0)
         {
-            foreach (var diagnostic in diagnostics)
-            {
-                Console.Error.WriteLine(diagnostic);
-            }
-
+            PrintDiagnostics(diagnostics);
             return 1;
         }
 
@@ -86,28 +82,27 @@ internal static class Program
         return 0;
     }
 
-    private static int RunVerify(string sourceRoot, string targetRoot, LLMsGeneratorConfig config)
+    private static int RunVerify(
+        string sourceRoot,
+        string targetRoot,
+        LLMsGeneratorConfig config,
+        IReadOnlyList<LLMsForbiddenPattern> forbiddenPatterns)
     {
-        var projectId = LLMsDocumentationWriter.SanitizeProjectId(config.ProjectId);
-        var controls = DiscoverControls(sourceRoot, config);
-        var missingFiles = controls.SelectMany(EnumerateRequiredSourceFiles)
-                                   .Where(path => !File.Exists(path))
-                                   .Select(path => $"Missing source document: {path}");
-        var models = ControlDocReader.ReadAll(sourceRoot, controls, config);
-        var files = LLMsDocumentationWriter.WriteAll(models, config);
-        var diagnostics = missingFiles
-            .Concat(models.SelectMany(LLMsVerifier.ValidateSource))
-            .Concat(LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, projectId))
-            .Concat(LLMsVerifier.VerifyRepositoryIndex(targetRoot))
-            .ToArray();
+        var (models, readDiagnostics) = ReadModels(sourceRoot, config, forbiddenPatterns);
+        if (readDiagnostics.Count > 0)
+        {
+            PrintDiagnostics(readDiagnostics);
+            return 1;
+        }
 
+        var projectId = ControlInventory.SanitizeProjectId(config.ProjectId);
+        var files = LLMsDocumentationWriter.WriteAll(models, config);
+        var diagnostics = LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, projectId, forbiddenPatterns)
+                             .Concat(LLMsVerifier.VerifyRepositoryIndex(targetRoot))
+                             .ToArray();
         if (diagnostics.Length > 0)
         {
-            foreach (var diagnostic in diagnostics)
-            {
-                Console.Error.WriteLine(diagnostic);
-            }
-
+            PrintDiagnostics(diagnostics);
             return 1;
         }
 
@@ -115,17 +110,30 @@ internal static class Program
         return 0;
     }
 
-    private static IReadOnlyList<ControlDocModel> ReadModels(string sourceRoot, LLMsGeneratorConfig config)
+    private static (IReadOnlyList<ControlDocModel> Models, IReadOnlyList<string> Diagnostics) ReadModels(
+        string sourceRoot,
+        LLMsGeneratorConfig config,
+        IReadOnlyList<LLMsForbiddenPattern> forbiddenPatterns)
     {
         var controls = DiscoverControls(sourceRoot, config);
-        return ControlDocReader.ReadAll(sourceRoot, controls, config);
+        var missingDiagnostics = controls.SelectMany(EnumerateRequiredSourceFiles)
+                                         .Where(path => !File.Exists(path))
+                                         .Select(path => $"Missing source document: {path}")
+                                         .ToArray();
+        if (missingDiagnostics.Length > 0)
+        {
+            return ([], missingDiagnostics);
+        }
+
+        var models = ControlDocReader.ReadAll(sourceRoot, controls, config, forbiddenPatterns);
+        return (models, models.SelectMany(LLMsVerifier.ValidateSource).ToArray());
     }
 
     private static IReadOnlyList<ControlDocumentInfo> DiscoverControls(
         string sourceRoot,
         LLMsGeneratorConfig config)
     {
-        var projectRoot = LLMsDocumentationWriter.SanitizeProjectId(config.ProjectId);
+        var projectRoot = ControlInventory.SanitizeProjectId(config.ProjectId);
         return config.ControlSets
             .SelectMany(controlSet => ControlInventory.Discover(
                 sourceRoot,
@@ -162,6 +170,14 @@ internal static class Program
         }
 
         return DefaultConfigPath;
+    }
+
+    private static void PrintDiagnostics(IEnumerable<string> diagnostics)
+    {
+        foreach (var diagnostic in diagnostics)
+        {
+            Console.Error.WriteLine(diagnostic);
+        }
     }
 
     private static int Fail(string message)

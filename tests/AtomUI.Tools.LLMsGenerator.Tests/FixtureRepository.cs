@@ -17,10 +17,16 @@ internal static class FixtureRepository
             Path.Combine(repositoryRoot, "docs/AI/generated/llms.config.json"));
     }
 
+    public static IReadOnlyList<LLMsForbiddenPattern> CompileForbiddenPatterns(string repositoryRoot)
+    {
+        var configPath = Path.Combine(repositoryRoot, "docs/AI/generated/llms.config.json");
+        return LLMsGeneratorConfigReader.CompileForbiddenPatterns(ReadConfig(repositoryRoot), configPath);
+    }
+
     public static IReadOnlyList<ControlDocumentInfo> DiscoverControls(string repositoryRoot)
     {
         var config = ReadConfig(repositoryRoot);
-        var projectRoot = LLMsDocumentationWriter.SanitizeProjectId(config.ProjectId);
+        var projectRoot = ControlInventory.SanitizeProjectId(config.ProjectId);
         return config.ControlSets
                      .SelectMany(controlSet => ControlInventory.Discover(
                          repositoryRoot,
@@ -32,7 +38,10 @@ internal static class FixtureRepository
 
     public static IReadOnlyList<ControlDocModel> ReadModels(string repositoryRoot)
     {
-        return ControlDocReader.ReadAll(repositoryRoot, DiscoverControls(repositoryRoot), ReadConfig(repositoryRoot));
+        var configPath = Path.Combine(repositoryRoot, "docs/AI/generated/llms.config.json");
+        var config = LLMsGeneratorConfigReader.Read(configPath);
+        var forbiddenPatterns = LLMsGeneratorConfigReader.CompileForbiddenPatterns(config, configPath);
+        return ControlDocReader.ReadAll(repositoryRoot, DiscoverControls(repositoryRoot), config, forbiddenPatterns);
     }
 
     public static WorkingCopy CreateWorkingCopy(string repositoryName = "fake-repository")

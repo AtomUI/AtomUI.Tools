@@ -12,7 +12,8 @@ public class GalleryExampleReaderTests
         var markdown = GalleryExampleReader.ReadMarkdown(
             FixtureRepository.RootPath,
             "gallery/General/FakeControl",
-            "FakeControl");
+            "FakeControl",
+            FixtureRepository.CompileForbiddenPatterns(FixtureRepository.RootPath));
 
         markdown.ShouldContain("### 基础用法");
         markdown.ShouldContain("SourceKey：`fake-basic`");
@@ -26,9 +27,23 @@ public class GalleryExampleReaderTests
         var markdown = GalleryExampleReader.ReadMarkdown(
             FixtureRepository.RootPath,
             "gallery/General/FakeControl",
-            "FakeControl");
+            "FakeControl",
+            FixtureRepository.CompileForbiddenPatterns(FixtureRepository.RootPath));
 
         markdown.ShouldNotContain("fake-blocked");
+    }
+
+    [Fact]
+    public void ReaderKeepsBlockedExamplesWhenNoForbiddenPatternsConfigured()
+    {
+        var markdown = GalleryExampleReader.ReadMarkdown(
+            FixtureRepository.RootPath,
+            "gallery/General/FakeControl",
+            "FakeControl",
+            []);
+
+        markdown.ShouldContain("阻断示例");
+        markdown.ShouldContain("fake-blocked");
     }
 
     [Fact]
@@ -37,7 +52,8 @@ public class GalleryExampleReaderTests
         var markdown = GalleryExampleReader.ReadMarkdown(
             FixtureRepository.RootPath,
             "gallery/General/FakeControl/Views/FakeControlShowCase.axaml",
-            "FakeControl");
+            "FakeControl",
+            FixtureRepository.CompileForbiddenPatterns(FixtureRepository.RootPath));
 
         markdown.ShouldContain("SourceKey：`fake-basic`");
     }
@@ -48,7 +64,8 @@ public class GalleryExampleReaderTests
         var markdown = GalleryExampleReader.ReadMarkdown(
             FixtureRepository.RootPath,
             "gallery/General/DoesNotExist",
-            "Missing");
+            "Missing",
+            []);
 
         markdown.ShouldContain("当前不存在");
     }
