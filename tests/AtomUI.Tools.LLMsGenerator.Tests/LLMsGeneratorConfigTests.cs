@@ -14,6 +14,7 @@ public class LLMsGeneratorConfigTests
           "schemaVersion": 1,
           "projectId": "AtomUI.Tools.Fake",
           "displayName": "AtomUI Tools Fake Controls",
+          "description": { "cn": "d" },
           "defaultLanguage": "cn",
           "languages": ["cn"],
           "visibility": {
@@ -36,7 +37,7 @@ public class LLMsGeneratorConfigTests
               "docsRoot": "docs/controls",
               "galleryRoot": "gallery",
               "sourceRoots": ["src"],
-              "categoryOrder": ["general"]
+              "categories": [["general", { "cn": "通用" }]]
             }
           ]
         }
@@ -63,7 +64,8 @@ public class LLMsGeneratorConfigTests
         config.ControlSets[0].Platform.ShouldBe("desktop");
         config.ControlSets[0].DocsRoot.ShouldBe("docs/controls");
         config.ControlSets[0].SourceRoots.ShouldBe(["src"]);
-        config.ControlSets[0].CategoryOrder.ShouldBe(["general"]);
+        config.ControlSets[0].Categories.Single().Id.ShouldBe("general");
+        config.Description["cn"].ShouldBe("d");
     }
 
     [Fact]
@@ -74,6 +76,7 @@ public class LLMsGeneratorConfigTests
           "schemaVersion": 1,
           "projectId": "X",
           "displayName": "X",
+          "description": { "cn": "d" },
           "defaultLanguage": "cn",
           "languages": ["cn"],
           "controlSets": [{ "id": "a", "platform": "desktop", "docsRoot": "docs" }]
@@ -89,6 +92,7 @@ public class LLMsGeneratorConfigTests
           "schemaVersion": 2,
           "projectId": "AtomUI.Desktop",
           "displayName": "AtomUI Desktop Controls",
+          "description": { "cn": "d" },
           "defaultLanguage": "cn",
           "languages": ["cn"],
           "outputRoot": "docs/AI/generated/llms",
@@ -101,6 +105,7 @@ public class LLMsGeneratorConfigTests
           "schemaVersion": 3,
           "projectId": "X",
           "displayName": "X",
+          "description": { "cn": "d" },
           "defaultLanguage": "cn",
           "languages": ["cn"],
           "controlSets": [{ "id": "a", "platform": "desktop", "docsRoot": "docs" }]
@@ -116,6 +121,7 @@ public class LLMsGeneratorConfigTests
           "schemaVersion": 1,
           "projectId": "X",
           "displayName": "X",
+          "description": { "cn": "d" },
           "defaultLanguage": "cn",
           "languages": ["en"],
           "defaultPackage": "P",
@@ -134,6 +140,7 @@ public class LLMsGeneratorConfigTests
           "schemaVersion": 1,
           "projectId": "X",
           "displayName": "X",
+          "description": { "cn": "d" },
           "defaultLanguage": "cn",
           "languages": ["cn"],
           "defaultPackage": "P",
@@ -161,6 +168,110 @@ public class LLMsGeneratorConfigTests
         Should.Throw<InvalidOperationException>(() => ReadTempConfig(ConfigJsonWithForbiddenPatterns(@"[[""坏正则"", ""(""]]")));
     }
 
+    [Fact]
+    public void RejectsMissingDescriptionForLanguage()
+    {
+        var exception = Should.Throw<InvalidOperationException>(() => ReadTempConfig(MinimalConfig(description: "{}")));
+        exception.Message.ShouldContain("lacks description for language 'cn'");
+    }
+
+    [Fact]
+    public void RejectsCategoryWithoutTitleForLanguage()
+    {
+        var exception = Should.Throw<InvalidOperationException>(() => ReadTempConfig(
+            MinimalConfig(categories: """[["general", {"en":"General"}]]""")));
+        exception.Message.ShouldContain("category 'general' lacks category title for language 'cn'");
+    }
+
+    [Fact]
+    public void RejectsUnsupportedLanguage()
+    {
+        var exception = Should.Throw<InvalidOperationException>(() => ReadTempConfig(
+            MinimalConfig(description: """{"jp":"d"}""", defaultLanguage: "jp", languages: """["jp"]""")));
+        exception.Message.ShouldContain("unsupported language 'jp'");
+    }
+
+    [Fact]
+    public void RejectsMultipleLanguagesInP1()
+    {
+        var exception = Should.Throw<InvalidOperationException>(() => ReadTempConfig(
+            MinimalConfig(description: """{"cn":"d","en":"d"}""", languages: """["cn","en"]""")));
+        exception.Message.ShouldContain("languages must contain only defaultLanguage");
+    }
+
+    [Fact]
+    public void RejectsMalformedCategoryEntry()
+    {
+        var exception = Should.Throw<InvalidOperationException>(() => ReadTempConfig(
+            MinimalConfig(categories: """[["general"]]""")));
+        exception.Message.ShouldContain("[id, {language: title}]");
+    }
+
+    [Fact]
+    public void ReadsCategoriesAndResolvesTitles()
+    {
+        var config = FixtureRepository.ReadConfig(FixtureRepository.RootPath);
+        config.ControlSets[0].Categories.Single().Id.ShouldBe("general");
+        config.GetCategoryTitle("general", "cn").ShouldBe("通用");
+        config.GetCategoryTitle("unknown-dir", "cn").ShouldBe("unknown-dir");
+        config.Description["cn"].ShouldBe("AtomUI Tools 合成测试产品。");
+    }
+
+    [Fact]
+    public void RejectsNonPortableProjectId()
+    {
+        foreach (var projectId in new[] { "..", ".", "a/b", "a b", "-x", "产品", "a\\\\b" })
+        {
+            var exception = Should.Throw<InvalidOperationException>(
+                () => ReadTempConfig(MinimalConfig(projectId: projectId)),
+                projectId);
+            exception.Message.ShouldContain("must contain only letters, digits, '.', '_' or '-'.");
+            exception.Message.ShouldContain("projectId '");
+        }
+
+        ReadTempConfig(MinimalConfig(projectId: "AtomUI.Desktop_x-1")).ProjectId.ShouldBe("AtomUI.Desktop_x-1");
+    }
+
+    [Fact]
+    public void RejectsRelatedDocsWithNonHttpUrl()
+    {
+        foreach (var url in new[] { "./docs/a.md", "docs/a.md", "ftp://example.com/a", "javascript:alert(1)", "" })
+        {
+            var exception = Should.Throw<InvalidOperationException>(
+                () => ReadTempConfig(MinimalConfig(relatedDocs: $$"""[["规范", "{{url}}"]]""")),
+                url);
+            exception.Message.ShouldContain("relatedDocs url for '规范' must be an absolute http(s) URL.");
+        }
+
+        ReadTempConfig(MinimalConfig(relatedDocs: """[["a", "http://example.com/a"], ["b", "https://example.com/b"]]"""))
+            .RelatedDocs.Count.ShouldBe(2);
+    }
+
+    private static string MinimalConfig(
+        string description = """{"cn":"d"}""",
+        string defaultLanguage = "cn",
+        string languages = """["cn"]""",
+        string categories = """[["general", {"cn":"通用"}]]""",
+        string projectId = "X",
+        string relatedDocs = "[]")
+    {
+        return $$"""
+        {
+          "schemaVersion": 1,
+          "projectId": "{{projectId}}",
+          "displayName": "X",
+          "description": {{description}},
+          "defaultLanguage": "{{defaultLanguage}}",
+          "languages": {{languages}},
+          "defaultPackage": "P",
+          "defaultNamespace": "N",
+          "defaultAxamlNamespace": "https://x",
+          "relatedDocs": {{relatedDocs}},
+          "controlSets": [{ "id": "a", "platform": "desktop", "docsRoot": "docs", "categories": {{categories}} }]
+        }
+        """;
+    }
+
     private static string ConfigJsonWithForbiddenPatterns(string forbiddenPatternsJson)
     {
         return """
@@ -168,6 +279,7 @@ public class LLMsGeneratorConfigTests
           "schemaVersion": 1,
           "projectId": "X",
           "displayName": "X",
+          "description": { "cn": "d" },
           "defaultLanguage": "cn",
           "languages": ["cn"],
           "defaultPackage": "P",

@@ -8,6 +8,8 @@ public sealed class ControlDocModel
 
     public string ProjectId { get; init; } = string.Empty;
 
+    public string Version { get; init; } = string.Empty;
+
     public string Language { get; init; } = string.Empty;
 
     public string Category { get; init; } = string.Empty;
@@ -35,6 +37,8 @@ public sealed class ControlDocModel
     public string GalleryPath { get; init; } = string.Empty;
 
     public string Status { get; init; } = string.Empty;
+
+    public string Summary { get; init; } = string.Empty;
 
     public IReadOnlyList<MarkdownTableRow> SemanticParts { get; init; } = [];
 

@@ -4,8 +4,6 @@ namespace AtomUI.Tools.LLMsGenerator.Catalog;
 
 public static class ControlInventory
 {
-    public const string DefaultLanguage = "cn";
-
     public static string SanitizeProjectId(string projectId)
     {
         return string.Join("-", projectId.Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries));
@@ -14,8 +12,9 @@ public static class ControlInventory
     public static IReadOnlyList<ControlDocumentInfo> Discover(
         string repositoryRoot,
         LLMsControlSetConfig controlSet,
-        string projectRoot,
-        string language = DefaultLanguage)
+        string projectId,
+        string version,
+        string language)
     {
         if (string.IsNullOrWhiteSpace(repositoryRoot))
         {
@@ -24,9 +23,14 @@ public static class ControlInventory
 
         ArgumentNullException.ThrowIfNull(controlSet);
 
-        if (string.IsNullOrWhiteSpace(projectRoot))
+        if (string.IsNullOrWhiteSpace(projectId))
         {
-            throw new ArgumentException("Project root is required.", nameof(projectRoot));
+            throw new ArgumentException("Project id is required.", nameof(projectId));
+        }
+
+        if (string.IsNullOrWhiteSpace(version))
+        {
+            throw new ArgumentException("Product version is required.", nameof(version));
         }
 
         var docsRoot = ResolvePath(repositoryRoot, controlSet.DocsRoot);
@@ -48,7 +52,7 @@ public static class ControlInventory
                                                directory => directory.Path,
                                                StringComparer.Ordinal);
 
-        var orderedCategoryNames = GetOrderedCategories(categoryDirectories.Keys, controlSet.CategoryOrder);
+        var orderedCategoryNames = GetOrderedCategories(categoryDirectories.Keys, controlSet.Categories.Select(category => category.Id).ToList());
         var controls = new List<ControlDocumentInfo>();
 
         foreach (var categoryName in orderedCategoryNames)
@@ -69,7 +73,8 @@ public static class ControlInventory
                 controls.Add(new ControlDocumentInfo
                 {
                     ControlSetId = controlSet.Id,
-                    ProjectId = projectRoot,
+                    ProjectId = projectId,
+                    Version = version,
                     Language = language,
                     Platform = controlSet.Platform,
                     Category = categoryName,
@@ -84,8 +89,8 @@ public static class ControlInventory
                     SemanticPartPath = GetOptionalFilePath(controlDirectory, "semantic-part.md"),
                     TokenPath = GetOptionalFilePath(controlDirectory, "token.md"),
                     ChangelogPath = Path.Combine(controlDirectory, "changelog.md"),
-                    OutputIndexPath = BuildOutputPath(projectRoot, controlName, $"index-{language}.md"),
-                    OutputSemanticPath = BuildOutputPath(projectRoot, controlName, $"semantic-{language}.md")
+                    OutputIndexPath = LLMsPaths.ControlIndex(projectId, version, controlName, language),
+                    OutputSemanticPath = LLMsPaths.ControlSemantic(projectId, version, controlName, language)
                 });
             }
         }
@@ -121,11 +126,6 @@ public static class ControlInventory
         return File.Exists(path) ? path : null;
     }
 
-    private static string BuildOutputPath(string projectRoot, string controlName, string fileName)
-    {
-        return string.Join("/", projectRoot.TrimEnd('/'), "controls", controlName, fileName);
-    }
-
     private static string ResolvePath(string repositoryRoot, string path)
     {
         return Path.IsPathFullyQualified(path)
@@ -145,6 +145,8 @@ public sealed class ControlDocumentInfo
     public string ControlSetId { get; init; } = string.Empty;
 
     public string ProjectId { get; init; } = string.Empty;
+
+    public string Version { get; init; } = string.Empty;
 
     public string Language { get; init; } = string.Empty;
 

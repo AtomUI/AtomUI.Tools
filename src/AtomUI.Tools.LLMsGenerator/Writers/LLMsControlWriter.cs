@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text;
+using AtomUI.Tools.LLMsGenerator.Localization;
 using AtomUI.Tools.LLMsGenerator.Reader;
 
 namespace AtomUI.Tools.LLMsGenerator.Writers;
@@ -7,36 +9,56 @@ public static class LLMsControlWriter
 {
     public static string Write(ControlDocModel model)
     {
+        var language = LLMsLanguages.Get(model.Language);
         var builder = new StringBuilder();
         builder.AppendLine($"# {model.DisplayName}");
         builder.AppendLine();
-        builder.AppendLine(LLMsWriterConstants.GeneratedMarker);
+        builder.AppendLine("> " + language.GeneratedMarker);
         builder.AppendLine();
-        AppendSection(builder, "概述", StripMetadataTable(model.OverviewSection));
-        AppendPackageSection(builder, model);
-        AppendSection(builder, "何时使用", BuildUsageSection(model));
-        AppendSection(builder, "公共 API", model.ApiSection);
-        AppendSection(builder, "事件与命令", BuildEventsSection(model));
-        AppendSection(builder, "使用示例", BuildExamplesSection(model));
-        AppendSection(builder, "状态模型", model.StateSection);
-        AppendSection(builder, "主题与 Design Token", BuildTokenSection(model));
-        AppendSection(builder, "AOT 与裁剪注意事项", model.ImplementationAotSection);
-        AppendSection(builder, "源码索引", model.SourceIndex);
-        AppendSection(builder, "相关文档", BuildRelatedDocsSection(model));
+        foreach (var sectionId in LLMsSectionIds.IndexOrder)
+        {
+            var title = language.IndexSectionTitles[sectionId];
+            if (sectionId == LLMsSectionIds.Package)
+            {
+                AppendPackageSection(builder, model, language, title);
+                continue;
+            }
+
+            AppendSection(builder, language, title, BuildSectionContent(sectionId, model, language));
+        }
+
         return Normalize(builder.ToString());
     }
 
-    private static void AppendPackageSection(StringBuilder builder, ControlDocModel model)
+    private static string BuildSectionContent(string sectionId, ControlDocModel model, LLMsLanguage language)
     {
-        builder.AppendLine("## 包与命名空间");
+        return sectionId switch
+        {
+            LLMsSectionIds.Overview => StripMetadataTable(model.OverviewSection),
+            LLMsSectionIds.Usage => BuildUsageSection(model),
+            LLMsSectionIds.Api => model.ApiSection,
+            LLMsSectionIds.Events => BuildEventsSection(model, language),
+            LLMsSectionIds.Examples => BuildExamplesSection(model, language),
+            LLMsSectionIds.State => model.StateSection,
+            LLMsSectionIds.Theme => BuildTokenSection(model, language),
+            LLMsSectionIds.Aot => model.ImplementationAotSection,
+            LLMsSectionIds.Source => model.SourceIndex,
+            LLMsSectionIds.Related => BuildRelatedDocsSection(model, language),
+            _ => throw new InvalidOperationException($"Unknown index section '{sectionId}'.")
+        };
+    }
+
+    private static void AppendPackageSection(StringBuilder builder, ControlDocModel model, LLMsLanguage language, string title)
+    {
+        builder.AppendLine($"## {title}");
         builder.AppendLine();
-        builder.AppendLine("| 项 | 值 |");
+        builder.AppendLine($"| {language.PackageItemHeader} | {language.PackageValueHeader} |");
         builder.AppendLine("| --- | --- |");
-        builder.AppendLine($"| NuGet 包 | `{model.PackageName}` |");
-        builder.AppendLine($"| .NET 命名空间 | `{model.DotNetNamespace}` |");
-        builder.AppendLine($"| AXAML 命名空间 | `{model.AxamlNamespace}` |");
-        builder.AppendLine($"| Gallery 页面 | `{model.GalleryPath}` |");
-        builder.AppendLine($"| 状态 | {model.Status} |");
+        builder.AppendLine($"| {language.NuGetPackageLabel} | `{model.PackageName}` |");
+        builder.AppendLine($"| {language.DotNetNamespaceLabel} | `{model.DotNetNamespace}` |");
+        builder.AppendLine($"| {language.AxamlNamespaceLabel} | `{model.AxamlNamespace}` |");
+        builder.AppendLine($"| {language.GalleryPageLabel} | `{model.GalleryPath}` |");
+        builder.AppendLine($"| {language.StatusLabel} | {model.Status} |");
         builder.AppendLine();
     }
 
@@ -51,7 +73,7 @@ public static class LLMsControlWriter
         return model.DesignLanguageSection;
     }
 
-    private static string BuildEventsSection(ControlDocModel model)
+    private static string BuildEventsSection(ControlDocModel model, LLMsLanguage language)
     {
         var lines = model.ApiSection.Split('\n')
                          .Where(line => line.Contains("事件", StringComparison.Ordinal) ||
@@ -60,60 +82,65 @@ public static class LLMsControlWriter
                          .ToArray();
         if (lines.Length == 0)
         {
-            return $"{model.DisplayName} 的事件与命令以控件文档、源码 public surface 和 Avalonia 基类契约为准；生成器不从源码发明额外事件。";
+            return string.Format(CultureInfo.InvariantCulture, language.EventsFallbackFormat, model.DisplayName);
         }
 
         return string.Join('\n', lines);
     }
 
-    private static string BuildExamplesSection(ControlDocModel model)
+    private static string BuildExamplesSection(ControlDocModel model, LLMsLanguage language)
     {
         return $"""
-        稳定示例来源于 Gallery ShowCase 和源码查看片段。生成器只输出可从 `ShowCaseItem` 追溯的示例，不维护第二套手写示例。
+        {language.ExamplesIntro}
 
         {model.GalleryExamplesMarkdown}
         """.Trim();
     }
 
-    private static string BuildTokenSection(ControlDocModel model)
+    private static string BuildTokenSection(ControlDocModel model, LLMsLanguage language)
     {
         return $"""
         {model.ThemeSection}
 
-        Token 来源：
+        {language.TokenSourceLabel}
 
         {model.TokenSourceDescription}
         """.Trim();
     }
 
-    private static string BuildRelatedDocsSection(ControlDocModel model)
+    private static string BuildRelatedDocsSection(ControlDocModel model, LLMsLanguage language)
     {
         var lines = new List<string>
         {
-            $"- 源设计文档：`{model.SourceOverviewRelativePath}`",
-            $"- 实现文档：`{model.SourceImplementationRelativePath}`",
-            $"- 变更记录：`{model.SourceChangelogRelativePath}`"
+            Format(language.SourceOverviewLinkFormat, model.SourceOverviewRelativePath),
+            Format(language.SourceImplementationLinkFormat, model.SourceImplementationRelativePath),
+            Format(language.SourceChangelogLinkFormat, model.SourceChangelogRelativePath)
         };
 
         if (model.SourceTokenRelativePath is not null)
         {
-            lines.Insert(2, $"- Token 文档：`{model.SourceTokenRelativePath}`");
+            lines.Insert(2, Format(language.SourceTokenLinkFormat, model.SourceTokenRelativePath));
         }
 
         if (model.SourceSemanticPartRelativePath is not null)
         {
-            lines.Insert(2, $"- Semantic Part 文档：`{model.SourceSemanticPartRelativePath}`");
+            lines.Insert(2, Format(language.SourceSemanticPartLinkFormat, model.SourceSemanticPartRelativePath));
         }
 
-        lines.Add($"- 语义结构：`./semantic-{model.Language}.md`");
+        lines.Add(Format(language.SemanticDocLineFormat, model.Language));
         return string.Join('\n', lines);
     }
 
-    private static void AppendSection(StringBuilder builder, string heading, string content)
+    private static string Format(string format, string value)
+    {
+        return string.Format(CultureInfo.InvariantCulture, format, value);
+    }
+
+    private static void AppendSection(StringBuilder builder, LLMsLanguage language, string heading, string content)
     {
         builder.AppendLine($"## {heading}");
         builder.AppendLine();
-        builder.AppendLine(string.IsNullOrWhiteSpace(content) ? "源文档未提供该章节的可抽取内容。" : content.Trim());
+        builder.AppendLine(string.IsNullOrWhiteSpace(content) ? language.EmptySectionText : content.Trim());
         builder.AppendLine();
     }
 

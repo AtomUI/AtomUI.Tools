@@ -8,7 +8,7 @@
         <ToolCommandName>atomui-llms-gen</ToolCommandName>
         <Version>$(LLMsGeneratorVersion)</Version>
         <Title>AtomUI LLMS Generator</Title>
-        <Description>Deterministic LLMS documentation generator for the AtomUI ecosystem. Reads control docs, Gallery showcases and source indexes from any ecosystem project and writes llms.txt / index / semantic files into a dedicated LLMS repository.</Description>
+        <Description>Deterministic LLMS documentation generator for the AtomUI ecosystem. Reads control docs, Gallery showcases and source indexes from any ecosystem project and writes llms.txt indexes, per-control Markdown and manifest.json into a shared, versioned LLMS library.</Description>
         <PackageTags>avalonia;AtomUI;llms;llms-txt;documentation;generator;dotnet-tool</PackageTags>
         <PackageIcon>logo.png</PackageIcon>
         <PackageReadmeFile>README.nuget.md</PackageReadmeFile>

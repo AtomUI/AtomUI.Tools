@@ -144,6 +144,14 @@ public class ControlDocReaderTests
     }
 
     [Fact]
+    public void ReaderReadsSummaryFromMetadataTable()
+    {
+        ReadModel("fake-control").Summary.ShouldBe("触发动作并展示状态的合成控件。");
+        FixtureRepository.ReadModels(FixtureRepository.MobileRootPath).Single().Summary
+                         .ShouldBe("Synthetic toggle control for English output.");
+    }
+
+    [Fact]
     public void ReaderHandlesEnglishProjectExportTable()
     {
         var model = FixtureRepository.ReadModels(FixtureRepository.MobileRootPath)
@@ -152,7 +160,7 @@ public class ControlDocReaderTests
         model.ControlName.ShouldBe("fake-toggle");
         model.ProjectId.ShouldBe("AtomUI.Tools.FakeMobile");
         model.Language.ShouldBe("en");
-        model.OutputIndexPath.ShouldBe("AtomUI.Tools.FakeMobile/controls/fake-toggle/index-en.md");
+        model.OutputIndexPath.ShouldBe("AtomUI.Tools.FakeMobile/1.0.0/controls/fake-toggle/index-en.md");
         model.HasExplicitExportSourceTable.ShouldBeTrue();
         LLMsVerifier.ValidateSource(model).ShouldBeEmpty();
     }

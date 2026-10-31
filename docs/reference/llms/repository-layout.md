@@ -108,7 +108,7 @@ LLMS 库（AtomUI.LLMs）是存放生成物的专门仓库，与源产品分离�
 
 > AtomUI 生态各产品面向 LLM 的文档索引。
 
-生成产物：由源文档生成，不要手工编辑。
+生成产物：由源文档生成，不要手工编辑。修改内容请回到控件文档、源码 public surface、Token 类型或生成数据、Gallery ShowCase 或源码结构。
 
 ## Products
 
@@ -216,7 +216,10 @@ Source: ./controls/<control>/semantic-<lang>.md
 ## 生成内容校验
 
 - 生成文件含生成标记；不含 `TODO`/`TBD` 占位整词。
-- 所有 llms.txt 符合本文「llms.txt 格式」；所有相对链接的目标文件存在。
+- 所有 llms.txt 符合本文「llms.txt 格式」；所有相对链接的目标文件存在。链接校验只扫描生成索引：库根 `llms.txt`、
+  当前产品的 `<Product>/llms*.txt`（产品级 manifest 存在时）与当前产品各已发布版本（版本级 manifest 存在）的
+  `<Product>/<version>/llms*.txt`；库内其他 `llms*.txt`（如草稿、笔记、其他产品）不参与。
+- 与已写入文件的比对均先做换行归一（LF），CRLF 检出的库同样校验通过。
 - 版本目录内链接不越出版本目录；产品入口链接只指向 `./<version>/` 内文件或同级入口。
 - 不含旧目录形态路径（`-[a-z][a-z]/(index|semantic)-...`）。
 - manifest 中的哈希、字节数与章节和实际文件一致（见 [manifest schema](manifest-schema.md)）。

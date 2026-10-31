@@ -9,6 +9,7 @@
 | AXAML 命名空间 | `https://fake-mobile.atomui.net` |
 | Gallery 页面 |  |
 | 控件状态 | `Stable` |
+| Summary | Synthetic toggle control for English output. |
 
 FakeToggle 是英文项目合成 fixture 控件，覆盖 defaultLanguage=en 的语言参数化路径。典型使用场景：开关状态切换。
 

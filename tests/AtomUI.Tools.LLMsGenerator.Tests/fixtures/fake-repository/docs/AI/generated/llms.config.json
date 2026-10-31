@@ -6,6 +6,7 @@
   ],
   "projectId": "AtomUI.Tools.Fake",
   "displayName": "AtomUI Tools Fake Controls",
+  "description": { "cn": "AtomUI Tools 合成测试产品。" },
   "defaultLanguage": "cn",
   "languages": ["cn"],
   "visibility": {
@@ -26,7 +27,7 @@
       "docsRoot": "docs/controls",
       "galleryRoot": "gallery",
       "sourceRoots": ["src"],
-      "categoryOrder": ["general"]
+      "categories": [["general", { "cn": "通用" }]]
     }
   ]
 }

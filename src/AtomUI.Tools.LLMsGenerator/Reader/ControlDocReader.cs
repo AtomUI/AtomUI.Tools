@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using AtomUI.Tools.LLMsGenerator.Catalog;
 using AtomUI.Tools.LLMsGenerator.Config;
+using AtomUI.Tools.LLMsGenerator.Localization;
 using AtomUI.Tools.LLMsGenerator.Markdown;
 
 namespace AtomUI.Tools.LLMsGenerator.Reader;
@@ -43,6 +44,7 @@ public static partial class ControlDocReader
             ControlName = control.Name,
             DisplayName = displayName,
             ProjectId = control.ProjectId,
+            Version = control.Version,
             Language = control.Language,
             Category = control.Category,
             SourceOverviewPath = control.OverviewPath,
@@ -57,6 +59,7 @@ public static partial class ControlDocReader
             AxamlNamespace = ReadMetadataValue(metadata, "AXAML 命名空间", config.DefaultAxamlNamespace),
             GalleryPath = galleryPath,
             Status = ReadMetadataValue(metadata, "控件状态", "Stable"),
+            Summary = ReadMetadataValue(metadata, LLMsLanguages.Get(control.Language).SummaryKey),
             SemanticParts = semanticParts.Count > 0 ? semanticParts : BuildFallbackSemanticParts(displayName, templatePartsMarkdown, tokenSourceDescription),
             SemanticPartsMarkdown = !string.IsNullOrWhiteSpace(semanticPartsMarkdown)
                 ? semanticPartsMarkdown

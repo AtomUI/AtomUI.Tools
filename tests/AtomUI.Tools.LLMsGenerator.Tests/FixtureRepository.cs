@@ -7,6 +7,8 @@ namespace AtomUI.Tools.LLMsGenerator.Tests;
 
 internal static class FixtureRepository
 {
+    public const string Version = "1.0.0";
+
     public static string RootPath => FindFixturePath("fake-repository");
 
     public static string MobileRootPath => FindFixturePath("fake-mobile-repository");
@@ -32,6 +34,7 @@ internal static class FixtureRepository
                          repositoryRoot,
                          controlSet,
                          projectRoot,
+                         Version,
                          config.DefaultLanguage))
                      .ToArray();
     }

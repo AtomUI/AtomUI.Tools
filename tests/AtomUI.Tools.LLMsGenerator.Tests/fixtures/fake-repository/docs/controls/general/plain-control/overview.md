@@ -9,6 +9,7 @@
 | AXAML 命名空间 | `https://atomui.net` |
 | Gallery 页面 | `gallery/General/PlainControl` |
 | 控件状态 | `Stable` |
+| 摘要 | 没有内部组合层的最简合成控件。 |
 
 PlainControl 是合成 fixture 控件，覆盖无 token.md、无 semantic-part.md 的文档回退路径。典型使用场景：静态内容展示。
 

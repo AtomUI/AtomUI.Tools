@@ -1,7 +1,7 @@
 # LLMS 标准化与 AtomUI.LLMs 共享库设计
 
 日期：2026-10-30
-状态：待审阅（过程记录）
+状态：P1 已实施（过程记录）
 范围：`src/AtomUI.Tools.LLMsGenerator`、`tests/AtomUI.Tools.LLMsGenerator.Tests`、`docs/reference/llms/`、
 `docs/tools/llms-generator/`；跨仓库：AtomUI.LLMs、AtomUICli
 

@@ -22,7 +22,7 @@ LLMS 文档生成器（`src/AtomUI.Tools.LLMsGenerator`）是确定性文档工�
 
 ```text
 atomui-llms-gen generate <sourceRoot> <libraryRoot> --product-version <semver> [--source-commit <sha>] [--force] [--config <path>]
-atomui-llms-gen verify   <sourceRoot> <libraryRoot> --product-version <semver> [--config <path>]
+atomui-llms-gen verify   <sourceRoot> <libraryRoot> --product-version <semver> [--source-commit <sha>] [--config <path>]
 ```
 
 | 参数 | 说明 |
@@ -31,7 +31,7 @@ atomui-llms-gen verify   <sourceRoot> <libraryRoot> --product-version <semver> [
 | `sourceRoot` | 源产品根目录（含控件文档树、Gallery、源码） |
 | `libraryRoot` | LLMS 库工作区根目录（AtomUI.LLMs 的 clone）；不存在时 `generate` 自动创建 |
 | `--product-version` | 必填；产品版本，SemVer 2.0，不带 `v` 前缀、不含 build metadata，决定版本目录名 |
-| `--source-commit` | 可选；写入版本级 manifest。未传入时读取 `sourceRoot` 的 git `HEAD`，读取失败则省略 |
+| `--source-commit` | 可选；写入版本级 manifest。`generate` 未传入时读取 `sourceRoot` 的 git `HEAD`，读取失败则省略；`verify` 未传入时沿用库中该版本 manifest 已记录的 `sourceCommit`（未记录则视为省略） |
 | `--force` | 仅 `generate`；允许整目录重写已存在的版本目录 |
 | `--config` | 配置文件相对 `sourceRoot` 的路径，默认 `docs/AI/generated/llms.config.json` |
 
@@ -80,11 +80,13 @@ dotnet run --project src/AtomUI.Tools.LLMsGenerator/AtomUI.Tools.LLMsGenerator.c
   → 读取 SourceFacts → 按语言读取文档 → ValidateSource（有诊断即失败）
   → 内存生成版本目录全部文件（控件文档 → 版本索引 → 聚合 → 版本级 manifest）
 
-generate: 版本目录已存在且无 --force → 失败（Version <v> already published）
+generate: 对内存中的版本目录文件执行生成内容规则（生成标记、占位、llms.txt 结构、禁匹）与链接校验
+          → 有诊断即失败，不写入任何文件
+          → 版本目录已存在且无 --force → 失败（Version <v> already published）
           → 写版本目录并清理目录内 stale → 扫描产品目录重建产品入口与产品级 manifest
           → 扫描各产品 manifest 重建库根索引与库级 manifest → 对写入结果执行生成内容校验
 verify:   版本目录文件存在且逐字节一致（换行归一）→ 目录内无 stale
-          → 产品级与库级入口与扫描重建结果一致 → 生成内容校验
+          → 产品级与库级入口与扫描重建结果一致（换行归一）→ 生成内容校验
 ```
 
 版本级 manifest 最后生成：它的哈希来自已在内存生成的版本目录文件。产品入口与库根索引只依赖各级 manifest，
@@ -97,7 +99,7 @@ verify:   版本目录文件存在且逐字节一致（换行归一）→ 目录
 | 阶段 | 特征 |
 | --- | --- |
 | 参数 | `--product-version is required`、`is not a valid product version` |
-| 配置 | `unsupported language`、`lacks description for language`、`lacks category title for language` |
+| 配置 | `unsupported language`、`lacks description for language`、`lacks category title for language`、`projectId ... must contain only letters, digits`、`relatedDocs url ... must be an absolute http(s) URL` |
 | 源契约 | `Missing source document`、`lacks ... metadata`、`lacks summary`、`summary exceeds`、`translation section mismatch`、`translation metadata conflicts`、`lacks LLMS export source table`、`lack explicit LLMS semantic parts`、`token.md is absent ...` |
 | 写入保护 | `Version <v> already published` |
 | 生成内容 | `generated marker`、`placeholder`、`stale language-in-directory path`、`forbidden pattern matched (<标签>)`、`llms.txt structure`、`broken link`、`manifest mismatch`、`generated file is stale` |

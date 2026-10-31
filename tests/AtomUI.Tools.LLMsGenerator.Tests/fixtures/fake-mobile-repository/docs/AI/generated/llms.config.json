@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "projectId": "AtomUI.Tools.FakeMobile",
   "displayName": "AtomUI Tools Fake Mobile",
+  "description": { "en": "AtomUI Tools synthetic mobile product." },
   "defaultLanguage": "en",
   "languages": ["en"],
   "visibility": {
@@ -19,7 +20,7 @@
       "docsRoot": "docs/controls/mobile",
       "galleryRoot": "gallery-mobile",
       "sourceRoots": ["src"],
-      "categoryOrder": ["general"]
+      "categories": [["general", { "en": "General" }]]
     }
   ]
 }

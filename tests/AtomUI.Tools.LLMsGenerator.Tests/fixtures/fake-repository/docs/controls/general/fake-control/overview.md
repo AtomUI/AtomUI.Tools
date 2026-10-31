@@ -9,6 +9,7 @@
 | AXAML 命名空间 | `https://atomui.net` |
 | Gallery 页面 | `gallery/General/FakeControl` |
 | 控件状态 | `Stable` |
+| 摘要 | 触发动作并展示状态的合成控件。 |
 
 FakeControl 是合成 fixture 控件，覆盖主题模板、内部组合层与 Gallery 示例。典型使用场景：动作触发、状态展示与内容承载。
 

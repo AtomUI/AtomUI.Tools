@@ -63,7 +63,7 @@
 | 字段 | 说明 |
 | --- | --- |
 | `schemaVersion` | 配置格式版本；当前为 1，其他版本一律拒绝 |
-| `projectId` | 产品稳定 ID：诊断、标题、AtomUI.LLMs 中的产品目录名（sanitize 为文件系统安全名）；生态内必须唯一 |
+| `projectId` | 产品稳定 ID：诊断、标题、AtomUI.LLMs 中的产品目录名（sanitize 为文件系统安全名）；生态内必须唯一；只允许字母、数字、`.`、`_`、`-`，且以字母或数字开头（`^[A-Za-z0-9][A-Za-z0-9._-]*$`） |
 | `displayName` | 输出文档中展示的产品名称 |
 | `description` | 必填；按语言的产品一句话描述，键为 `languages` 中的语言，每种语言都必须提供；用于各层 llms.txt 的 blockquote 摘要与 manifest |
 | `defaultLanguage` | 默认语言；决定产品入口 `llms.txt` 的语言，以及源文档中不带语言后缀的文件所属语言 |
@@ -72,7 +72,7 @@
 | `defaultPackage` | 包名推断兜底；控件 `overview.md` 元数据未声明 `NuGet 包` 时使用 |
 | `defaultNamespace` | .NET 命名空间推断兜底 |
 | `defaultAxamlNamespace` | AXAML 命名空间推断兜底 |
-| `relatedDocs` | 可选；产品 llms.txt `## Optional` 节中的外链，`[标题, URL]` 二元组列表，URL 必须是绝对地址 |
+| `relatedDocs` | 可选；产品 llms.txt `## Optional` 节中的外链，`[标题, URL]` 二元组列表，URL 必须是绝对 `http://` 或 `https://` 地址 |
 | `forbiddenPatterns` | 可选；`[标签, 正则]` 二元组列表，生成内容与 Gallery 示例的禁匹规则（IgnoreCase 正则）；缺省为空即不做禁匹检查 |
 | `controlSets` | 产品内控件集合；每集合有独立文档根、Gallery 根、源码根 |
 | `docsRoot` | 控件源文档目录，形如 `docs/controls/<platform>` |

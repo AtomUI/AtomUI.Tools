@@ -1,6 +1,9 @@
 using AtomUI.Tools.LLMsGenerator.Catalog;
+using AtomUI.Tools.LLMsGenerator.Localization;
+using AtomUI.Tools.LLMsGenerator.Markdown;
 using AtomUI.Tools.LLMsGenerator.Reader;
 using AtomUI.Tools.LLMsGenerator.Verification;
+using AtomUI.Tools.LLMsGenerator.Versioning;
 using AtomUI.Tools.LLMsGenerator.Writers;
 using Shouldly;
 using Xunit;
@@ -9,6 +12,8 @@ namespace AtomUI.Tools.LLMsGenerator.Tests;
 
 public class LLMsWriterTests
 {
+    private const string FakeVersionRoot = "AtomUI.Tools.Fake/1.0.0";
+
     private static readonly string[] IndexHeadings =
     [
         "概述",
@@ -44,17 +49,18 @@ public class LLMsWriterTests
         var index = LLMsControlWriter.Write(model);
         var semantic = LLMsSemanticWriter.Write(model);
 
-        model.OutputIndexPath.ShouldBe("AtomUI.Tools.Fake/controls/fake-control/index-cn.md");
-        model.OutputSemanticPath.ShouldBe("AtomUI.Tools.Fake/controls/fake-control/semantic-cn.md");
+        model.OutputIndexPath.ShouldBe("AtomUI.Tools.Fake/1.0.0/controls/fake-control/index-cn.md");
+        model.OutputSemanticPath.ShouldBe("AtomUI.Tools.Fake/1.0.0/controls/fake-control/semantic-cn.md");
         ExtractSecondLevelHeadings(index).ShouldBe(IndexHeadings);
         ExtractSecondLevelHeadings(semantic).ShouldBe(SemanticHeadings);
-        index.ShouldContain(LLMsWriterConstants.GeneratedMarker);
+        index.ShouldContain("> " + LLMsLanguages.Get("cn").GeneratedMarker);
+        index.ShouldNotContain("| 摘要 |");
         index.ShouldContain("### 基础用法");
         index.ShouldContain("SourceKey：`fake-basic`");
         index.ShouldContain("```axaml");
         index.ShouldContain("<atom:FakeControl Content=\"示例内容\" />");
         index.ShouldNotContain("{gallery:");
-        semantic.ShouldContain(LLMsWriterConstants.GeneratedMarker);
+        semantic.ShouldContain("> " + LLMsLanguages.Get("cn").GeneratedMarker);
         semantic.ShouldNotContain("<SemanticPart");
         semantic.ShouldContain("<Border Name=\"PART_Root\">");
         semantic.ShouldContain("<ContentPresenter Name=\"PART_Content\" />");
@@ -67,6 +73,7 @@ public class LLMsWriterTests
         var model = new ControlDocModel
         {
             DisplayName = "NoTemplate",
+            Language = "cn",
             SemanticPartsMarkdown = "| Part | AtomUI 节点 | 职责 | 相关 API | 相关 Token | 稳定性 |\n| --- | --- | --- | --- | --- | --- |\n| `root` | `NoTemplate` | root | API | Token | stable |",
             AbstractAxamlStructureMarkdown = string.Empty,
             TemplatePartsMarkdown = "无",
@@ -103,35 +110,105 @@ public class LLMsWriterTests
     }
 
     [Fact]
+    public void VersionIndexFollowsLlmsTxtStandard()
+    {
+        var content = WriteFixtureIndex();
+        content.ShouldStartWith("# AtomUI Tools Fake Controls 1.0.0\n\n> AtomUI Tools 合成测试产品。\n\n生成产物：");
+        content.ShouldNotContain("\n### ");
+        content.ShouldNotContain("## Source Docs");
+        content.ShouldContain("\n## Docs\n\n- [全量文档](./llms-full-cn.txt): 全部控件的完整文档\n- [精简文档](./llms-small-cn.txt): 每个控件的概述、包与命名空间、何时使用与公共 API\n");
+        content.ShouldContain("\n## 通用\n\n- [FakeControl](./controls/fake-control/index-cn.md): 触发动作并展示状态的合成控件。\n");
+        var optional = content.IndexOf("\n## Optional\n", StringComparison.Ordinal);
+        optional.ShouldBeGreaterThan(0);
+        content.IndexOf("\n## ", optional + 1, StringComparison.Ordinal).ShouldBe(-1);
+        content[optional..].ShouldContain("- [FakeControl 语义结构](./controls/fake-control/semantic-cn.md): Semantic Parts、模板部件、伪类与主题边界");
+        content[optional..].ShouldContain("- [语义聚合](./llms-semantic-cn.md): 全部控件的语义结构");
+        content[optional..].ShouldContain("- [控件文档规范](https://github.com/");
+        content.ShouldNotContain("其他语言");
+    }
+
+    [Fact]
+    public void LinkTextEscapesBrackets()
+    {
+        GeneratedMarkdown.EscapeLinkText("List[T]").ShouldBe(@"List\[T\]");
+    }
+
+    [Fact]
+    public void SmallAggregateKeepsOnlyCoreSections()
+    {
+        var small = FileContent(LLMsAggregateKind.Small);
+        small.ShouldContain("Source: ./controls/fake-control/index-cn.md");
+        small.ShouldContain("## 公共 API");
+        small.ShouldNotContain("## 源码索引");
+        small.ShouldNotContain("## 使用示例");
+        small.ShouldContain("> 触发动作并展示状态的合成控件。");
+    }
+
+    [Fact]
+    public void SplitH2IgnoresHeadingsInsideCodeBlocks()
+    {
+        GeneratedMarkdown.SplitH2("# T\n\n## A\n\n```md\n## not\n```\n\n## B\n\nb\n")
+                         .Select(s => s.Title).ShouldBe(["A", "B"]);
+    }
+
+    [Fact]
+    public void SplitH2KeepsDeeperHeadingsInsideTheirSection()
+    {
+        var sections = GeneratedMarkdown.SplitH2("# T\n\nintro\n\n## A\n\na\n\n### A1\n\na1\n\n## B\n\nb\n");
+        sections.Select(s => s.Title).ShouldBe(["A", "B"]);
+        sections[0].Content.ShouldBe("a\n\n### A1\n\na1");
+        sections[1].Content.ShouldBe("b");
+    }
+
+    [Fact]
+    public void AggregatesStartWithVersionedHeaderAndBlockquoteMarker()
+    {
+        var full = FileContent(LLMsAggregateKind.Full);
+        full.ShouldStartWith("# AtomUI Tools Fake Controls 1.0.0\n\n> AtomUI Tools 合成测试产品。\n\n> 生成产物：");
+        full.ShouldEndWith("\n");
+        full.ShouldNotEndWith("\n\n");
+    }
+
+    [Fact]
     public void RootAndAggregateWritersCoverEveryFixtureControl()
     {
         var config = FixtureRepository.ReadConfig(FixtureRepository.RootPath);
         var models = FixtureRepository.ReadModels(FixtureRepository.RootPath);
-        var files = LLMsDocumentationWriter.WriteAll(models, config);
+        var files = LLMsDocumentationWriter.WriteAll(models, config, Build());
 
         files.Count(file => file.Path.EndsWith("/index-cn.md", StringComparison.Ordinal)).ShouldBe(models.Count);
         files.Count(file => file.Path.EndsWith("/semantic-cn.md", StringComparison.Ordinal)).ShouldBe(models.Count);
-        files.ShouldContain(file => file.Path == "AtomUI.Tools.Fake/llms.txt");
-        files.ShouldContain(file => file.Path == "AtomUI.Tools.Fake/llms-full-cn.txt");
-        files.ShouldContain(file => file.Path == "AtomUI.Tools.Fake/llms-semantic-cn.md");
+        files.Skip(models.Count * 2).Select(file => file.Path).ShouldBe(
+        [
+            "AtomUI.Tools.Fake/1.0.0/llms.txt",
+            "AtomUI.Tools.Fake/1.0.0/llms-full-cn.txt",
+            "AtomUI.Tools.Fake/1.0.0/llms-small-cn.txt",
+            "AtomUI.Tools.Fake/1.0.0/llms-semantic-cn.md",
+            "AtomUI.Tools.Fake/1.0.0/manifest.json"
+        ]);
 
-        var index = files.Single(file => file.Path == "AtomUI.Tools.Fake/llms.txt").Content;
-        index.ShouldContain("# AtomUI Tools Fake Controls LLMS");
-        index.ShouldContain("- [Full CN](./llms-full-cn.txt)");
-        index.ShouldContain("- [Semantic CN](./llms-semantic-cn.md)");
-        index.ShouldContain("- [控件文档规范](https://github.com/AtomUI/AtomUI/blob/main/docs/engineering/contributing/control-documentation-guidelines.md)");
+        var index = files.Single(file => file.Path == "AtomUI.Tools.Fake/1.0.0/llms.txt").Content;
+        index.ShouldStartWith("# AtomUI Tools Fake Controls 1.0.0\n");
+        index.ShouldContain("- [控件文档规范](https://github.com/AtomUI/AtomUI/blob/main/docs/engineering/contributing/control-documentation-guidelines.md)\n");
         index.ShouldNotContain("../engineering/");
         index.ShouldContain("./controls/fake-control/index-cn.md");
         index.ShouldContain("./controls/fake-control/semantic-cn.md");
         index.ShouldContain("./controls/plain-control/index-cn.md");
+        index.ShouldContain("./controls/plain-control/semantic-cn.md");
         index.ShouldNotContain("components/");
+        index.ShouldNotContain("> 生成产物：");
 
-        var full = files.Single(file => file.Path == "AtomUI.Tools.Fake/llms-full-cn.txt").Content;
-        full.ShouldContain("# AtomUI Tools Fake Controls Full CN");
+        var full = files.Single(file => file.Path == "AtomUI.Tools.Fake/1.0.0/llms-full-cn.txt").Content;
+        full.ShouldStartWith("# AtomUI Tools Fake Controls 1.0.0\n");
         CountSourceMarkers(full, "index-cn.md").ShouldBe(models.Count);
+        full.ShouldContain("## 源码索引");
 
-        var semantic = files.Single(file => file.Path == "AtomUI.Tools.Fake/llms-semantic-cn.md").Content;
-        semantic.ShouldContain("# AtomUI Tools Fake Controls Semantic CN");
+        var small = files.Single(file => file.Path == "AtomUI.Tools.Fake/1.0.0/llms-small-cn.txt").Content;
+        CountSourceMarkers(small, "index-cn.md").ShouldBe(models.Count);
+        ExtractSecondLevelHeadings(small).Distinct().ShouldBe(["概述", "包与命名空间", "何时使用", "公共 API"]);
+
+        var semantic = files.Single(file => file.Path == "AtomUI.Tools.Fake/1.0.0/llms-semantic-cn.md").Content;
+        semantic.ShouldStartWith("# AtomUI Tools Fake Controls 1.0.0\n");
         CountSourceMarkers(semantic, "semantic-cn.md").ShouldBe(models.Count);
     }
 
@@ -140,42 +217,67 @@ public class LLMsWriterTests
     {
         var config = FixtureRepository.ReadConfig(FixtureRepository.MobileRootPath);
         var models = FixtureRepository.ReadModels(FixtureRepository.MobileRootPath);
-        var files = LLMsDocumentationWriter.WriteAll(models, config);
+        var files = LLMsDocumentationWriter.WriteAll(models, config, Build());
 
-        files.ShouldContain(file => file.Path == "AtomUI.Tools.FakeMobile/controls/fake-toggle/index-en.md");
-        files.ShouldContain(file => file.Path == "AtomUI.Tools.FakeMobile/controls/fake-toggle/semantic-en.md");
-        files.ShouldContain(file => file.Path == "AtomUI.Tools.FakeMobile/llms.txt");
-        files.ShouldContain(file => file.Path == "AtomUI.Tools.FakeMobile/llms-full-en.txt");
-        files.ShouldContain(file => file.Path == "AtomUI.Tools.FakeMobile/llms-semantic-en.md");
+        files.ShouldContain(file => file.Path == "AtomUI.Tools.FakeMobile/1.0.0/controls/fake-toggle/index-en.md");
+        files.ShouldContain(file => file.Path == "AtomUI.Tools.FakeMobile/1.0.0/controls/fake-toggle/semantic-en.md");
+        files.ShouldContain(file => file.Path == "AtomUI.Tools.FakeMobile/1.0.0/llms.txt");
+        files.ShouldContain(file => file.Path == "AtomUI.Tools.FakeMobile/1.0.0/llms-full-en.txt");
+        files.ShouldContain(file => file.Path == "AtomUI.Tools.FakeMobile/1.0.0/llms-small-en.txt");
+        files.ShouldContain(file => file.Path == "AtomUI.Tools.FakeMobile/1.0.0/llms-semantic-en.md");
 
-        var index = files.Single(file => file.Path == "AtomUI.Tools.FakeMobile/llms.txt").Content;
-        index.ShouldContain("# AtomUI Tools Fake Mobile LLMS");
-        index.ShouldContain("## Control Docs (EN)");
-        index.ShouldContain("./controls/fake-toggle/index-en.md");
+        var index = files.Single(file => file.Path == "AtomUI.Tools.FakeMobile/1.0.0/llms.txt").Content;
+        index.ShouldStartWith("# AtomUI Tools Fake Mobile 1.0.0\n\n> AtomUI Tools synthetic mobile product.\n\nGenerated file:");
+        index.ShouldContain("\n## Docs\n");
+        index.ShouldContain("\n## General\n\n- [");
+        index.ShouldContain("](./controls/fake-toggle/index-en.md): ");
+        index.ShouldContain("](./controls/fake-toggle/semantic-en.md): ");
+        index.ShouldContain("](./llms-full-en.txt): ");
+        index.ShouldContain("](./llms-small-en.txt): ");
+        index.ShouldContain("](./llms-semantic-en.md): ");
+        index.ShouldNotContain("## Optional\n\n- [控件");
 
-        var controlIndex = files.Single(file => file.Path == "AtomUI.Tools.FakeMobile/controls/fake-toggle/index-en.md").Content;
-        controlIndex.ShouldContain("- 语义结构：`./semantic-en.md`");
+        var small = files.Single(file => file.Path == "AtomUI.Tools.FakeMobile/1.0.0/llms-small-en.txt").Content;
+        small.ShouldContain("Source: ./controls/fake-toggle/index-en.md");
+        small.ShouldContain("## Public API");
+        small.ShouldNotContain("## Source Index");
+
+        var controlIndex = files.Single(file => file.Path == "AtomUI.Tools.FakeMobile/1.0.0/controls/fake-toggle/index-en.md").Content;
+        controlIndex.ShouldContain("- Semantic structure: `./semantic-en.md`");
     }
 
     [Fact]
-    public void WriteFilesRoundTripsThroughVerify()
+    public void EnglishProjectWritersUseEnglishHeadingsAndMarker()
+    {
+        var model = FixtureRepository.ReadModels(FixtureRepository.MobileRootPath).Single();
+        var index = LLMsControlWriter.Write(model);
+
+        index.ShouldContain("\n## Overview\n");
+        index.ShouldContain("\n## Package and Namespaces\n");
+        index.ShouldNotContain("## 概述");
+        index.ShouldContain("> Generated file:");
+        LLMsSemanticWriter.Write(model).ShouldStartWith($"# {model.DisplayName} Semantic Structure\n");
+    }
+
+    [Fact]
+    public void WriteVersionRoundTripsThroughVerify()
     {
         var targetRoot = FixtureRepository.CreateTempTargetRoot();
         try
         {
             var config = FixtureRepository.ReadConfig(FixtureRepository.RootPath);
-            var files = LLMsDocumentationWriter.WriteAll(FixtureRepository.ReadModels(FixtureRepository.RootPath), config);
+            var files = LLMsDocumentationWriter.WriteAll(FixtureRepository.ReadModels(FixtureRepository.RootPath), config, Build());
 
-            LLMsDocumentationWriter.WriteFiles(targetRoot, files, "AtomUI.Tools.Fake");
-            LLMsRepositoryIndexWriter.Write(targetRoot);
+            LLMsDocumentationWriter.WriteVersion(targetRoot, FakeVersionRoot, files, force: false);
+            WriteLibraryIndexes(targetRoot, "AtomUI.Tools.Fake");
 
             foreach (var file in files)
             {
                 File.Exists(Path.Combine(targetRoot, file.Path)).ShouldBeTrue();
             }
 
-            LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, "AtomUI.Tools.Fake", []).ShouldBeEmpty();
-            LLMsVerifier.VerifyRepositoryIndex(targetRoot).ShouldBeEmpty();
+            LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, FakeVersionRoot, []).ShouldBeEmpty();
+            LLMsVerifier.VerifyLibraryIndexes(targetRoot, "AtomUI.Tools.Fake").ShouldBeEmpty();
         }
         finally
         {
@@ -184,24 +286,35 @@ public class LLMsWriterTests
     }
 
     [Fact]
-    public void WriteFilesPrunesStaleFilesOnlyInsideProjectDirectory()
+    public void WriteVersionPrunesStaleFilesOnlyInsideVersionDirectory()
     {
         var targetRoot = FixtureRepository.CreateTempTargetRoot();
         try
         {
             var config = FixtureRepository.ReadConfig(FixtureRepository.RootPath);
-            var files = LLMsDocumentationWriter.WriteAll(FixtureRepository.ReadModels(FixtureRepository.RootPath), config);
+            var files = LLMsDocumentationWriter.WriteAll(FixtureRepository.ReadModels(FixtureRepository.RootPath), config, Build());
 
-            var stalePath = Path.Combine(targetRoot, "AtomUI.Tools.Fake/controls/stale/index-cn.md");
+            var stalePath = Path.Combine(targetRoot, "AtomUI.Tools.Fake/1.0.0/controls/stale/index-cn.md");
             Directory.CreateDirectory(Path.GetDirectoryName(stalePath)!);
             File.WriteAllText(stalePath, "stale");
+            var staleSmall = Path.Combine(targetRoot, "AtomUI.Tools.Fake/1.0.0/llms-small-en.txt");
+            File.WriteAllText(staleSmall, "stale");
+            var handWritten = Path.Combine(targetRoot, "AtomUI.Tools.Fake/1.0.0/README.md");
+            File.WriteAllText(handWritten, "hand written");
+            var otherVersionFile = Path.Combine(targetRoot, "AtomUI.Tools.Fake/0.9.0/controls/old/index-cn.md");
+            Directory.CreateDirectory(Path.GetDirectoryName(otherVersionFile)!);
+            File.WriteAllText(otherVersionFile, "other version");
             var otherProjectFile = Path.Combine(targetRoot, "AtomUI.Tools.FakeMobile/llms.txt");
             Directory.CreateDirectory(Path.GetDirectoryName(otherProjectFile)!);
             File.WriteAllText(otherProjectFile, "hand written");
 
-            LLMsDocumentationWriter.WriteFiles(targetRoot, files, "AtomUI.Tools.Fake");
+            LLMsDocumentationWriter.WriteVersion(targetRoot, FakeVersionRoot, files, force: true);
 
             File.Exists(stalePath).ShouldBeFalse();
+            Directory.Exists(Path.GetDirectoryName(stalePath)!).ShouldBeFalse();
+            File.Exists(staleSmall).ShouldBeFalse();
+            File.Exists(handWritten).ShouldBeTrue();
+            File.Exists(otherVersionFile).ShouldBeTrue();
             File.Exists(otherProjectFile).ShouldBeTrue();
         }
         finally
@@ -211,26 +324,55 @@ public class LLMsWriterTests
     }
 
     [Fact]
-    public void RepositoryIndexAggregatesProjectsAndSurvivesIncrementalGeneration()
+    public void WriteVersionRefusesExistingDirectoryAndFilesOutsideVersionRoot()
     {
         var targetRoot = FixtureRepository.CreateTempTargetRoot();
         try
         {
-            GenerateInto(FixtureRepository.MobileRootPath, targetRoot);
-            GenerateInto(FixtureRepository.RootPath, targetRoot);
+            Directory.CreateDirectory(Path.Combine(targetRoot, FakeVersionRoot));
+            var file = new GeneratedLLMsFile($"{FakeVersionRoot}/llms.txt", "# x\n");
 
-            var repositoryIndex = File.ReadAllText(Path.Combine(targetRoot, "llms.txt"));
-            repositoryIndex.ShouldContain("./AtomUI.Tools.Fake/llms.txt");
-            repositoryIndex.ShouldContain("./AtomUI.Tools.FakeMobile/llms.txt");
+            Should.Throw<InvalidOperationException>(() =>
+                    LLMsDocumentationWriter.WriteVersion(targetRoot, FakeVersionRoot, [file], force: false))
+                  .Message.ShouldBe($"Version 1.0.0 already published: {FakeVersionRoot}");
 
-            GenerateInto(FixtureRepository.MobileRootPath, targetRoot);
-
-            File.ReadAllText(Path.Combine(targetRoot, "llms.txt"))
-                .ShouldContain("./AtomUI.Tools.Fake/llms.txt");
+            Should.Throw<InvalidOperationException>(() =>
+                LLMsDocumentationWriter.WriteVersion(
+                    targetRoot,
+                    "AtomUI.Tools.Fake/1.0.1",
+                    [new GeneratedLLMsFile("AtomUI.Tools.Fake/llms.txt", "# x\n")],
+                    force: false));
+            File.Exists(Path.Combine(targetRoot, "AtomUI.Tools.Fake/llms.txt")).ShouldBeFalse();
         }
         finally
         {
             Directory.Delete(targetRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void RegeneratingOneVersionNeverTouchesAnother()
+    {
+        var root = FixtureRepository.CreateTempTargetRoot();
+        try
+        {
+            Generate(root, "1.0.0").ShouldBe(0);
+            Generate(root, "1.0.1").ShouldBe(0);
+            var before = SnapshotBytes(root, "AtomUI.Tools.Fake/1.0.0");
+            before.ShouldNotBeEmpty();
+
+            Generate(root, "1.0.1", "--force").ShouldBe(0);
+
+            var after = SnapshotBytes(root, "AtomUI.Tools.Fake/1.0.0");
+            after.Keys.ShouldBe(before.Keys);
+            foreach (var (path, bytes) in before)
+            {
+                after[path].ShouldBe(bytes, path);
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
         }
     }
 
@@ -242,21 +384,22 @@ public class LLMsWriterTests
         {
             var config = FixtureRepository.ReadConfig(FixtureRepository.RootPath);
             var projectId = ControlInventory.SanitizeProjectId(config.ProjectId);
-            var files = LLMsDocumentationWriter.WriteAll(FixtureRepository.ReadModels(FixtureRepository.RootPath), config);
+            var files = LLMsDocumentationWriter.WriteAll(FixtureRepository.ReadModels(FixtureRepository.RootPath), config, Build());
 
-            LLMsDocumentationWriter.WriteFiles(targetRoot, files, projectId);
-            LLMsRepositoryIndexWriter.Write(targetRoot);
+            var versionRoot = LLMsPaths.VersionRoot(projectId, FixtureRepository.Version);
+            LLMsDocumentationWriter.WriteVersion(targetRoot, versionRoot, files, force: false);
+            WriteLibraryIndexes(targetRoot, projectId);
 
-            var foreignPath = Path.Combine(targetRoot, "AtomUI.Tools.Fake/controls/fake-control/foreign-index-cn.md");
+            var foreignPath = Path.Combine(targetRoot, "AtomUI.Tools.Fake/1.0.0/controls/fake-control/foreign-index-cn.md");
             File.WriteAllText(foreignPath, "foreign");
 
-            LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, projectId, [])
+            LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, versionRoot, [])
                         .ShouldContain(diagnostic => diagnostic.Contains("foreign-index-cn.md", StringComparison.Ordinal));
 
-            LLMsDocumentationWriter.WriteFiles(targetRoot, files, projectId);
+            LLMsDocumentationWriter.WriteVersion(targetRoot, versionRoot, files, force: true);
 
             File.Exists(foreignPath).ShouldBeFalse();
-            LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, projectId, []).ShouldBeEmpty();
+            LLMsVerifier.VerifyGeneratedFiles(targetRoot, files, versionRoot, []).ShouldBeEmpty();
         }
         finally
         {
@@ -268,9 +411,56 @@ public class LLMsWriterTests
     {
         var config = FixtureRepository.ReadConfig(sourceRoot);
         var projectId = ControlInventory.SanitizeProjectId(config.ProjectId);
-        var files = LLMsDocumentationWriter.WriteAll(FixtureRepository.ReadModels(sourceRoot), config);
-        LLMsDocumentationWriter.WriteFiles(targetRoot, files, projectId);
-        LLMsRepositoryIndexWriter.Write(targetRoot);
+        var files = LLMsDocumentationWriter.WriteAll(FixtureRepository.ReadModels(sourceRoot), config, Build());
+        LLMsDocumentationWriter.WriteVersion(
+            targetRoot,
+            LLMsPaths.VersionRoot(projectId, FixtureRepository.Version),
+            files,
+            force: true);
+        WriteLibraryIndexes(targetRoot, projectId);
+    }
+
+    private static void WriteLibraryIndexes(string targetRoot, string productId)
+    {
+        LLMsLibraryIndexWriter.Write(targetRoot, LLMsLibraryIndexWriter.BuildProductFiles(targetRoot, productId));
+        LLMsLibraryIndexWriter.Write(targetRoot, LLMsLibraryIndexWriter.BuildRootFiles(targetRoot));
+    }
+
+    private static string WriteFixtureIndex()
+    {
+        var config = FixtureRepository.ReadConfig(FixtureRepository.RootPath);
+        var models = FixtureRepository.ReadModels(FixtureRepository.RootPath);
+        return LLMsIndexWriter.Write(models, config, Build(), "cn");
+    }
+
+    private static string FileContent(LLMsAggregateKind kind)
+    {
+        var config = FixtureRepository.ReadConfig(FixtureRepository.RootPath);
+        var files = LLMsDocumentationWriter.WriteAll(FixtureRepository.ReadModels(FixtureRepository.RootPath), config, Build());
+        var path = LLMsPaths.Aggregate(ControlInventory.SanitizeProjectId(config.ProjectId), FixtureRepository.Version, kind, "cn");
+        return files.Single(file => file.Path == path).Content;
+    }
+
+    private static LLMsBuildInfo Build()
+    {
+        return new LLMsBuildInfo(ProductVersion.Parse(FixtureRepository.Version), null, "0.0.0");
+    }
+
+    private static int Generate(string root, string version, params string[] extra)
+    {
+        return Program.Main(["generate", FixtureRepository.RootPath, root, "--product-version", version, .. extra]);
+    }
+
+    private static SortedDictionary<string, byte[]> SnapshotBytes(string root, string relativeDirectory)
+    {
+        var directory = Path.Combine(root, relativeDirectory);
+        var snapshot = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+        foreach (var path in Directory.GetFiles(directory, "*", SearchOption.AllDirectories))
+        {
+            snapshot[Path.GetRelativePath(directory, path).Replace(Path.DirectorySeparatorChar, '/')] = File.ReadAllBytes(path);
+        }
+
+        return snapshot;
     }
 
     private static ControlDocModel ReadModel(string controlName)

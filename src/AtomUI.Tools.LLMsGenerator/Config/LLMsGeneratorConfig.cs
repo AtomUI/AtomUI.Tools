@@ -8,6 +8,8 @@ public sealed class LLMsGeneratorConfig
 
     public string DisplayName { get; set; } = string.Empty;
 
+    public Dictionary<string, string> Description { get; set; } = new(StringComparer.Ordinal);
+
     public string DefaultLanguage { get; set; } = string.Empty;
 
     public List<string> Languages { get; set; } = [];
@@ -25,6 +27,24 @@ public sealed class LLMsGeneratorConfig
     public List<string[]> RelatedDocs { get; set; } = [];
 
     public List<string[]> ForbiddenPatterns { get; set; } = [];
+
+    /// <summary>按 ControlSets 顺序取第一个声明该分类的标题；未声明时回退为分类 ID。</summary>
+    public string GetCategoryTitle(string categoryId, string language)
+    {
+        foreach (var controlSet in ControlSets)
+        {
+            foreach (var category in controlSet.Categories)
+            {
+                if (string.Equals(category.Id, categoryId, StringComparison.Ordinal)
+                    && category.Titles.TryGetValue(language, out var title))
+                {
+                    return title;
+                }
+            }
+        }
+
+        return categoryId;
+    }
 }
 
 public sealed class LLMsVisibilityConfig
@@ -48,5 +68,5 @@ public sealed class LLMsControlSetConfig
 
     public List<string> SourceRoots { get; set; } = [];
 
-    public List<string> CategoryOrder { get; set; } = [];
+    public List<LLMsCategoryConfig> Categories { get; set; } = [];
 }
