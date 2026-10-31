@@ -16,19 +16,57 @@
 └── changelog.md         必需
 ```
 
-分类与控件名即目录名（跳过 `.` 开头目录）。`semantic-part.md` 只在控件公开 Semantic Part 时存在；
+分类与控件名即目录名（跳过 `.` 开头目录）。上述文件均属于配置 `defaultLanguage`。`semantic-part.md` 只在控件公开 Semantic Part 时存在；
 `token.md` 只在控件存在专属 Token 时存在。没有 `token.md` 的控件必须在 `overview.md` 说明它没有专属 Token、
 复用家族 Token，或直接使用 SharedToken / 主题资源。
+
+## 多语言译本
+
+`languages` 中非默认语言的内容由同目录的语言后缀译本提供：
+
+```text
+<control>/
+├── overview.md            默认语言（必需）
+├── overview.en.md         en 译本
+├── implementation.md
+├── implementation.en.md
+├── semantic-part.en.md    存在 semantic-part.md 时可提供
+└── token.en.md            存在 token.md 时可提供
+```
+
+- 译本文件名为 `<文件名>.<lang>.md`，`<lang>` 取自配置 `languages`；`changelog.md` 只要求默认语言，不读取译本。
+- 某控件具备某语言，当且仅当该语言的 `overview.<lang>.md` 与 `implementation.<lang>.md` 同时存在；
+  只存在其中之一是源契约错误。不具备的语言不为该控件生成任何文件（见 [LLMS 库布局](repository-layout.md)）。
+- 译本只提供文字章节；结构性元数据（包名、命名空间、Gallery 页面、控件状态、LLMS 可见性）只从默认语言
+  `overview.md` 读取。译本中若声明这些元数据且与默认语言不一致，生成失败。
+- 源码推导内容（Abstract AXAML Structure、Composition Model、源码索引、Template Parts、Pseudo Classes）与语言无关，
+  各语言共用同一份推导结果。
+- 译本章节标题与默认语言文件一一对应，按章节顺序匹配；章节数不一致时生成失败。
+
+## 控件摘要
+
+每个控件、每种具备的语言都必须提供一行摘要，写在该语言 `overview` 文件的元数据表中：
+
+| 语言 | 元数据键 |
+| --- | --- |
+| `cn` | `摘要` |
+| `en` | `Summary` |
+
+- 摘要是一句话，说明控件做什么；不含换行与 Markdown 链接，`cn` 不超过 80 字符，`en` 不超过 160 字符。
+- 摘要用于 llms.txt 控件链接说明、manifest `summary` 字段与 Cli 控件简介；缺失或超长时源校验失败。
+- 生成器不从正文自动截取摘要。
 
 ## overview.md
 
 生成器从 `overview.md` 读取：
 
 - 控件定位和典型使用场景。
+- 控件摘要（见上节）。
 - 包名、.NET 命名空间、AXAML 命名空间、Gallery 页面、控件状态元数据表（五项齐全才算显式元数据）。
 - API 与契约模型、行为与状态模型、视觉与主题模型。
 - Semantic Part 支持摘要；未迁移到独立 `semantic-part.md` 的旧控件从 `LLMS 语义区域` 表格读取。
-- LLMS 导出来源表（含 `controls/<control>/index-cn.md` 与 `controls/<control>/semantic-cn.md` 字样）。
+- LLMS 导出来源表（含 `controls/<control>/index-<lang>.md` 与 `controls/<control>/semantic-<lang>.md` 字样，
+  `<lang>` 为默认语言；路径相对版本目录）。
 - 验证策略。
 
 `Abstract AXAML Structure` 不由 `overview.md` 手写维护，也不从 semantic parts 反推；生成器只能从
@@ -73,7 +111,7 @@ LLMS 使用示例复用 Gallery 源码查看的数据契约（`ShowCasePanel` + 
 Gallery 根目录（`galleryRoot`）下的示例定位规则：
 
 - 控件元数据 `Gallery 页面` 直接声明示例路径（目录或单个 `*ShowCase.axaml` 文件）；
-- 未声明时按 `galleryRoot/<CategoryGalleryName>/<控件目录名>` 自动查找，目录名匹配 PascalCase(控件名)、
+- 未声明时按 `galleryRoot/PascalCase(类别名)/<控件目录名>` 自动查找，目录名匹配 PascalCase(控件名)、
   displayName、去横线名三者之一；
 - 目录形态下递归查找路径含 `/Views/` 的 `*ShowCase.axaml` 文件。
 
@@ -81,12 +119,13 @@ Gallery 根目录（`galleryRoot`）下的示例定位规则：
 
 - `ShowCasePanel` 必须有 `Name` 属性；snippet 从 `ShowCaseItem` 的直接子元素或
   `ShowCaseItem.DeferredContentTemplate`/`DataTemplate` 内容截取，按行号取原文并去公共缩进。
-- 示例标题 `Title` 可写 `{gallery:XXXLangResource Key}` 本地化资源表达，由
-  `<galleryControlPath>/Localization/zh-CN.xlf` 解析（`<unit id>` + `<target>`）；无法解析时保留原表达。
+- 示例标题 `Title` 可写 `{gallery:XXXLangResource Key}` 本地化资源表达，按输出语言由
+  `<galleryControlPath>/Localization/<culture>.xlf` 解析（`<unit id>` + `<target>`；`cn` → `zh-CN`，`en` → `en-US`）；
+  无法解析时保留原表达。示例 AXAML 与语言无关，各语言共用。
 - 文档级示例必须有稳定 `SourceKey`；示例只输出 public 可见内容，不输出 Gallery shell、ShowCase 容器、
   internal/private 内容。
-- 示例过滤：非空、长度与行数上限（6000 字符 / 80 行）、AXAML 与标题不含外部项目名（含则标题替换为
-  `AtomUI`、AXAML 整例丢弃）、AXAML 不含 `ShowCase` 或 `gallery:` 字面量；每控件最多 4 例。
+- 示例过滤：非空、长度与行数上限（6000 字符 / 80 行）、标题或 AXAML 命中配置 `forbiddenPatterns`
+  的整例丢弃；AXAML 不含 `ShowCase` 或 `gallery:` 字面量；每控件最多 4 例。
 - 无合规示例时输出 `/Views/` 下文件清单（最多 12 个）；再无则输出说明文字。
 
 Gallery 示例元数据、源码 public surface、Token 数据和控件文档冲突时，生成器不得静默选择一方，必须报告差异。

@@ -20,14 +20,17 @@ docs/
 |-- tools/                  # 工具实现设计
 |   |-- overview.md
 |   `-- llms-generator/
-|       `-- overview.md
+|       |-- overview.md
+|       `-- publishing.md
 |-- reference/              # 版本化格式、协议、公共契约
 |   |-- overview.md
 |   `-- llms/
 |       |-- overview.md
 |       |-- config-schema.md
 |       |-- source-contract.md
-|       `-- repository-layout.md
+|       |-- repository-layout.md
+|       |-- manifest-schema.md
+|       `-- consumer-contract.md
 `-- superpowers/            # 设计与实施过程记录
 ```
 

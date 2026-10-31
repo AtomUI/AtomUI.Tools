@@ -214,14 +214,17 @@ docs/
 ├── tools/
 │   ├── overview.md                      # 工具设计导航
 │   └── llms-generator/
-│       └── overview.md                  # 定位、命令、模块、流程、测试、维护不变量
+│       ├── overview.md                  # 定位、命令、模块、流程、测试、维护不变量
+│       └── publishing.md                # 发布流水线（可复用 workflow、Gitee 镜像）
 ├── reference/
 │   ├── overview.md                      # 协议导航
 │   └── llms/
 │       ├── overview.md                  # LLMS 文档协议入口
 │       ├── config-schema.md             # llms.config.json schema 与可见性
 │       ├── source-contract.md           # 源文档树契约
-│       └── repository-layout.md         # LLMS 库布局与生成物契约
+│       ├── repository-layout.md         # LLMS 库布局与生成物契约
+│       ├── manifest-schema.md           # 三级 manifest schema
+│       └── consumer-contract.md         # Cli / MCP / 官网消费契约
 └── superpowers/                         # 设计与实施过程记录（specs/、plans/）
 ```
 
