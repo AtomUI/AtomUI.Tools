@@ -20,7 +20,7 @@ AtomUI.Tools（发布到 NuGet，生态唯一实现）
  │                                          ⑤ AtomUI 主题体系抽取器：K24 Semantic Part、K25 Token（静态部分）、K16 主题来源默认值
  │                                          ⑥ 规范检查：ATOMUIAGENT001–012 Analyzer
  │                                          ⑦ 构建集成：buildTransitive props（开关、编译器可见属性、XML 文档、主题 AXAML）
- └─ AtomUI.Tools.Agent.Export              ⑧ 导出工具 atomui-agent-knowledge：导出知识清单、计算 K25 Token 数值
+ └─ AtomUI.Tools.Agent.Export              ⑧ 导出工具 atomui-agent-knowledge：导出知识清单、计算 K25 Token 数值、合并与检查成员说明译文（i18n sync / i18n check）
 
 AtomUIV6（AtomUI.Core）
  └─ 提供公开的 Token 快照入口 TokenSnapshotExporter，供 ⑧ 计算 Token 数值
@@ -34,7 +34,7 @@ AtomUIV6（AtomUI.Core）
 | `AtomUI.Tools.Agent.Knowledge` | AtomUI.Tools | netstandard2.0；net10.0 | 知识模型、确定性 JSON 写出（无依赖）；net10.0 目标提供读取与 schema 版本校验，供 llms 生成器、AtomUI.Cli、MCP 使用 |
 | `AtomUI.Tools.Agent.Annotations` | AtomUI.Tools | netstandard2.0 | 导出声明特性（`LLMsExport`、`LLMsExportDataTypes`、`LLMsExclude`，程序集级），全部 `[Conditional("ATOMUI_AGENT_KNOWLEDGE")]`；规范见 [LLMs 导出声明规范](../../reference/agent-docs/llms-exports.md) |
 | `AtomUI.Tools.Agent.SourceGeneration` | AtomUI.Tools | netstandard2.0 | SG 框架、Avalonia 通用抽取器、AtomUI 主题体系抽取器、规范检查、构建集成；自带 `DefaultAgentKnowledgeGenerator` |
-| `AtomUI.Tools.Agent.Export` | AtomUI.Tools | net10.0（dotnet tool `atomui-agent-knowledge`） | 构建后导出知识清单；调用 AtomUI.Core 的 Token 快照入口计算 Token 数值并合并 |
+| `AtomUI.Tools.Agent.Export` | AtomUI.Tools | net10.0（dotnet tool `atomui-agent-knowledge`） | 构建后导出知识清单；调用 AtomUI.Core 的 Token 快照入口计算 Token 数值并合并；`i18n sync` / `i18n check` 维护[成员说明译文](../../reference/agent-docs/narrative-contract.md#成员说明译文) |
 
 ## AtomUI 主题体系的识别方式
 

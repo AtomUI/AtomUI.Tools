@@ -97,6 +97,10 @@ alternatives:
 
 继承自 Avalonia 的成员可以不提供译文，生成页回退为英文说明。
 
+xlf 由 `atomui-agent-knowledge i18n sync` 维护（把首行为 `id<TAB>en<TAB>zh` 的 tsv 译文底稿合并进 xlf，同一 ID
+以后出现者为准），`atomui-agent-knowledge i18n check` 对照知识清单报告原文已变更（`stale`）或缺少译文（`missing`）的
+本程序集成员。
+
 ## 示例工程
 
 `samples/Agent/` 是一个只引用产品公开 NuGet 包的 Avalonia 应用工程，不引用 Gallery、测试或内部项目。
