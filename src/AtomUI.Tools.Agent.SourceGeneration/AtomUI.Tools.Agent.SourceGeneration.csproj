@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <RootNamespace>AtomUI.Tools.Agent.SourceGeneration</RootNamespace>
+        <IsPackable>true</IsPackable>
+        <Version>$(AgentKnowledgeVersion)</Version>
+        <IsRoslynComponent>true</IsRoslynComponent>
+        <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+        <Title>AtomUI Agent Knowledge Source Generator</Title>
+        <Description>Roslyn source generator and analyzers that extract AtomUI Agent knowledge (components, Avalonia properties, events, methods, enums, data types, pseudo-classes, template parts) into a deterministic knowledge manifest. Off by default; enable with the MSBuild property AtomUIAgentKnowledge=true.</Description>
+        <PackageTags>avalonia;AtomUI;agent;knowledge;llms;source-generator;roslyn;analyzers</PackageTags>
+        <!-- The build output is packed by AtomUIAgentPackAnalyzer: analyzers/dotnet/cs for Roslyn and
+             lib/netstandard2.0 as the compile reference for product generators deriving from AgentKnowledgeGenerator. -->
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AtomUIAgentPackAnalyzer</TargetsForTfmSpecificContentInPackage>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Roslyn release tracking for the ATOMUIAGENT rules (RS2008). -->
+        <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+        <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="AtomUI.Tools.Agent.SourceGeneration.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- PrivateAssets: Knowledge travels inside analyzers/, so the package declares no NuGet dependencies
+             (an empty netstandard2.0 dependency group). -->
+        <ProjectReference Include="../AtomUI.Tools.Agent.Knowledge/AtomUI.Tools.Agent.Knowledge.csproj" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="buildTransitive/AtomUI.Tools.Agent.SourceGeneration.props" Pack="true" PackagePath="buildTransitive" />
+        <None Include="buildTransitive/AtomUI.Tools.Agent.SourceGeneration.targets" Pack="true" PackagePath="buildTransitive" />
+    </ItemGroup>
+
+    <Target Name="AtomUIAgentPackAnalyzer" DependsOnTargets="ResolveReferences">
+        <ItemGroup>
+            <_AtomUIAgentKnowledgeAssembly Include="@(ReferenceCopyLocalPaths)"
+                                           Condition="'%(Filename)%(Extension)' == 'AtomUI.Tools.Agent.Knowledge.dll'" />
+            <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="analyzers/dotnet/cs" />
+            <TfmSpecificPackageFile Include="@(_AtomUIAgentKnowledgeAssembly)" PackagePath="analyzers/dotnet/cs" />
+            <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="lib/$(TargetFramework)" />
+        </ItemGroup>
+        <Error Condition="'@(_AtomUIAgentKnowledgeAssembly)' == ''" Text="AtomUI.Tools.Agent.Knowledge.dll was not resolved for packing." />
+    </Target>
+</Project>

@@ -18,7 +18,7 @@ LLMS 文档协议定义 AtomUI 生态中三方之间的稳定契约：
 | 文档 | 所有权 |
 | --- | --- |
 | [配置 schema](config-schema.md) | `llms.config.json` 字段语义、schemaVersion 演进、可见性模型 |
-| [源文档树契约](source-contract.md) | 控件目录文件契约、多语言译本、摘要字段、章节要求、Gallery 示例约定 |
+| [源文档树契约](source-contract.md) | 现行（P1）控件目录文件契约、多语言译本、摘要字段、章节要求、Gallery 示例约定；将由 [AtomUI Agent 文档标准](../agent-docs/overview.md) 取代 |
 | [LLMS 库布局](repository-layout.md) | 库目录结构、版本目录、llms.txt 各层格式、控件文档章节契约、聚合文件、清理与不可变边界 |
 | [manifest schema](manifest-schema.md) | 库级 / 产品级 / 版本级 `manifest.json` 字段、章节 ID、哈希与确定性规则 |
 | [消费契约](consumer-contract.md) | Cli、MCP、官网读取库的规则：镜像、版本解析、语言回退、缓存、章节检索 |

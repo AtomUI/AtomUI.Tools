@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
+        <RootNamespace>AtomUI.Tools.Agent.Knowledge</RootNamespace>
+        <IsPackable>true</IsPackable>
+        <Version>$(AgentKnowledgeVersion)</Version>
+        <Title>AtomUI Agent Knowledge Model</Title>
+        <Description>AtomUI Agent knowledge model: structured types for the AtomUI Agent docs standard, deterministic knowledge manifest JSON writer, and (net10.0) reader with schema version validation.</Description>
+        <PackageTags>avalonia;AtomUI;agent;knowledge;llms;schema</PackageTags>
+    </PropertyGroup>
+</Project>

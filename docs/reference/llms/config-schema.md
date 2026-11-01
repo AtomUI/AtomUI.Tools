@@ -78,7 +78,7 @@
 | `docsRoot` | 控件源文档目录，形如 `docs/controls/<platform>` |
 | `galleryRoot` | Gallery 示例与源码片段根目录 |
 | `sourceRoots` | 控件源码根目录，用于源码索引、ControlTheme 与组合模型定位 |
-| `categories` | 分类声明：`[分类 ID, {语言: 标题}]` 二元组列表；顺序即输出顺序；标题须覆盖 `languages` 全部语言 |
+| `categories` | 分类声明：`[分类 ID, {语言: 标题}]` 二元组列表；顺序即输出顺序；标题须覆盖 `languages` 全部语言。**P1 过渡字段**：迁移到 [AtomUI Agent 文档标准](../agent-docs/overview.md) 后，分类改由标准统一定义（[LLMs 导出声明规范 · 分类](../agent-docs/llms-exports.md)），本字段废止 |
 
 分类规则：
 

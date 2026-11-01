@@ -5,6 +5,7 @@
 
 | 契约 | 读者 | 文档 |
 |---|---|---|
+| AtomUI Agent 文档标准（知识模型、代码侧约定、知识清单 schema、叙述文档契约、生成页面模板、校验与验收） | 生态产品维护者、知识抽取与生成工具 | [agent-docs/overview.md](agent-docs/overview.md) |
 | LLMS 文档协议（配置 schema、源文档树、LLMS 库布局、manifest、消费契约） | 生态产品维护者、AtomUI.Cli / MCP / 官网等消费方 | [llms/overview.md](llms/overview.md) |
 
 事实所有权：契约只在这里定义一次；工具文档和过程记录通过链接引用，不复述完整规则。

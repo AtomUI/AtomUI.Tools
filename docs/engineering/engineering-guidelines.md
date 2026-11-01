@@ -213,11 +213,22 @@ docs/
 │   └── engineering-guidelines.md        # 本文
 ├── tools/
 │   ├── overview.md                      # 工具设计导航
+│   ├── agent-knowledge/
+│   │   └── overview.md                  # Agent 知识抽取工具：基础包分层、职责边界、扩展点、打包、开关
 │   └── llms-generator/
 │       ├── overview.md                  # 定位、命令、模块、流程、测试、维护不变量
 │       └── publishing.md                # 发布流水线（可复用 workflow、Gitee 镜像）
 ├── reference/
 │   ├── overview.md                      # 协议导航
+│   ├── agent-docs/
+│   │   ├── overview.md                  # AtomUI Agent 文档标准入口
+│   │   ├── knowledge-model.md           # 知识模型 K1–K27（标准核心）
+│   │   ├── llms-exports.md              # LLMs 导出声明规范（Properties/LLMsExports.cs）
+│   │   ├── code-conventions.md          # 代码侧约定与 Analyzer 规则
+│   │   ├── knowledge-schema.md          # 知识清单 schema
+│   │   ├── narrative-contract.md        # 叙述文档、译文、示例工程契约
+│   │   ├── page-template.md             # 生成页面模板（含 Button 示例）
+│   │   └── validation.md                # 校验与验收评测
 │   └── llms/
 │       ├── overview.md                  # LLMS 文档协议入口
 │       ├── config-schema.md             # llms.config.json schema 与可见性

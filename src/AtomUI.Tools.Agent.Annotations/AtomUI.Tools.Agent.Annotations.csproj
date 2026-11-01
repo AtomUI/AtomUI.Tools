@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <RootNamespace>AtomUI.Tools.Agent</RootNamespace>
+        <IsPackable>true</IsPackable>
+        <Version>$(AgentKnowledgeVersion)</Version>
+        <Title>AtomUI Agent Knowledge Annotations</Title>
+        <Description>Compile-time annotations ([assembly: LLMsExport], [assembly: LLMsExportDataTypes], [assembly: LLMsExclude]) that declare AtomUI Agent knowledge which cannot be inferred from code. All attributes are [Conditional(&quot;ATOMUI_AGENT_KNOWLEDGE&quot;)], so products have no runtime dependency on this package.</Description>
+        <PackageTags>avalonia;AtomUI;agent;knowledge;llms;annotations</PackageTags>
+    </PropertyGroup>
+</Project>

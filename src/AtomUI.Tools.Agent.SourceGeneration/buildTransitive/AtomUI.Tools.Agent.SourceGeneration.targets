@@ -1,0 +1,27 @@
+<Project>
+    <!-- Switch set in the project body (after the props were evaluated): the SDK has already derived
+         DocumentationFile, so supply the same default here. -->
+    <PropertyGroup Condition="'$(AtomUIAgentKnowledge)' == 'true' and '$(DocumentationFile)' == ''">
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <DocumentationFile>$(IntermediateOutputPath)$(AssemblyName).xml</DocumentationFile>
+    </PropertyGroup>
+
+    <!--
+        Inherited Avalonia members are documented by the XML files shipped next to the Avalonia reference
+        assemblies. Roslyn gives source generators no documentation provider for metadata references, so
+        pass those files as AdditionalFiles marked AtomUIAgentKnowledgeKind=ReferenceDocs.
+    -->
+    <Target Name="AtomUIAgentKnowledgeAddReferenceDocs"
+            Condition="'$(AtomUIAgentKnowledge)' == 'true'"
+            AfterTargets="ResolveAssemblyReferences"
+            BeforeTargets="GenerateMSBuildEditorConfigFileCore;CoreCompile">
+        <ItemGroup>
+            <_AtomUIAgentKnowledgeReferenceDoc Include="@(ReferencePath->'%(RootDir)%(Directory)%(Filename).xml')"
+                                               Condition="$([System.String]::Copy('%(Filename)').StartsWith('Avalonia'))" />
+            <AdditionalFiles Include="@(_AtomUIAgentKnowledgeReferenceDoc)"
+                             Condition="Exists('%(FullPath)')"
+                             AtomUIAgentKnowledgeKind="ReferenceDocs" />
+            <_AtomUIAgentKnowledgeReferenceDoc Remove="@(_AtomUIAgentKnowledgeReferenceDoc)" />
+        </ItemGroup>
+    </Target>
+</Project>

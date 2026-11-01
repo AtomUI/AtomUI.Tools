@@ -1,4 +1,9 @@
 <Solution>
+  <Project Path="src/AtomUI.Tools.Agent.Annotations/AtomUI.Tools.Agent.Annotations.csproj" />
+  <Project Path="src/AtomUI.Tools.Agent.Knowledge/AtomUI.Tools.Agent.Knowledge.csproj" />
+  <Project Path="src/AtomUI.Tools.Agent.SourceGeneration/AtomUI.Tools.Agent.SourceGeneration.csproj" />
   <Project Path="src/AtomUI.Tools.LLMsGenerator/AtomUI.Tools.LLMsGenerator.csproj" />
+  <Project Path="tests/AtomUI.Tools.Agent.Knowledge.Tests/AtomUI.Tools.Agent.Knowledge.Tests.csproj" />
+  <Project Path="tests/AtomUI.Tools.Agent.SourceGeneration.Tests/AtomUI.Tools.Agent.SourceGeneration.Tests.csproj" />
   <Project Path="tests/AtomUI.Tools.LLMsGenerator.Tests/AtomUI.Tools.LLMsGenerator.Tests.csproj" />
 </Solution>

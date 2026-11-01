@@ -4,5 +4,6 @@
         <AtomUIToolsVersion>1.0.0</AtomUIToolsVersion>
         <!-- 按工具独立发版 -->
         <LLMsGeneratorVersion>1.0.0</LLMsGeneratorVersion>
+        <AgentKnowledgeVersion>1.0.0</AgentKnowledgeVersion>
     </PropertyGroup>
 </Project>

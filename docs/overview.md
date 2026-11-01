@@ -19,11 +19,22 @@ docs/
 |   `-- engineering-guidelines.md
 |-- tools/                  # 工具实现设计
 |   |-- overview.md
+|   |-- agent-knowledge/
+|   |   `-- overview.md
 |   `-- llms-generator/
 |       |-- overview.md
 |       `-- publishing.md
 |-- reference/              # 版本化格式、协议、公共契约
 |   |-- overview.md
+|   |-- agent-docs/
+|   |   |-- overview.md
+|   |   |-- knowledge-model.md
+|   |   |-- llms-exports.md
+|   |   |-- code-conventions.md
+|   |   |-- knowledge-schema.md
+|   |   |-- narrative-contract.md
+|   |   |-- page-template.md
+|   |   `-- validation.md
 |   `-- llms/
 |       |-- overview.md
 |       |-- config-schema.md

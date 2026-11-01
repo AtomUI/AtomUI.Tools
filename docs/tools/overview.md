@@ -6,4 +6,5 @@
 
 | 工具 | 对应源码项目 | dotnet tool | 设计文档 |
 |---|---|---|---|
+| Agent 知识抽取工具 | `src/AtomUI.Agent.*`（规划中） | `atomui-agent-knowledge`（包 `AtomUI.Tools.Agent.Export`） | [agent-knowledge/overview.md](agent-knowledge/overview.md) |
 | LLMS 文档生成器 | `src/AtomUI.Tools.LLMsGenerator` | `atomui-llms-gen`（包 `AtomUI.Tools.LLMsGenerator`） | [llms-generator/overview.md](llms-generator/overview.md) |
