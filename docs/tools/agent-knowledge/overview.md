@@ -95,10 +95,13 @@ public interface IKnowledgeContributor
 ```
 
 - 主题 AXAML：buildTransitive props 在开关开启时把项目内 `**/Themes/**/*.axaml` 加入 `AdditionalFiles`。
-- 引用文档：开关开启时，buildTransitive targets 在引用解析之后，把文件名以 `Avalonia` 开头的每个引用程序集
+- 引用文档：开关开启时，buildTransitive targets 在引用解析之后，把文件名以任一收集前缀开头的每个引用程序集
   （`@(ReferencePath)`）旁同名的 `.xml` 文档文件（存在时）加入 `AdditionalFiles`，并标记元数据
-  `AtomUIAgentKnowledgeKind=ReferenceDocs`（经 `CompilerVisibleItemMetadata` 传给生成器与 Analyzer）。Roslyn 不为
-  Source Generator 提供元数据引用的文档，继承自 Avalonia 的成员说明与指向外部成员的 `<inheritdoc/>` 由此解析。
+  `AtomUIAgentKnowledgeKind=ReferenceDocs`（经 `CompilerVisibleItemMetadata` 传给生成器与 Analyzer）。收集前缀取自
+  MSBuild 属性 `AtomUIAgentKnowledgeDependencyPrefixes`（分号分隔，同时决定知识清单 `dependencies` 的收集范围）：
+  属性为空时默认 `AtomUI.`，非空时以属性值为准；`Avalonia` 前缀始终包含，不受该属性影响。Roslyn 不为 Source
+  Generator 提供元数据引用的文档，继承自 Avalonia 与 AtomUI 自有程序集的成员说明、指向外部成员的 `<inheritdoc/>`
+  由此解析。
 - 编写了产品 SG 的产品改为引用自己的 SG 包（其中已包含基础包程序集）。生成器选择由 MSBuild 属性
   `AtomUIAgentKnowledgeGenerator` 决定：为空或 `default` 时运行默认生成器；产品 SG 包在其 buildTransitive props
   中设置为自己的 `GeneratorId`，此时默认生成器不输出，避免重复。
@@ -127,7 +130,7 @@ buildTransitive props/targets。
 | 开关 | MSBuild 属性 `AtomUIAgentKnowledge`，默认 `false`，经 `CompilerVisibleProperty` 传给生成器与 Analyzer |
 | 关闭时 | 生成器读取开关后立即返回，不做任何语义分析；Analyzer 不注册后续动作；不添加 AdditionalFiles；对编译时长无可测影响 |
 | 开启时 | buildTransitive props 自动设置 `GenerateDocumentationFile=true`，保证 XML 注释被解析；加入 `ReferenceDocs` 引用文档（见「产品接入」） |
-| 编译器可见项 | `CompilerVisibleProperty`：`AtomUIAgentKnowledge`、`AtomUIAgentKnowledgeGenerator`、`AtomUIAgentKnowledgeDependencyPrefixes`、`PackageId`、`Version`；`CompilerVisibleItemMetadata`：`AdditionalFiles` 的 `AtomUIAgentKnowledgeKind` |
+| 编译器可见项 | `CompilerVisibleProperty`：`AtomUIAgentKnowledge`、`AtomUIAgentKnowledgeGenerator`、`AtomUIAgentKnowledgeDependencyPrefixes`（分号分隔，默认 `AtomUI.`；生成器据此收集 `dependencies`，buildTransitive targets 也据此收集 `ReferenceDocs`，见「产品接入」）、`PackageId`、`Version`；`CompilerVisibleItemMetadata`：`AdditionalFiles` 的 `AtomUIAgentKnowledgeKind` |
 | 开启场景 | 产品 CI 的 Agent 文档流水线与发布流水线；日常开发与普通发布构建不开启 |
 
 ## 产物通道

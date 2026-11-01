@@ -7,21 +7,36 @@
     </PropertyGroup>
 
     <!--
-        Inherited Avalonia members are documented by the XML files shipped next to the Avalonia reference
-        assemblies. Roslyn gives source generators no documentation provider for metadata references, so
-        pass those files as AdditionalFiles marked AtomUIAgentKnowledgeKind=ReferenceDocs.
+        Members inherited from referenced assemblies are documented by the XML files shipped next to those
+        reference assemblies. Roslyn gives source generators no documentation provider for metadata references, so
+        pass those files as AdditionalFiles marked AtomUIAgentKnowledgeKind=ReferenceDocs. A reference qualifies when
+        its file name starts with one of AtomUIAgentKnowledgeDependencyPrefixes (default AtomUI.) or with Avalonia,
+        which is always included.
     -->
     <Target Name="AtomUIAgentKnowledgeAddReferenceDocs"
             Condition="'$(AtomUIAgentKnowledge)' == 'true'"
             AfterTargets="ResolveAssemblyReferences"
             BeforeTargets="GenerateMSBuildEditorConfigFileCore;CoreCompile">
+        <PropertyGroup>
+            <_AtomUIAgentKnowledgeReferenceDocPrefixes Condition="'$(AtomUIAgentKnowledgeDependencyPrefixes)' == ''">AtomUI.;Avalonia</_AtomUIAgentKnowledgeReferenceDocPrefixes>
+            <_AtomUIAgentKnowledgeReferenceDocPrefixes Condition="'$(AtomUIAgentKnowledgeDependencyPrefixes)' != ''">$(AtomUIAgentKnowledgeDependencyPrefixes);Avalonia</_AtomUIAgentKnowledgeReferenceDocPrefixes>
+        </PropertyGroup>
         <ItemGroup>
-            <_AtomUIAgentKnowledgeReferenceDoc Include="@(ReferencePath->'%(RootDir)%(Directory)%(Filename).xml')"
-                                               Condition="$([System.String]::Copy('%(Filename)').StartsWith('Avalonia'))" />
-            <AdditionalFiles Include="@(_AtomUIAgentKnowledgeReferenceDoc)"
+            <_AtomUIAgentKnowledgeReferenceDocPrefix Include="$(_AtomUIAgentKnowledgeReferenceDocPrefixes)" />
+            <!-- Cartesian product: only the prefix is batched (@(ReferencePath) is just transformed), so every prefix is
+                 paired with every reference doc. One element batching on metadata of both item types would not pair
+                 them: each bucket then holds a single item type and reads the other's metadata as empty. -->
+            <_AtomUIAgentKnowledgeReferenceDocCandidate Include="@(ReferencePath->'%(RootDir)%(Directory)%(Filename).xml')"
+                                                        AtomUIAgentKnowledgePrefix="%(_AtomUIAgentKnowledgeReferenceDocPrefix.Identity)" />
+            <_AtomUIAgentKnowledgeReferenceDoc Include="@(_AtomUIAgentKnowledgeReferenceDocCandidate)"
+                                               Condition="$([System.String]::Copy('%(Filename)').StartsWith('%(AtomUIAgentKnowledgePrefix)'))" />
+            <!-- A reference matching several prefixes passes the filter once per match. -->
+            <AdditionalFiles Include="@(_AtomUIAgentKnowledgeReferenceDoc->Distinct())"
                              Condition="Exists('%(FullPath)')"
                              AtomUIAgentKnowledgeKind="ReferenceDocs" />
+            <_AtomUIAgentKnowledgeReferenceDocCandidate Remove="@(_AtomUIAgentKnowledgeReferenceDocCandidate)" />
             <_AtomUIAgentKnowledgeReferenceDoc Remove="@(_AtomUIAgentKnowledgeReferenceDoc)" />
+            <_AtomUIAgentKnowledgeReferenceDocPrefix Remove="@(_AtomUIAgentKnowledgeReferenceDocPrefix)" />
         </ItemGroup>
     </Target>
 </Project>
