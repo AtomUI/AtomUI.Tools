@@ -124,6 +124,34 @@ public sealed class XliffCheckTests
     }
 
     [Fact]
+    public void IgnoresExternalEnums()
+    {
+        // An enum from another assembly carries an @<version> suffix: neither it nor its members are expected.
+        var json = ManifestJson.Replace("\"enums\": [", """
+            "enums": [
+                {
+                  "id": "T:Avalonia.Controls.PlacementMode@12.1.4",
+                  "name": "PlacementMode",
+                  "namespace": "Avalonia.Controls",
+                  "flags": false,
+                  "summary": "Defines how a popup is placed.",
+                  "members": [
+                    { "id": "F:Avalonia.Controls.PlacementMode.Bottom@12.1.4", "name": "Bottom", "value": 0, "summary": "Below the target." }
+                  ]
+                },
+            """, StringComparison.Ordinal);
+
+        var result = XliffCheck.Run(Translations(), KnowledgeJsonReader.Read(json));
+
+        result.Missing.ToArray().ShouldBe([
+            "F:AtomUI.Desktop.Controls.ButtonType.Primary",
+            "P:AtomUI.Desktop.Controls.Button.IsLoading",
+            "T:AtomUI.Desktop.Controls.Button",
+            "T:AtomUI.Desktop.Controls.ButtonType",
+        ]);
+    }
+
+    [Fact]
     public void IgnoresMembersWithoutSummary()
     {
         // ButtonType.Default has no summary in the fixture, and IsLoading loses its summary here.

@@ -17,7 +17,9 @@ public static class XliffCheck
     /// Expects a unit for every component, data type and enum of the manifest and for their own members that have a
     /// <c>summary</c>: properties, events and methods whose <c>declaredBy</c> is a type of this assembly, and enum
     /// members. A declarer from another assembly carries an <c>@&lt;version&gt;</c> suffix (for example
-    /// <c>T:Avalonia.Controls.ContentControl@12.1.4</c>); those inherited members are neither expected nor compared.
+    /// <c>T:Avalonia.Controls.ContentControl@12.1.4</c>); those inherited members are neither expected nor compared. An enum referenced from another assembly carries the
+    /// same <c>@&lt;version&gt;</c> suffix in its ID (for example <c>T:Avalonia.Controls.PlacementMode@12.1.4</c>); it
+    /// and its members are external as well and are neither expected nor compared.
     /// </summary>
     public static CheckResult Run(XliffDocument document, KnowledgeDocument manifest)
     {
@@ -72,6 +74,11 @@ public static class XliffCheck
 
         foreach (var enumType in manifest.Enums)
         {
+            if (enumType.Id.Contains('@', StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             Add(summaries, enumType.Id, enumType.Summary);
             foreach (var member in enumType.Members)
             {
