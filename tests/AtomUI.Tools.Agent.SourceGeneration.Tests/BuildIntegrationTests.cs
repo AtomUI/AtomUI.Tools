@@ -12,6 +12,7 @@ public class BuildIntegrationTests
 {
     private const string ReferenceDocsTargetName = "AtomUIAgentKnowledgeAddReferenceDocs";
     private const string PrefixesProperty = "_AtomUIAgentKnowledgeReferenceDocPrefixes";
+    private const string DependsOnProperty = "_AtomUIAgentKnowledgeReferenceDocsDependsOn";
 
     [Fact]
     public void ReferenceDocsTargetUsesDependencyPrefixes()
@@ -54,6 +55,30 @@ public class BuildIntegrationTests
         }, ignoreOrder: true);
     }
 
+    [Fact]
+    public void ReferenceDocsRunAfterAvaloniaPrivateApiReferences()
+    {
+        // With AvaloniaAccessUnstablePrivateApis the Avalonia package removes its ref assemblies after
+        // ResolveTargetingPackAssets and adds the lib assemblies back to ReferencePath only before CoreCompile, so the
+        // reference docs must be collected after AddReferencePathsToRealAvaloniaAssemblies.
+        var target = LoadReferenceDocsTarget();
+        ((string?)target.Attribute("DependsOnTargets") ?? string.Empty).ShouldContain($"$({DependsOnProperty})");
+
+        var definitions = LoadTargetsRoot()
+                          .Descendants()
+                          .Where(element => element.Name.LocalName == DependsOnProperty)
+                          .Select(element => (Condition: RemoveWhitespace((string?)element.Attribute("Condition")).ToLowerInvariant(),
+                              Value: element.Value.Trim()))
+                          .ToArray();
+
+        definitions.ShouldNotBeEmpty();
+        var enabled = definitions.Where(d => d.Condition.Contains("'$(avaloniaaccessunstableprivateapis)'") && d.Condition.Contains("'true'")
+                                             && !d.Condition.Contains("!=")).ToArray();
+        enabled.ShouldHaveSingleItem().Value.ShouldContain("AddReferencePathsToRealAvaloniaAssemblies");
+        // MSBuild compares condition strings case-insensitively, so 'True' also matches; any other value leaves it empty.
+        definitions.Except(enabled).ShouldAllBe(d => d.Value.Length == 0);
+    }
+
     private static XElement SingleInclude(XElement target, string itemType)
         => target.Descendants()
                  .Where(element => element.Name.LocalName == itemType && element.Attribute("Include") is not null)
@@ -62,11 +87,13 @@ public class BuildIntegrationTests
     private static string RemoveWhitespace(string? value)
         => value is null ? string.Empty : string.Concat(value.Where(c => !char.IsWhiteSpace(c)));
 
+    private static XElement LoadTargetsRoot()
+        => XDocument.Load(FindTargetsFile()).Root
+           ?? throw new InvalidOperationException("The buildTransitive targets file has no root element.");
+
     private static XElement LoadReferenceDocsTarget()
     {
-        var root = XDocument.Load(FindTargetsFile()).Root
-                   ?? throw new InvalidOperationException("The buildTransitive targets file has no root element.");
-        return root.Elements()
+        return LoadTargetsRoot().Elements()
                    .Where(element => element.Name.LocalName == "Target" && (string?)element.Attribute("Name") == ReferenceDocsTargetName)
                    .ShouldHaveSingleItem($"{ReferenceDocsTargetName} target");
     }

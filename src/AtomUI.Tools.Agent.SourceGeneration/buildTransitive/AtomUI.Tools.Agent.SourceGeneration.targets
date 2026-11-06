@@ -13,8 +13,23 @@
         its file name starts with one of AtomUIAgentKnowledgeDependencyPrefixes (default AtomUI.) or with Avalonia,
         which is always included.
     -->
+    <!--
+        AvaloniaAccessUnstablePrivateApis=true makes the Avalonia package's AvaloniaPrivateApis.targets remove its ref
+        assemblies after ResolveTargetingPackAssets and add the lib assemblies back to ReferencePath only before
+        CoreCompile (AddReferencePathsToRealAvaloniaAssemblies). AfterTargets="ResolveAssemblyReferences" falls between
+        the two, when Avalonia.Base, Avalonia.Controls and the other core assemblies are missing from ReferencePath, so
+        their docs (next to the lib assemblies) would be skipped. Depend on the add-back target in that mode; a target
+        runs once per build, so calling it earlier does not change the Avalonia targets. MSBuild compares condition
+        strings case-insensitively.
+    -->
+    <PropertyGroup>
+        <_AtomUIAgentKnowledgeReferenceDocsDependsOn></_AtomUIAgentKnowledgeReferenceDocsDependsOn>
+        <_AtomUIAgentKnowledgeReferenceDocsDependsOn Condition="'$(AvaloniaAccessUnstablePrivateApis)' == 'true'">AddReferencePathsToRealAvaloniaAssemblies</_AtomUIAgentKnowledgeReferenceDocsDependsOn>
+    </PropertyGroup>
+
     <Target Name="AtomUIAgentKnowledgeAddReferenceDocs"
             Condition="'$(AtomUIAgentKnowledge)' == 'true'"
+            DependsOnTargets="$(_AtomUIAgentKnowledgeReferenceDocsDependsOn)"
             AfterTargets="ResolveAssemblyReferences"
             BeforeTargets="GenerateMSBuildEditorConfigFileCore;CoreCompile">
         <PropertyGroup>

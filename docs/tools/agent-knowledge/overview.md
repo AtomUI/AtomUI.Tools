@@ -101,7 +101,9 @@ public interface IKnowledgeContributor
   MSBuild 属性 `AtomUIAgentKnowledgeDependencyPrefixes`（分号分隔，同时决定知识清单 `dependencies` 的收集范围）：
   属性为空时默认 `AtomUI.`，非空时以属性值为准；`Avalonia` 前缀始终包含，不受该属性影响。Roslyn 不为 Source
   Generator 提供元数据引用的文档，继承自 Avalonia 与 AtomUI 自有程序集的成员说明、指向外部成员的 `<inheritdoc/>`
-  由此解析。
+  由此解析。产品设置 `AvaloniaAccessUnstablePrivateApis=true` 时，Avalonia 包先移除 ref 程序集，直到 `CoreCompile`
+  之前才由 `AddReferencePathsToRealAvaloniaAssemblies` 把 `lib/` 下的实现程序集加回 `@(ReferencePath)`；引用文档目标在
+  该模式下依赖这个目标，保证 Avalonia.Base、Avalonia.Controls 等核心程序集的文档同样被收集。
 - 编写了产品 SG 的产品改为引用自己的 SG 包（其中已包含基础包程序集）。生成器选择由 MSBuild 属性
   `AtomUIAgentKnowledgeGenerator` 决定：为空或 `default` 时运行默认生成器；产品 SG 包在其 buildTransitive props
   中设置为自己的 `GeneratorId`，此时默认生成器不输出，避免重复。
