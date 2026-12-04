@@ -1,7 +1,18 @@
 # 生成页面模板
 
-生成器把知识清单、叙述文档与示例合并为 Agent 阅读的页面。本文拥有组件页、语义页与产品指南页的章节契约；
-页面在 LLMS 库中的位置见 [LLMS 库布局](../llms/repository-layout.md)。
+渲染器按[产品知识包](bundle-schema.md)生成 Agent 阅读的页面。本文拥有各类页面的章节契约；页面在 LLMS 库中的位置见
+[LLMS 库布局](../llms/repository-layout.md)。
+
+| 页面 | 生成条件 | 位置 |
+| --- | --- | --- |
+| 组件页、语义页 | 每个 `kind` 为 `control` 的组件；`item` 并入所属控件 | `controls/<component>/` |
+| 服务页 | 每个 `kind` 为 `service` 的组件 | `services/<service>/` |
+| 产品 API 页 | 存在 `kind` 为 `helper` 的组件 | `api-<lang>.md` |
+| Token 页 | 存在全局 Token、未关联组件的 Token 集，或 `externalTokenValues` | `tokens-<lang>.md` |
+| 产品指南页 | 知识包中的每个 `guides[]` 与 `rules[]`（规则合为一页） | `guides/` |
+
+下文 `来源` 列中，F 为知识包中的事实（条目、成员、Token），N 为叙述，E 为示例。合规等级为 L1 的产品没有 N 与 E，
+对应章节不输出；摘要取类型的英文 `<summary>` 及其译文（见[标准版本与合规等级](conformance.md)）。
 
 ## 组件页 `controls/<component>/index-<lang>.md`
 
@@ -20,6 +31,7 @@
 | `composition` | 组合方式 | Composition | N | 叙述存在时输出 |
 | `pitfalls` | 注意事项 | Pitfalls | N | 叙述 `## 注意事项` + 适用于本组件的产品规则 ID |
 | `versions` | 版本 | Versions | F | 新增于、弃用与替代、本组件相关的迁移条目链接 |
+| `ext-<namespace>` | 扩展描述的 `titles.cn` | 扩展描述的 `titles.en` | F | 每个扩展命名空间一节，命名空间中的 `.` 换为 `-`；字段渲染为两列表（字段、值），标题取字段 `titles`，`id` 值渲染为指向对应条目的链接；按命名空间序数排序（见[知识清单 schema](knowledge-schema.md) 的 extensions） |
 
 表格规则：
 
@@ -28,23 +40,66 @@
 - 事件表列：`事件 | 参数 | 可取消 | 说明`；方法表列：`签名 | 说明`。
 - 继承成员按声明者分组，每组一行：`` 继承自 `Avalonia.Controls.Button`（12.1.4）：`Command`、`CommandParameter`… ``，
   完整签名在语义页之外不展开，避免页面膨胀；Agent 需要时按 ID 查询 CLI/MCP。
-- 组件 Token 表列：`Token | 类型 | 说明 | 默认 | 暗色 | 紧凑`。
+- 组件 Token 表列：`Token | 类型 | 说明 | <取值组合…>`。取值组合列为 Token 快照中 `featured` 的组合，按快照顺序排列，
+  列标题由组合的 `dimensions` 值以 ` · ` 连接；全部组合的数值只进入产品知识包，供 CLI/MCP 查询（见[主题知识契约](theme-contract.md)）。
 - 所有 API 名称以反引号包住，类型写短名，首次出现时在 `引入` 章节给出命名空间。
 
 ## 语义页 `controls/<component>/semantic-<lang>.md`
 
-面向主题定制的深入信息：Semantic Parts 完整字段表与用法示例、抽象模板结构（来自 ControlTheme）、
+面向主题定制的深入信息：Semantic Parts 完整字段表与用法示例、抽象模板结构（K28，来自知识包的 `abstractTemplate`）、
 模板部件（标注 internal-observable，不得作为定制依据）。章节 ID：`semantic-parts`、`abstract-template`、
 `template-parts`。
 
 ## 产品指南页 `guides/<guide>-<lang>.md`
 
-由 `docs/agent/product/*.md` 生成：`setup`、`theming`、`rules`、`migration-<version>`。规则页每条规则保留
-其 ID 作为 `##` 标题，供组件页 `pitfalls` 引用。
+由知识包的 `guides[]` 与 `rules[]` 生成：`setup`、`theming`、`rules`、`migration-<version>`。规则页每条规则保留
+其 ID 作为 `##` 标题，下列等级、规则、反例与正例，供组件页 `pitfalls` 引用。
+
+## 服务页 `services/<service>/index-<lang>.md`
+
+`service` 是以代码调用为主的入口（如消息、通知、对话框服务）。`<service>` 为类型名的 kebab-case。章节顺序固定：
+
+| ID | `cn` 标题 | `en` 标题 | 来源 | 内容 |
+| --- | --- | --- | --- | --- |
+| — | `# <Name>` + `> <summary>` + 生成标记 | 同左 | N | 标题、一句话摘要 |
+| `usage` | 何时使用 | When to use | N | 叙述 `## 何时使用` |
+| `not-usage` | 何时不用 | When not to use | N | 叙述 `## 何时不用` + `alternatives` 列表 |
+| `import` | 引入 | Import | F | 包、C# 命名空间、获取入口的方式与需要的注册方法（链接 setup 指南） |
+| `examples` | 示例 | Examples | E | 每个示例一个 `###` + 完整代码块 |
+| `api` | API | API | F+N | `### 静态成员`、`### 方法`、`### 属性`、`### 事件`；表格规则同组件页 |
+| `enums` | 枚举 | Enums | F | 成员签名用到的枚举 |
+| `composition` | 组合方式 | Composition | N | 叙述存在时输出 |
+| `pitfalls` | 注意事项 | Pitfalls | N | 叙述 `## 注意事项` + 适用的产品规则 ID |
+| `versions` | 版本 | Versions | F | 新增于、弃用与替代、相关迁移条目链接 |
+| `ext-<namespace>` | 同组件页 | 同组件页 | F | 同组件页 |
+
+服务没有语义页，也不输出 `styling` 章节。
+
+## 产品 API 页 `api-<lang>.md`
+
+汇集全部 `helper` 组件（只提供附加属性或静态辅助方法的类型）。文件以 `# <displayName> API`（`en` 同）、
+生成标记开头；每个 helper 一个 `##` 章节，按类型名序数排序：
+
+- 章节 ID 为 `helper-<类型名 kebab-case>`，标题为类型名，下接一句话摘要（N）与 `引入` 信息（F）。
+- `### 何时使用`（N）、`### 附加属性`（F，列 `属性 | 类型 | 默认值 | 适用于 | 说明 | 版本`；`适用于` 为附加属性的目标类型）、
+  `### 静态方法`（F，列 `签名 | 说明`）、`### 示例`（E）、`### 注意事项`（N）；没有内容的小节不输出。
+
+## Token 页 `tokens-<lang>.md`
+
+面向主题定制的产品级 Token 参考。文件以 `# <displayName> Design Tokens`、生成标记开头，章节按下表顺序，没有内容的章节不输出：
+
+| ID | `cn` 标题 | `en` 标题 | 内容 |
+| --- | --- | --- | --- |
+| `global-tokens` | 全局 Token | Global Tokens | `### Seed`、`### Map`、`### Alias` 三个小节；表列依次为 Token、类型、说明、各取值组合、版本 |
+| `token-sets` | 独立 Token 集 | Standalone Token Sets | 未关联到组件的组件 Token 集，每个一个 `###`，表列同组件页 Token 表 |
+| `external-token-values` | 为依赖产品提供的取值 | Values for Dependency Products | 每个 Token 集一个 `###`，标题链接到所在产品版本的页面；表列依次为 Token、各取值组合 |
+
+取值组合列的选取规则同组件页 Token 表。只导出 Token、几乎不导出组件的产品（如设计语言类产品）主要内容就是本页与
+产品指南页；它们的版本索引照常生成，只是没有组件链接。
 
 ## 示例：Button 组件页（cn）
 
-以下为按本模板生成的 Button 页面节选，用于说明结构。枚举、属性、伪类与 Semantic Part 取自 AtomUIV6 源码；
+以下为按本模板生成的 Button 页面节选，用于说明结构。枚举、属性、伪类与 Semantic Part 取自 AtomUI 源码；
 说明文字、版本号、`ButtonContentStyle` 名称与 Token 数值为示意，实际值由知识抽取与 Token 计算步骤产出。
 
 ````md
@@ -152,10 +207,10 @@
 
 ### 组件 Token
 
-| Token | 类型 | 说明 | 默认 | 暗色 | 紧凑 |
-| --- | --- | --- | --- | --- | --- |
-| `ContentPadding` | `Thickness` | 按钮内容内边距 | `15,4` | `15,4` | `7,0` |
-| `FontWeight` | `double` | 文字字重 | `400` | `400` | `400` |
+| Token | 类型 | 说明 | AntDesign · Light · Default | AntDesign · Dark · Default |
+| --- | --- | --- | --- | --- |
+| `ContentPadding` | `Thickness` | 按钮内容内边距 | `15,4` | `15,4` |
+| `FontWeight` | `double` | 文字字重 | `400` | `400` |
 
 ### 定制边界
 

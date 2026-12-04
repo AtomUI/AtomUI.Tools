@@ -1,6 +1,6 @@
 # LLMS 标准化 P1 实施计划
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 让生成器按「产品 / 精确版本」产出符合 llms.txt 标准的三层索引、full/small/semantic 聚合与三级 manifest，并以不可变版本目录写入共享 LLMS 库（单语言）。
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** .NET 10 控制台（纯 BCL，零 NuGet 依赖）；JSON 读写用 `System.Text.Json` 的 `Utf8JsonWriter` / `JsonDocument`；测试 xunit + Shouldly；测试命令统一 `dotnet test tests/AtomUI.Tools.LLMsGenerator.Tests/AtomUI.Tools.LLMsGenerator.Tests.csproj --framework net10.0`（下文简写 `dotnet test`，可加 `--filter "FullyQualifiedName~<类名>"` 跑单类）。
 
-**Spec:** `docs/superpowers/specs/2026-10-30-llms-standard-library-design.md`；正式契约（实现必须逐条符合）：
+**Spec:** `docs/developments/specs/2026-10-30-llms-standard-library-design.md`；正式契约（实现必须逐条符合）：
 `docs/reference/llms/repository-layout.md`、`docs/reference/llms/manifest-schema.md`、`docs/reference/llms/config-schema.md`、
 `docs/reference/llms/source-contract.md`、`docs/tools/llms-generator/overview.md`。
 
@@ -743,7 +743,7 @@ Expected: 全部 PASS。
 - Modify: `tests/AtomUI.Tools.LLMsGenerator.Tests/ProgramTests.cs`
 - Modify: `README.nuget.md`、`src/AtomUI.Tools.LLMsGenerator/AtomUI.Tools.LLMsGenerator.csproj`（`Description` 文案）
 - Modify（仅当实现与正式文档不一致时）: `docs/reference/llms/*.md`、`docs/tools/llms-generator/overview.md`
-- Modify: `docs/superpowers/specs/2026-10-30-llms-standard-library-design.md`（状态改为「P1 已实施」）
+- Modify: `docs/developments/specs/2026-10-30-llms-standard-library-design.md`（状态改为「P1 已实施」）
 
 **Interfaces:**
 - Consumes: 全部前序任务。
@@ -774,7 +774,7 @@ Expected: 全部 PASS。
 - [ ] **Step 2: 跑测试确认失败或通过**
 
 Run: `dotnet test --filter "FullyQualifiedName~ProgramTests"`
-Expected: 若前序任务正确，这两个用例直接 PASS（属于锁定测试）；若 FAIL，按 superpowers:systematic-debugging 定位所属任务修复。
+Expected: 若前序任务正确，这两个用例直接 PASS（属于锁定测试）；若 FAIL，按系统化排查定位所属任务修复。
 
 - [ ] **Step 3: 文档同步**
 

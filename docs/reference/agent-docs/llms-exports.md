@@ -14,7 +14,8 @@
    对 AI 暴露的全部表面。
 3. **类型安全**：声明以 `typeof(T)` 与 `nameof(T.Member)` 引用目标；重命名随 IDE 重构同步，删除即编译失败。
 4. **仅编译期**：声明特性全部带 `[Conditional("ATOMUI_AGENT_KNOWLEDGE")]`，不进入发布程序集的元数据；产品对
-   `AtomUI.Tools.Agent.Annotations` 无运行时依赖。
+   `AtomUI.Tools.Agent.Annotations` 无运行时依赖。主题角色映射是唯一例外：它必须随发布程序集被下游产品读到，因此使用 BCL 的
+   `AssemblyMetadataAttribute`，同样不引入运行时依赖。
 5. **显式导出**：只有被声明导出的类型才进入知识清单；未声明的公开类型不会被 AI 看到。
 
 ## 文件约定
@@ -22,8 +23,8 @@
 | 项 | 规定 |
 | --- | --- |
 | 路径 | `<项目目录>/Properties/LLMsExports.cs`，与 `AssemblyInfo.cs` 并列 |
-| 数量 | 每个程序集最多一个；不导出任何组件的程序集可以没有该文件 |
-| 内容 | 只包含 `using` 指令与本规范定义的程序集级特性，不含任何类型声明 |
+| 数量 | 每个程序集最多一个；既不导出组件、也不声明主题角色映射的程序集可以没有该文件 |
+| 内容 | 只包含 `using` 指令、本规范定义的程序集级特性，以及定义主题体系的程序集所需的 `AtomUIAgent.Theme.*` 角色映射（`AssemblyMetadataAttribute`，见[主题知识契约](theme-contract.md)）；不含任何类型声明 |
 | 命名空间引用 | `using AtomUI.Tools.Agent;` |
 | 引用方式 | 产品项目以 `PrivateAssets="all"` 引用 `AtomUI.Tools.Agent.Annotations` |
 
@@ -129,9 +130,9 @@ public enum LLMsCategory
   弹出面板的 ColorPicker 产生值，归 `DataEntry`；下拉菜单 DropdownButton 用于切换视图或触发导航，归 `Navigation`。
 - `Kind = Item` 的组件与其所属控件使用同一分类。
 
-### AtomUIV6 分类对照
+### AtomUI 分类对照
 
-以下为 AtomUIV6 桌面控件的分类先例，其他产品遇到同类组件时按此归类：
+以下为 AtomUI 桌面控件的分类先例，其他产品遇到同类组件时按此归类：
 
 | 分类 | 控件 |
 | --- | --- |
@@ -144,7 +145,7 @@ public enum LLMsCategory
 | `Window` | Window、WindowTitleBar |
 | `Other` | BorderBeam、Popup |
 
-与 AtomUIV6 现有文档目录相比，唯一调整是 ComboBox：它采集用户选择并产生值，由「导航」改归 `DataEntry`。
+与 AtomUI 现有文档目录相比，唯一调整是 ComboBox：它采集用户选择并产生值，由「导航」改归 `DataEntry`。
 
 ## 分组
 

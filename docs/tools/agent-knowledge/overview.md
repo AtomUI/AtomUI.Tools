@@ -1,13 +1,14 @@
 # Agent 知识抽取工具
 
 AtomUI.Tools 下的 `AtomUI.Tools.Agent.*` 基础包是 [AtomUI Agent 文档标准](../../reference/agent-docs/overview.md)
-的**可执行实现**：标准规定 Agent 需要哪些知识（[知识模型](../../reference/agent-docs/knowledge-model.md) K1–K27）
+的**可执行实现**：标准规定 Agent 需要哪些知识（[知识模型](../../reference/agent-docs/knowledge-model.md) K1–K28）
 以及它们的结构（[知识清单 schema](../../reference/agent-docs/knowledge-schema.md)），基础包把这些规定实现为
 模型、导出声明特性、Source Generator 框架、抽取器、规范检查与导出工具。
 
-AtomUI 生态的产品都建立在 Avalonia 与 AtomUI.Core 主题体系（Semantic Part、Design Token、ControlTheme）之上，
-因此**这两部分的抽取都由基础包完成**。各产品默认只引用基础包，不需要编写任何 Source Generator；只有产品存在
-AtomUI 公共体系之外的专属概念时，才基于基础包编写自己的 AI 知识 Source Generator。
+AtomUI 生态的产品都建立在 Avalonia 与主题体系（Semantic Part、Design Token、ControlTheme）之上，因此**这两部分的
+抽取都由基础包完成**。基础包不内置任何生态项目的类型名：Avalonia 是平台，直接识别；主题体系按
+[主题知识契约](../../reference/agent-docs/theme-contract.md)由定义方声明角色映射后识别。各产品默认只引用基础包，不需要
+编写任何 Source Generator；只有产品存在本标准之外的专属概念时，才基于基础包编写自己的 AI 知识 Source Generator。
 
 ## 分层
 
@@ -17,37 +18,34 @@ AtomUI.Tools（发布到 NuGet，生态唯一实现）
  ├─ AtomUI.Tools.Agent.Annotations         ② 导出声明特性：产品在 Properties/LLMsExports.cs 集中声明组件、数据契约等无法推断的知识
  ├─ AtomUI.Tools.Agent.SourceGeneration    ③ SG 框架：生成器基类、抽取管线、扩展点、开关、输出通道
  │                                          ④ Avalonia 通用抽取器：K4 K5 K9 K15–K23 K26
- │                                          ⑤ AtomUI 主题体系抽取器：K24 Semantic Part、K25 Token（静态部分）、K16 主题来源默认值
- │                                          ⑥ 规范检查：ATOMUIAGENT001–012 Analyzer
+ │                                          ⑤ 主题体系抽取器（按主题知识契约）：K24 Semantic Part、K25 Token（静态部分）、K16 主题来源默认值
+ │                                          ⑥ 规范检查：ATOMUIAGENT001–016 Analyzer
  │                                          ⑦ 构建集成：buildTransitive props（开关、编译器可见属性、XML 文档、主题 AXAML）
- └─ AtomUI.Tools.Agent.Export              ⑧ 导出工具 atomui-agent-knowledge：导出知识清单、计算 K25 Token 数值、合并与检查成员说明译文（i18n sync / i18n check）
+ └─ AtomUI.Tools.Agent.Docs                ⑧ 工具 atomui-agent-docs：导出知识清单、调用 Token 快照入口计算 K25 数值、合并与检查成员说明译文（i18n sync / i18n check）
 
-AtomUIV6（AtomUI.Core）
- └─ 提供公开的 Token 快照入口 TokenSnapshotExporter，供 ⑧ 计算 Token 数值
+定义主题体系的产品（如 AtomUI.Core）
+ └─ 按主题知识契约声明角色映射与 Token 快照入口，供 ⑤ 识别、⑧ 计算 Token 数值
 
-各产品仓库（AtomUIV6、AtomUI.Mobile、AtomUI.Charts、AtomUI.DockSystem、DataGrid …）
+各产品仓库（AtomUI、AtomUI.Mobile、AtomUI.Charts、AtomUI.DockSystem、DataGrid …）
  └─ 默认只引用基础包；存在专属概念时编写本产品 SG（继承基础包，可选）
 ```
 
 | 包 | 位置 | 目标框架 | 职责 |
 | --- | --- | --- | --- |
-| `AtomUI.Tools.Agent.Knowledge` | AtomUI.Tools | netstandard2.0；net10.0 | 知识模型、确定性 JSON 写出（无依赖）；net10.0 目标提供读取与 schema 版本校验，供 llms 生成器、AtomUI.Cli、MCP 使用 |
+| `AtomUI.Tools.Agent.Knowledge` | AtomUI.Tools | netstandard2.0；net10.0 | 知识模型、确定性 JSON 写出（无依赖）；net10.0 目标提供读取与 schema 版本校验，供 `atomui-agent-docs`、AtomUI.Cli、MCP 使用 |
 | `AtomUI.Tools.Agent.Annotations` | AtomUI.Tools | netstandard2.0 | 导出声明特性（`LLMsExport`、`LLMsExportDataTypes`、`LLMsExclude`，程序集级），全部 `[Conditional("ATOMUI_AGENT_KNOWLEDGE")]`；规范见 [LLMs 导出声明规范](../../reference/agent-docs/llms-exports.md) |
-| `AtomUI.Tools.Agent.SourceGeneration` | AtomUI.Tools | netstandard2.0 | SG 框架、Avalonia 通用抽取器、AtomUI 主题体系抽取器、规范检查、构建集成；自带 `DefaultAgentKnowledgeGenerator` |
-| `AtomUI.Tools.Agent.Export` | AtomUI.Tools | net10.0（dotnet tool `atomui-agent-knowledge`） | 构建后导出知识清单；调用 AtomUI.Core 的 Token 快照入口计算 Token 数值并合并；`i18n sync` / `i18n check` 维护[成员说明译文](../../reference/agent-docs/narrative-contract.md#成员说明译文) |
+| `AtomUI.Tools.Agent.SourceGeneration` | AtomUI.Tools | netstandard2.0 | SG 框架、Avalonia 通用抽取器、主题体系抽取器（按主题知识契约）、规范检查、构建集成；自带 `DefaultAgentKnowledgeGenerator` |
+| `AtomUI.Tools.Agent.Docs` | AtomUI.Tools | net10.0（dotnet tool `atomui-agent-docs`，由现有 `AtomUI.Tools.Agent.Export` 与 `AtomUI.Tools.LLMsGenerator` 合并） | 本文涉及的子命令：`export` 导出知识清单（诊断与后备，常规由 MSBuild 导出任务执行）；`tokens` 调用定义方声明的 Token 快照入口计算 Token 数值，写入 `token-values.json`；`i18n sync` / `i18n check` 维护[成员说明译文](../../reference/agent-docs/narrative-contract.md#成员说明译文) |
 
-## AtomUI 主题体系的识别方式
+## 主题知识的识别方式
 
-基础包**不编译引用** AtomUI.Core，只按元数据名识别 AtomUI 的主题契约，与 AtomUI.Generator 的做法一致：
+主题体系抽取器的识别规则、定义方的角色映射声明与 Token 快照入口全部由
+[主题知识契约](../../reference/agent-docs/theme-contract.md)拥有，本文不复述。实现要点：
 
-| 知识 | 识别依据 |
-| --- | --- |
-| K24 Semantic Part | `AtomUI.Theme.SemanticPartAttribute` 的全部命名参数；定制入口为生成的 `<Owner><Part>Style` 类型 |
-| K25 Token（静态部分） | `[ControlDesignToken]` 类的公共属性（名称、类型、`<summary>`、`CalculateTokenValues` 中的赋值表达式）；`[GlobalDesignToken]` + `[DesignTokenKind]`；公开入口 `XxxTokenKind` |
-| K16 主题来源默认值 | 组件 ControlTheme AXAML（经 `AdditionalFiles` 传入）中目标为该组件、针对该属性的 `Setter`，记录条件选择器与 `{atom:SharedTokenResource X}` / `{atom:XxxTokenResource X}` 引用 |
-
-AtomUI.Core 的主题契约（Attribute 名称与参数、AXAML 标记扩展名称）发生变化时，基础包必须同步发布新版本；
-基础包测试以模拟 AtomUI 契约的 fixture 锁定识别规则。
+- 抽取器从当前编译及其引用程序集的 `AssemblyMetadataAttribute` 中读取 `AtomUIAgent.Theme.*` 映射；找不到映射时
+  不产出 K24、K25 与主题来源默认值，也不报错（产品没有主题体系）。
+- 基础包不编译引用任何生态项目，源码中不出现生态项目的类型名、命名空间或标记扩展名。
+- 基础包测试用合成的主题体系 fixture（自带角色映射）锁定识别规则；定义方改动自己的类型时只需更新映射，基础包无需发布。
 
 ## 扩展点（产品 SG，可选）
 
@@ -67,8 +65,9 @@ public interface IKnowledgeContributor
 }
 ```
 
-- 基类先运行全部 Avalonia 通用抽取器与 AtomUI 主题体系抽取器，再按顺序运行产品贡献者。
-- 产品贡献者在同一 `KnowledgeBuilder` 上追加知识，不能删除或改写基础抽取器产出的条目，只能写入知识模型已定义的字段。
+- 基类先运行全部 Avalonia 通用抽取器与主题体系抽取器，再按顺序运行产品贡献者。
+- 产品贡献者在同一 `KnowledgeBuilder` 上追加知识，不能删除或改写基础抽取器产出的条目；产品专属概念只能写入
+  `extensions`，并在同一份知识清单中写出对应的 `extensionDescriptors`（见[知识清单 schema](../../reference/agent-docs/knowledge-schema.md)）。
 - 产品贡献者读取非 C# 输入只通过 `AdditionalFiles`。
 - 实现沿用 AtomUI.Generator 的做法：`ForAttributeWithMetadataName`，只缓存元数据名与值类型，不缓存 `ISymbol`。
 
@@ -76,15 +75,16 @@ public interface IKnowledgeContributor
 
 | 能力 | 基础包 | 产品 SG（可选） |
 | --- | --- | --- |
-| 知识模型、schema、序列化 | 唯一定义处 | 不得自定义格式或扩展字段 |
+| 知识模型、schema、序列化 | 唯一定义处 | 不得自定义格式；专属概念只写入 `extensions` 并提供扩展描述 |
 | 生成器管线、开关、输出通道、确定性 | 提供 | 只能继承 `AgentKnowledgeGenerator` |
-| Avalonia 通用知识与 AtomUI 主题体系知识 | 一套算法 | 不得复制或改写 |
-| Token 数值计算 | 导出工具 + AtomUI.Core 快照入口 | 不涉及 |
+| Avalonia 通用知识与主题体系知识 | 一套算法 | 不得复制或改写 |
+| Token 数值计算 | 导出工具调用定义方声明的快照入口 | 不涉及 |
 | 规范检查 | 提供 | 可增加产品专属规则（诊断前缀使用本产品前缀） |
-| AtomUI 公共体系之外的专属概念 | 提供扩展点 | 只实现这一部分 |
-| 读取、合并、校验 | 提供（供 llms 生成器与 AtomUI.Cli 使用） | 不涉及 |
+| 本标准之外的专属概念 | 提供扩展点 | 只实现这一部分 |
+| 读取、合并、校验 | 提供（供 `atomui-agent-docs` 与 AtomUI.Cli 使用） | 不涉及 |
 
-模型需要新增字段时，修改基础包的知识模型并按 schema 版本规则发布，不允许产品 SG 私自扩展。
+生态通用的概念需要新增字段时，修改基础包的知识模型并按 schema 版本规则发布；产品专属概念走 `extensions`。需要专门
+页面形态的概念必须进入知识模型（新增 K 编号），不得借扩展实现。
 
 ## 产品接入
 
@@ -94,7 +94,8 @@ public interface IKnowledgeContributor
 <PackageReference Include="AtomUI.Tools.Agent.SourceGeneration" PrivateAssets="all" />
 ```
 
-- 主题 AXAML：buildTransitive props 在开关开启时把项目内 `**/Themes/**/*.axaml` 加入 `AdditionalFiles`。
+- 主题 AXAML：buildTransitive props 在开关开启时把 MSBuild 属性 `AtomUIAgentKnowledgeThemeFiles` 匹配的 AXAML
+  （默认 `**/Themes/**/*.axaml`，产品可覆盖）加入 `AdditionalFiles`。
 - 引用文档：开关开启时，buildTransitive targets 在引用解析之后，把文件名以任一收集前缀开头的每个引用程序集
   （`@(ReferencePath)`）旁同名的 `.xml` 文档文件（存在时）加入 `AdditionalFiles`，并标记元数据
   `AtomUIAgentKnowledgeKind=ReferenceDocs`（经 `CompilerVisibleItemMetadata` 传给生成器与 Analyzer）。收集前缀取自
@@ -141,38 +142,28 @@ buildTransitive props/targets。
 编译（AtomUIAgentKnowledge=true）
   └─ 生成器产出 AtomUIAgentKnowledge.g.cs：internal static class 中的 const string（知识清单 JSON）
 构建后（同一流水线）
-  ├─ atomui-agent-knowledge export：以 MetadataLoadContext 只读加载程序集，取出该常量 → obj/agent-knowledge/<Assembly>.knowledge.json
-  └─ atomui-agent-knowledge tokens：在独立进程中加载产品构建输出，调用 AtomUI.Core 的 Token 快照入口，把数值写入知识清单 values
+  ├─ atomui-agent-docs export（或 MSBuild 导出任务）：以 MetadataLoadContext 只读加载程序集，取出该常量 → obj/agent-knowledge/<Assembly>.knowledge.json
+  └─ atomui-agent-docs tokens：在独立进程中加载产品构建输出，调用定义方声明的 Token 快照入口，把数值写入 token-values.json
 ```
 
 - 开关关闭时不产出该常量，正式发布的程序集不含知识数据。
 - `export` 只读取元数据、不执行产品代码；只有 `tokens` 执行产品代码，且在独立进程中运行。
 
-### Token 快照入口契约
+### Token 快照入口
 
-AtomUI.Core 提供公开静态方法（AtomUIV6 实现）：
-
-```csharp
-namespace AtomUI.Theme.DesignTokens;
-
-public static class TokenSnapshotExporter
-{
-    // algorithms：default、dark、compact 的子集；controlAssemblies：声明控件 Token 的程序集
-    public static string Export(IReadOnlyList<string> algorithms, IReadOnlyList<System.Reflection.Assembly> controlAssemblies);
-}
-```
-
-返回 JSON：`{ "globalTokens": { "<token>": { "<algorithm>": "<value>" } }, "controlTokens": { "<identity>": { "<token>": { "<algorithm>": "<value>" } } } }`。
-值使用 AtomUI 主题资源的不变文化字符串形式。`tokens` 命令按此契约调用，不依赖 AtomUI.Core 的 internal 类型。
+入口的声明方式、方法签名与输出格式由[主题知识契约](../../reference/agent-docs/theme-contract.md#token-快照入口)拥有。
+`tokens` 命令从产品程序集及其引用程序集的元数据中找到 `AtomUIAgent.Theme.TokenSnapshotProvider`，在独立进程中调用，
+校验输出后写入 `token-values.json`；它不依赖任何生态项目的类型，也不解释取值组合的维度。
 
 ## 消费方
 
-- `atomui-llms-gen`：从配置声明的知识清单目录读取 `*.knowledge.json`，与叙述文档合并生成页面。
+- `atomui-agent-docs`（合并阶段）：从知识汇集目录读取 `*.knowledge.json` 与 `token-values.json`，与叙述、示例、译文合并为产品知识包。
 - AtomUI.Cli / MCP：读取同一知识清单，取代现有基于正则的源码分析管线，并提供用法校验。
 
 ## 维护不变量
 
-- 知识模型、Avalonia 通用抽取与 AtomUI 主题体系抽取只存在于 AtomUI.Tools 的基础包；产品 SG 不得复制或改写。
+- 知识模型、Avalonia 通用抽取与主题体系抽取只存在于 AtomUI.Tools 的基础包；产品 SG 不得复制或改写。
+- 基础包与导出工具不出现任何生态项目的类型名、命名空间或路径；生态项目的概念只经标准定义的声明获取。
 - 知识清单只描述 `LLMsExport` 导出的组件、导出的数据类型及其 `public`、未被 `LLMsExclude` 排除的成员；不包含 K27 所列的内部实现。
 - 沿基类链继承自外部程序集（如 Avalonia）的成员只收 Avalonia 属性与路由事件，不收纯 CLR 成员（见[代码侧约定](../../reference/agent-docs/code-conventions.md)）。
 - 生成器不访问网络，不读取 `AdditionalFiles` 之外的文件。

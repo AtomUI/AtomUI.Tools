@@ -1,7 +1,7 @@
 # AtomUI.Tools 工程规范
 
 本文定义 AtomUI.Tools 仓库的工程结构、构建系统、项目规范与协作约定。规范参照
-[AtomUI](https://github.com/AtomUI/AtomUI)（AtomUIV6）仓库的 build 系统结构与工程规范裁剪而来，
+[AtomUI](https://github.com/AtomUI/AtomUI) 仓库的 build 系统结构与工程规范裁剪而来，
 保留其核心机制（分层 props/targets、中央包管理、集中产物目录、受影响验证），去掉组件库特有的部分
 （主题资产、AOT 链接注册、Gallery、多包 NuGet 发布流水线）。
 
@@ -126,7 +126,7 @@ AtomUI.Tools/
 
 ## 4. 命名与代码风格
 
-统一使用 AtomUI 的 `.editorconfig`（直接复制 AtomUIV6 根目录 `.editorconfig`），要点：
+统一使用 AtomUI 的 `.editorconfig`（直接复制 AtomUI 根目录 `.editorconfig`），要点：
 
 | 目标 | 风格 |
 |---|---|
@@ -187,7 +187,7 @@ CI 细节以 `docs/engineering/workflows/affected-verification.md`（待建）�
 
 ## 9. 文档规范
 
-沿用 AtomUI 的文档结构规范（完整规范见 AtomUIV6 `docs/engineering/contributing/documentation-structure-guidelines.md`）：
+沿用 AtomUI 的文档结构规范（完整规范见 AtomUI `docs/engineering/contributing/documentation-structure-guidelines.md`）：
 
 1. **入口文件命名 `overview.md`**：`docs/` 及每个文档目录的入口统一叫 `overview.md`，不用 `index.md`。
    `index.md` 名称只保留给工具生成物的输出契约（LLMS 生成物的 `index-<lang>.md`），不得手工改名。
@@ -196,9 +196,9 @@ CI 细节以 `docs/engineering/workflows/affected-verification.md`（待建）�
 3. **拆分标准**：单文件超过约 400 行、或同时定义两个以上可独立演进的契约、或服务两类以上读者时，按职责拆成
    同目录多个文件（按职责命名，不按章节序号），`overview.md` 只留定位、边界和导航表，且导航表必须列出同目录
    全部子文档及所有权。
-4. **过程记录与正式文档分离**：`docs/superpowers/` 只存设计过程与实施计划，不参与正式文档导航和事实所有权判断；
+4. **过程记录与正式文档分离**：`docs/developments/` 只存设计过程与实施计划，不参与正式文档导航和事实所有权判断；
    工具实现设计落 `docs/tools/<tool>/`，版本化协议契约落 `docs/reference/`，工程规则落 `docs/engineering/`；
-   正式文档不得依赖 `superpowers/` 才能成立。
+   正式文档不得依赖 `developments/` 才能成立。
 5. **链接规范**：目录之间用相对路径指向具体文件（指向入口写完整 `overview.md`），不指向目录。
 6. **变更检查**：文档结构调整后确认所有相对链接可解析、目录树示意与实际布局一致、`git diff --check` 通过。
 7. 文档语言：中文为主，术语（项目名、MSBuild 属性、命令）保留英文原文。
@@ -213,6 +213,7 @@ docs/
 │   └── engineering-guidelines.md        # 本文
 ├── tools/
 │   ├── overview.md                      # 工具设计导航
+│   ├── architecture.md                  # Agent 文档工具链架构：阶段、产物、分层、扩展点、跨工具不变量
 │   ├── agent-knowledge/
 │   │   └── overview.md                  # Agent 知识抽取工具：基础包分层、职责边界、扩展点、打包、开关
 │   └── llms-generator/
@@ -222,9 +223,12 @@ docs/
 │   ├── overview.md                      # 协议导航
 │   ├── agent-docs/
 │   │   ├── overview.md                  # AtomUI Agent 文档标准入口
-│   │   ├── knowledge-model.md           # 知识模型 K1–K27（标准核心）
+│   │   ├── conformance.md               # 总则、标准版本与合规等级 L1–L3
+│   │   ├── knowledge-model.md           # 知识模型 K1–K28（标准核心）
 │   │   ├── llms-exports.md              # LLMs 导出声明规范（Properties/LLMsExports.cs）
+│   │   ├── theme-contract.md            # 主题知识契约：角色映射、Token 快照入口
 │   │   ├── code-conventions.md          # 代码侧约定与 Analyzer 规则
+│   │   ├── bundle-schema.md             # 产品知识包 schema（bundle.json）
 │   │   ├── knowledge-schema.md          # 知识清单 schema
 │   │   ├── narrative-contract.md        # 叙述文档、译文、示例工程契约
 │   │   ├── page-template.md             # 生成页面模板（含 Button 示例）
@@ -236,7 +240,7 @@ docs/
 │       ├── repository-layout.md         # LLMS 库布局与生成物契约
 │       ├── manifest-schema.md           # 三级 manifest schema
 │       └── consumer-contract.md         # Cli / MCP / 官网消费契约
-└── superpowers/                         # 设计与实施过程记录（specs/、plans/）
+└── developments/                         # 设计与实施过程记录（specs/、plans/）
 ```
 
 ## 10. 发布（如适用）

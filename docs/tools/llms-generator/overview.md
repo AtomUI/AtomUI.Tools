@@ -5,6 +5,11 @@ LLMS 文档生成器（`src/AtomUI.Tools.LLMsGenerator`）是确定性文档工�
 按「产品 / 版本」写入共用的 LLMS 库（AtomUI.LLMs）。它不是运行时库、不是 Roslyn source generator，
 也不是 AI 内容总结器。
 
+> **迁移说明**：本文描述现有实现（P1 输入形态、命令 `atomui-llms-gen`）。按 [Agent 文档工具链架构](../architecture.md)，
+> 本工具将并入 `atomui-agent-docs`（包 `AtomUI.Tools.Agent.Docs`）：发布层（版本、库路径、清理边界、入口与 manifest
+> 重建、`verify` 比对）迁入保留，读取层与控件模型由产品知识包替换，命令改为 `atomui-agent-docs generate` / `verify`。
+> 迁移完成前，Reference 中以 `atomui-agent-docs` 表述的契约是目标状态，本文是现状。
+
 工具消费与产出的协议契约（不属于本文所有权）：
 
 - [配置 schema](../../reference/llms/config-schema.md)：`llms.config.json` 字段、语言与分类、可见性。

@@ -2,7 +2,7 @@
 
 日期：2026-10-31
 状态：待审阅（过程记录）
-范围：生态级标准（`docs/reference/agent-docs/`）、知识抽取工具（`docs/tools/agent-knowledge/`）；跨仓库：AtomUIV6、
+范围：生态级标准（`docs/reference/agent-docs/`）、知识抽取工具（`docs/tools/agent-knowledge/`）；跨仓库：AtomUI、
 AtomUI.Charts 等产品仓库、AtomUICli
 
 > 本文是设计过程记录。正式契约以 [AtomUI Agent 文档标准](../../reference/agent-docs/overview.md) 与
@@ -10,7 +10,7 @@ AtomUI.Charts 等产品仓库、AtomUICli
 
 ## 1. 背景
 
-P1 生成器只适配 AtomUIV6 的控件文档形态。调研发现 AtomUI 生态中只有 AtomUIV6 符合该输入契约，其他产品按
+P1 生成器只适配 AtomUI 的控件文档形态。调研发现 AtomUI 生态中只有 AtomUI 符合该输入契约，其他产品按
 architecture/modules 组织文档。若按产品形态逐个适配，会得到碎片化的输入模型。用户确定的方向：**从 AI Agent
 需要什么出发制定标准，生态所有项目遵守同一标准，从源头解决**。
 
@@ -22,7 +22,7 @@ architecture/modules 组织文档。若按产品形态逐个适配，会得到�
   Semantic DOM → Token → FAQ；`antd` CLI + MCP 内置 v3–v6 离线版本化元数据）；PrimeNG（单组件 .md 含 Props/
   Emits/Templates/Pass Through/Design Tokens；MCP 提供 `validate_usage`）；MUI（API 与示例同文件，Props 表含
   默认值与必填）；Context7（版本化与 `rules`）。
-- **AtomUIV6 源码**（4 个维度并行调研）：
+- **AtomUI 源码**（4 个维度并行调研）：
   - 公共 API：`AddOwner` 约 1036 处、跨程序集 Abstract*/Base* 基类、254 个 partial 类、字符串字面量注册、单行写法；
     默认值分布于注册、静态构造覆盖与 ControlTheme Setter；XML 注释覆盖约 3.5%；无组件标记；控件与数据接口的
     关联只在方法体中；回调多为 CLR 自动属性；静态入口与需实例化的服务并存；`TypeConverter` 简写语法只在实现中。
@@ -31,7 +31,7 @@ architecture/modules 组织文档。若按产品形态逐个适配，会得到�
   - 接入：`UseAtomUI(...)` 构建链、App 必须 `partial`、所有包同版本、`atom`/`antdicons` 前缀、图标 `Kind=`、
     与 Avalonia 同名控件；Gallery 示例不可独立编译；控件文档面向维护者；部分 AI 相关文件已过时。
   - 工具链：AtomUI.Generator 已经 buildTransitive 进入所有控件包，有 `AssemblyMetadata` 跨程序集事实传递模式；
-    AtomUI.Cli 的元数据管线为正则实现且硬编码旧目录，对 V6 会漏抽。
+    AtomUI.Cli 的元数据管线为正则实现且硬编码旧目录，对 AtomUI 会漏抽。
 
 ## 3. 决策记录
 
@@ -45,9 +45,9 @@ architecture/modules 组织文档。若按产品形态逐个适配，会得到�
 | 知识模型 | 标准以知识清单 K1–K27 为核心（`knowledge-model.md`），其余文档引用编号 | 用户要求先讲清「给 Agent 哪些数据」 |
 | 基础库定位 | AtomUI.Tools 下 `AtomUI.Tools.Agent.*` 基础包即标准的可执行实现；各产品引用并可编写自己的 AI 知识 SG，SG 基础能力全部来自基础包 | 用户确定 |
 | 命名 | AtomUI.Tools 下项目与命名空间统一 `AtomUI.Tools.Agent.*`；产物称「知识清单」`*.knowledge.json`；开关 `AtomUIAgentKnowledge` | 用户确定；符合工程规范命名空间根规则 |
-| 抽取器位置 | Avalonia 通用抽取与 AtomUI 主题体系抽取（K16 theme、K24、K25）都在 AtomUI.Tools 基础包；产品默认只引用基础包，专属概念才写可选的产品 SG | 用户确定：通用功能不放 AtomUIV6；生态产品都建立在 AtomUI.Core 主题体系上，这些概念是全生态共用的 |
+| 抽取器位置 | Avalonia 通用抽取与 AtomUI 主题体系抽取（K16 theme、K24、K25）都在 AtomUI.Tools 基础包；产品默认只引用基础包，专属概念才写可选的产品 SG | 用户确定：通用功能不放 AtomUI；生态产品都建立在 AtomUI.Core 主题体系上，这些概念是全生态共用的 |
 | 导出声明 | 不在业务源码中加类型级/成员级标注；每个程序集一个 `Properties/LLMsExports.cs`，用程序集级特性 `LLMsExport` / `LLMsExportDataTypes` / `LLMsExclude` 集中声明，形成正式规范 `llms-exports.md` | 用户指出类型级标注会大量污染源码；集中声明零侵入、可一处审阅，`typeof`/`nameof` 保证类型安全 |
-| 分类 | 生态级封闭枚举 `LLMsCategory`（11 个：General、Layout、Navigation、DataEntry、DataDisplay、Feedback、Window、Visualization、Code、AI、Other），顺序与中英标题由标准内置；可选产品内 `Group`（kebab-case，标题在 agent.config.json） | 用户要求分类枚举化并标准化；调研 AtomUIV6/Mobile/antd 七大类 + V6 Window + Charts/编辑器/AI 产品形态 |
+| 分类 | 生态级封闭枚举 `LLMsCategory`（11 个：General、Layout、Navigation、DataEntry、DataDisplay、Feedback、Window、Visualization、Code、AI、Other），顺序与中英标题由标准内置；可选产品内 `Group`（kebab-case，标题在 agent.config.json） | 用户要求分类枚举化并标准化；调研 AtomUI/Mobile/antd 七大类 + AtomUI Window + Charts/编辑器/AI 产品形态 |
 | Token 数值 | 基础包导出工具 `atomui-agent-knowledge tokens` 调用 AtomUI.Core 新增的公开 `TokenSnapshotExporter` 计算 | 用户确定；避免每个产品各写计算器，且不依赖 AtomUI.Core 的 internal 类型 |
 | 成员说明 | 英文 XML `<summary>` 强制（Analyzer）；中文放 `docs/agent/i18n/<culture>.xlf`，按文档注释 ID 关联并检测过期 | 用户选择；说明与代码同处，IDE 同时受益 |
 | 继承成员 | 全部列出并标注 `declaredBy`；页面中分组折叠 | 用户选择；避免 Agent 因看不到 `Content` 而臆造 |
@@ -68,9 +68,9 @@ architecture/modules 组织文档。若按产品形态逐个适配，会得到�
 | S3 | 导出工具 `atomui-agent-knowledge`（export + tokens，tokens 按快照入口契约调用 AtomUI.Core） | AtomUI.Tools | S2 | dotnet tool |
 | S2.1（已实施） | 导出声明重构：Annotations 改为程序集级 `LLMsExport` / `LLMsExportDataTypes` / `LLMsExclude`；抽取器与 Analyzer 改读集中声明；新增 ATOMUIAGENT009–012；约定排除命名空间；数据类型自动导出 | AtomUI.Tools | S2 | 符合 `llms-exports.md` |
 | S2b | 基础包 AtomUI 主题体系抽取器：K24 Semantic Part、K25 Token 静态部分、K16 主题来源默认值（含主题 AXAML 的 AdditionalFiles 接入） | AtomUI.Tools | S2 | 扩展 `AtomUI.Tools.Agent.SourceGeneration` |
-| S4 | AtomUIV6：AtomUI.Core 新增公开 `TokenSnapshotExporter`；各控件项目引用基础包 | AtomUIV6 | S2b、S3 | 产出 AtomUIV6 全部程序集的知识清单（含 Token 数值） |
+| S4 | AtomUI：AtomUI.Core 新增公开 `TokenSnapshotExporter`；各控件项目引用基础包 | AtomUI | S2b、S3 | 产出 AtomUI 全部程序集的知识清单（含 Token 数值） |
 | S5 | atomui-llms-gen 改造：读取知识清单与 `docs/agent/**` 叙述，按页面模板生成；执行生成期校验 | AtomUI.Tools | S2 | 取代 P1 的 overview.md 解析输入 |
-| S6 | AtomUIV6 迁移：补英文 `<summary>`、`[AgentComponent]` 等标注、叙述文档、示例工程、中文译文 | AtomUIV6 | S4、S5 | Desktop 达标并发布首个版本 |
+| S6 | AtomUI 迁移：补英文 `<summary>`、`[AgentComponent]` 等标注、叙述文档、示例工程、中文译文 | AtomUI | S4、S5 | Desktop 达标并发布首个版本 |
 | S7 | AtomUI.Cli 改为消费知识清单，新增用法校验 | AtomUICli | S2、S4 | 替换正则管线 |
 | S8 | 任务评测集与基线 | AtomUI.Tools | S5、S6 | `eval/agent-docs/` |
 | S9 | 其他产品接入（Mobile、Charts、DockSystem、DataGrid 等） | 各产品仓库 | S2–S5 | 按产品逐个 |
@@ -90,3 +90,19 @@ P4（Cli 对接）由 S7 取代。
 | 基础包按元数据名识别 AtomUI 主题契约，AtomUI.Core 改名或改参数会导致漏抽 | 基础包以 fixture 锁定识别规则；AtomUI 主题契约变更时同步发布基础包 |
 | 继承成员使页面变长 | 页面中按基类分组折叠，完整信息走 CLI/MCP 查询 |
 | 叙述内容与代码漂移 | 生成期引用校验 + 弃用检查 + 译文过期检测 |
+
+## 6. 修订记录
+
+### 2026-12-03：按三条架构原则修订
+
+用户确立三条原则：本项目不与任何 AtomUI 生态项目紧耦合，理论上能为所有生态项目生成 AI 文档；本项目制定规范，
+生态项目遵守，以便工具高效、准确地生成；生成物要考虑版本。据此取代第 3 节中的两条决策：
+
+| 被取代的决策 | 新结论 | 理由 |
+| --- | --- | --- |
+| 抽取器位置：基础包按元数据名识别 AtomUI 主题契约（K16 theme、K24、K25） | 主题体系抽取仍在基础包，但改为按「主题知识契约」识别：定义方程序集用 BCL `AssemblyMetadataAttribute` 声明 `AtomUIAgent.Theme.*` 角色映射，基础包不出现任何生态项目的类型名 | 原方案让工具跟随 AtomUI.Core 改名发版，方向与原则 2 相反；Annotations 特性只在编译期存在，下游读不到，因此用 BCL 特性 |
+| Token 数值：`tokens` 调用 AtomUI.Core 新增的公开 `TokenSnapshotExporter`（固定命名空间与签名，算法 default / dark / compact） | 快照入口由定义方通过映射声明；输出按入口自定义的取值组合（设计语言、明暗、密度等维度）给出，写入独立的 `token-values.json`，不写回知识清单 | 去除对 AtomUI.Core 具体 API 的耦合；AtomUI 主题体系已演进为设计语言 × 轴，固定三种算法不再成立 |
+
+同时补充：标准整体版本号与合规等级 L1–L3（`reference/agent-docs/conformance.md`）、知识清单与 manifest 的来源记录、
+产品版本取自知识清单、`since` 的版本比对口径、知识包不可变而页面可重新渲染。Token 计算表达式不再抽取（取值规则属于
+各设计语言的内部实现）。整体架构以 `docs/tools/architecture.md` 为准。

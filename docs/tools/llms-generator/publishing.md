@@ -18,11 +18,10 @@ AtomUI.LLMs main 收到 push
 
 | 输入 | 必填 | 说明 |
 | --- | --- | --- |
-| `product-version` | 是 | 产品版本；调用方通常从 tag 去掉 `v` 前缀得到 |
-| `generator-version` | 是 | `AtomUI.Tools.LLMsGenerator` 包版本，锁定生成器，保证可复现 |
-| `config` | 否 | 配置相对路径，缺省使用生成器默认值 |
+| `product-version` | 否 | 产品版本，调用方通常从 tag 去掉 `v` 前缀得到；产品版本以知识清单为准，传入时用于校验两者一致 |
+| `tool-version` | 是 | `AtomUI.Tools.Agent.Docs` 包版本，锁定工具，保证可复现 |
 | `library-repository` | 否 | 目标库，默认 `AtomUI/AtomUI.LLMs` |
-| `force` | 否 | 默认 `false`；为 `true` 时传 `--force` 重刷已存在版本 |
+| `force` | 否 | 默认 `false`；为 `true` 时强制重建已存在版本（规则见 [LLMS 库布局 · 版本目录](../../reference/llms/repository-layout.md)） |
 
 | Secret | 说明 |
 | --- | --- |
@@ -31,20 +30,22 @@ AtomUI.LLMs main 收到 push
 步骤：
 
 1. checkout 产品仓库（调用方 ref）。
-2. 安装 `generator-version` 指定的 `atomui-llms-gen`。
-3. checkout 目标库，`git fetch` 后 `reset --hard origin/main`。
-4. `atomui-llms-gen generate <product> <library> --product-version <v> --source-commit $GITHUB_SHA [--force]`。
-5. `atomui-llms-gen verify` 同参数。
-6. 提交：作者为发布机器人，消息 `<Product> <version>`（重刷为 `<Product> <version> (regenerated)`）。
-7. `git push origin HEAD:main`。
+2. 安装 `tool-version` 指定的 `atomui-agent-docs`。
+3. 知识构建：`dotnet build -c Release -p:AtomUIAgentKnowledge=true`，导出任务把知识清单写入知识汇集目录。
+4. 产品程序集声明了 Token 集时执行 `atomui-agent-docs tokens`，写入 `token-values.json`。
+5. checkout 目标库，`git fetch` 后 `reset --hard origin/main`。
+6. `atomui-agent-docs generate <product> <library> --source-commit $GITHUB_SHA [--product-version <v>] [--force]`。
+7. `atomui-agent-docs verify` 同参数。
+8. 提交：作者为发布机器人，消息 `<Product> <version>`（强制重建为 `<Product> <version> (rebuilt)`）。
+9. `git push origin HEAD:main`。
 
 ### 并发与重试
 
 多个产品可能同时发布。GitHub `concurrency` 只在单仓库内生效，不能跨产品仓库互斥，因此采用重跑而非合并：
 
-- push 被拒绝时回到步骤 3，以最新 `origin/main` 为基础重跑步骤 4 至 7，最多 3 次；
+- push 被拒绝时回到步骤 5，以最新 `origin/main` 为基础重跑步骤 6 至 9，最多 3 次；知识构建与 Token 计算（步骤 3、4）不重跑；
 - 冲突只可能发生在产品入口、库根索引与 manifest，它们都由扫描重建；版本目录的生成是确定性的，重跑结果不变；
-- 重跑时若发现目标版本目录已被其他运行写入（同一版本被重复触发），步骤 4 以 `Version <v> already published`
+- 重跑时若发现目标版本目录已被其他运行写入（同一版本被重复触发），步骤 6 以 `Version <v> already published`
   失败，workflow 视为失败并提示人工确认。
 
 ### 调用示例
@@ -59,15 +60,15 @@ jobs:
     uses: AtomUI/AtomUI.Tools/.github/workflows/publish-llms.yml@main
     with:
       product-version: ${{ github.ref_name }}   # workflow 内部去掉 v 前缀
-      generator-version: 1.0.0
+      tool-version: 1.0.0
     secrets:
       LLMS_PUSH_TOKEN: ${{ secrets.LLMS_PUSH_TOKEN }}
 ```
 
 ## 产品仓库 PR 校验
 
-产品仓库可在 PR CI 中提前发现源契约问题：向临时目录执行 `generate --product-version 0.0.0-ci`，
-不推送。该检查不依赖目标库，也不需要 secret。
+产品仓库可在 PR CI 中提前发现问题：按[校验与验收 · CI 门禁](../../reference/agent-docs/validation.md)执行知识构建、
+Token 计算与 `atomui-agent-docs generate`（输出到临时目录），不推送。该检查不依赖目标库，也不需要 secret。
 
 ## Gitee 镜像：`mirror-gitee.yml`
 

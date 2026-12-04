@@ -1,6 +1,6 @@
 # LLMsGenerator 架构优化实施计划
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 落实已批准的架构优化设计——清理边界单一归属、生态内容禁匹规则配置化（schemaVersion 归 1）、generate/verify 编排统一，外加 SanitizeProjectId 归位与异常输出带类型。
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** .NET 10 控制台（纯 BCL，零 NuGet 依赖）；测试 xunit + Shouldly；测试命令统一 `dotnet test tests/AtomUI.Tools.LLMsGenerator.Tests/AtomUI.Tools.LLMsGenerator.Tests.csproj --framework net10.0`（下文简写 `dotnet test`，可加 `--filter "FullyQualifiedName~<类名>"` 跑单类）。
 
-**Spec:** `docs/superpowers/specs/2026-10-31-llms-generator-architecture-optimization-design.md`
+**Spec:** `docs/developments/specs/2026-10-31-llms-generator-architecture-optimization-design.md`
 
 ## Global Constraints
 
@@ -766,7 +766,7 @@ Expected: 全部 PASS。
 
 **Interfaces:**
 - Consumes: Task 1-5 的最终行为。
-- Produces: 与代码一致的正式契约文档（`superpowers/specs` 设计文档不改）。
+- Produces: 与代码一致的正式契约文档（`developments/specs` 设计文档不改）。
 
 - [ ] **Step 1: `config-schema.md`**
 

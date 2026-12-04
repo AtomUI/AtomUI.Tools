@@ -25,14 +25,14 @@
 | 方法与静态入口 | 组件上的 `public` 实例方法与 `public static` 方法 |
 | 伪类 | `[PseudoClasses(...)]`，常量解析为字符串 |
 | 模板部件 | `[TemplatePart]`（稳定性固定为 internal-observable，不作为定制契约发布） |
-| Semantic Part | AtomUI `[SemanticPart]` 全部字段（基础包 AtomUI 主题体系抽取器） |
-| 控件 Token | AtomUI `[ControlDesignToken]` 类的公共属性；公开入口为生成的 `XxxTokenKind`（基础包 AtomUI 主题体系抽取器） |
-| 全局 Token | AtomUI `[GlobalDesignToken]` + `[DesignTokenKind]`（基础包 AtomUI 主题体系抽取器） |
+| Semantic Part | 映射为 Semantic Part 角色的特性，读取规则见[主题知识契约](theme-contract.md)（基础包主题体系抽取器） |
+| 控件 Token | 标有组件 Token 集角色特性的类的公开属性；引用入口为 `<X>TokenKind`（规则见主题知识契约） |
+| 全局 Token | 标有全局 Token 集角色特性的类中带 Token 层级角色特性的属性（规则见主题知识契约） |
 | 枚举 | 组件成员签名中出现的 `public enum`，含 `[Flags]` |
 | 继承成员 | 沿基类链收集全部公共成员（含 Avalonia 程序集），每个成员记录 `declaredBy`；来自外部程序集的继承成员只收 Avalonia 属性与路由事件，不收纯 CLR 成员 |
 | 包与命名空间 | MSBuild `PackageId`、类型命名空间、`[assembly: XmlnsDefinition]`、`[assembly: XmlnsPrefix]` |
 | 弃用 | `[Obsolete]` |
-| 引入版本 | 不声明。生成器与上一已发布版本的知识清单比对得出 |
+| 引入版本 | 不声明。合并阶段按 [LLMS 库布局](../llms/repository-layout.md)的版本比对规则得出 |
 
 ## 默认值
 
@@ -42,7 +42,7 @@
 | --- | --- | --- |
 | `register` | 注册调用的 `defaultValue` 实参；`AddOwner` 追溯到源注册 | `IconPlacement` → `ButtonIconPlacement.Start` |
 | `override` | 静态构造函数中的 `OverrideDefaultValue<T>` / `OverrideMetadata<T>` | Space 的 `SizeType` → `Small` |
-| `theme` | 组件 ControlTheme 中针对该属性的 `Setter`，含条件选择器与 Token 引用（基础包 AtomUI 主题体系抽取器） | Button `IconWidth` 在 `[SizeType=Large]` 下为 `{SharedTokenResource IconSizeLG}` |
+| `theme` | 组件 ControlTheme 中针对该属性的 `Setter`，含条件选择器与 Token 引用（基础包主题体系抽取器，Token 引用按主题知识契约识别） | Button `IconWidth` 在 `[SizeType=Large]` 下为 `{SharedTokenResource IconSizeLG}` |
 
 ## 成员说明
 
@@ -71,4 +71,5 @@
 | `ATOMUIAGENT006` | `[Obsolete]` 消息不符合弃用格式 |
 | `ATOMUIAGENT007` | 带 `[TypeConverter]` 的公共类型缺少含 `<example>` 的 `<remarks>` |
 
-导出声明相关规则（`ATOMUIAGENT004`、`005`、`008`–`012`）由 [LLMs 导出声明规范](llms-exports.md) 定义。
+导出声明相关规则（`ATOMUIAGENT004`、`005`、`008`–`012`）由 [LLMs 导出声明规范](llms-exports.md) 定义；主题角色映射与
+Token 集相关规则（`ATOMUIAGENT013`–`016`）由[主题知识契约](theme-contract.md)定义。

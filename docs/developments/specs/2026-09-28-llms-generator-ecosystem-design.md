@@ -46,13 +46,13 @@ dotnet run --project src/AtomUI.Docs.LLMsGenerator -- verify  ~/Projects/AtomUI 
 
 ## 3. 目标库布局（决策：按项目分子目录）
 
-**布局基准**：每个项目的生成物目录与 AtomUIV6 现行产物 `docs/AI/generated/llms/` **完全同构**（已对照真实产物核实），泛化点只有语言后缀与标题参数化。目标库内每个生态项目占一个由 `projectId` 唯一确定的子目录，多项目互不冲突：
+**布局基准**：每个项目的生成物目录与 AtomUI 现行产物 `docs/AI/generated/llms/` **完全同构**（已对照真实产物核实），泛化点只有语言后缀与标题参数化。目标库内每个生态项目占一个由 `projectId` 唯一确定的子目录，多项目互不冲突：
 
 ```text
 <targetRoot>/
 ├── llms.txt                      # 库级聚合索引（列出各项目入口，见 §3.1）
 └── <projectId>/                  # 如 AtomUI.Desktop、AtomUI.Tools.Fake……
-    │                             # ↓ 以下结构 = AtomUIV6 docs/AI/generated/llms 基准
+    │                             # ↓ 以下结构 = AtomUI docs/AI/generated/llms 基准
     ├── llms.txt                  # 项目索引
     ├── llms-full-cn.txt          # 全量聚合（Source: ./controls/<name>/index-cn.md 标记）
     ├── llms-semantic-cn.md       # 语义聚合（Source: ./controls/<name>/semantic-cn.md 标记）
@@ -72,7 +72,7 @@ dotnet run --project src/AtomUI.Docs.LLMsGenerator -- verify  ~/Projects/AtomUI 
 ## Source Docs             → - <DisplayName>: `<sourceOverviewRelativePath>`
 ```
 
-**基准产物暴露的一个问题及修正**：AtomUIV6 现行 `llms.txt` 的 Navigation links 含相对源文档树的链接 `../engineering/control-documentation-guidelines.md`——该链接在目标库布局下是死链。生成器不再写死此链接，改为输出配置 `relatedDocs` 声明的外链（绝对 URL 或调用方约定的相对路径）；缺省则 Navigation links 只保留 Full/Semantic 两个自链。
+**基准产物暴露的一个问题及修正**：AtomUI 现行 `llms.txt` 的 Navigation links 含相对源文档树的链接 `../engineering/control-documentation-guidelines.md`——该链接在目标库布局下是死链。生成器不再写死此链接，改为输出配置 `relatedDocs` 声明的外链（绝对 URL 或调用方约定的相对路径）；缺省则 Navigation links 只保留 Full/Semantic 两个自链。
 
 **决策与假设**：子目录名 = `config.projectId`（sanitize 为文件系统安全名）。若两个项目配了相同 projectId，后者覆盖前者的生成物，verify 时报 stale——接受此限制，不做冲突检测（YAGNI；生态内 projectId 本就应当唯一）。
 
@@ -154,7 +154,7 @@ dotnet run --project src/AtomUI.Docs.LLMsGenerator -- verify  ~/Projects/AtomUI 
 3. **参数化断言**：输出路径断言从 `docs/AI/generated/llms/...` 改为 `<targetRoot>/<projectId>/...`；语言后缀改由 defaultLanguage 驱动的断言（fixture 用 `cn`，另加一个小 fixture 用 `en` 验证不写死）。
 4. **v1 兼容测试**：schemaVersion 1 配置照常可读（默认值行为）。
 5. CLI 层：`Main` 参数解析错误路径（缺参数、未知 command）有测试。
-6. **基准对齐断言**：项目索引 `llms.txt` 的节结构（Navigation links / Control Docs 分组 / Semantic 分组 / Source Docs）、聚合文件的 `Source:` 标记形态与 AtomUIV6 基准产物逐节一致；断言 Navigation links 中**不存在** `../engineering/` 形态的源文档树相对死链。
+6. **基准对齐断言**：项目索引 `llms.txt` 的节结构（Navigation links / Control Docs 分组 / Semantic 分组 / Source Docs）、聚合文件的 `Source:` 标记形态与 AtomUI 基准产物逐节一致；断言 Navigation links 中**不存在** `../engineering/` 形态的源文档树相对死链。
 
 ## 8. 迁移与兼容
 

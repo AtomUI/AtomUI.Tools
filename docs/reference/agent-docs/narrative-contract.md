@@ -8,7 +8,7 @@ Token 表），只能通过标识符引用。
 ```text
 <productRoot>/
 ├── docs/agent/
-│   ├── agent.config.json          产品身份、语言、分组标题、可见性（取代 llms.config.json 的源侧职责）
+│   ├── agent.config.json          标准版本与合规等级、产品身份、语言、分组标题、可见性（取代 llms.config.json 的源侧职责）
 │   ├── product/
 │   │   ├── setup.md               安装与注册
 │   │   ├── theming.md             主题定制
@@ -25,6 +25,8 @@ Token 表），只能通过标识符引用。
   在 `agent.config.json` 的 `groups` 中为每个分组 ID 提供各语言标题，形如
   `"groups": { "statistical": { "cn": "统计图表", "en": "Statistical" } }`。
 - 叙述文件采用产品默认语言书写；其他语言译本为同目录 `<name>.<lang>.md`。
+- `agent.config.json` 的 `standard` 与 `level` 声明产品遵守的标准版本与合规等级，见[标准版本与合规等级](conformance.md)；
+  叙述文件不各自声明标准版本。
 - 一个组件只有一份叙述文件；`kind` 为 `item` 的组件可以并入其所属控件的叙述文件，用 frontmatter
   `components` 列出。
 
@@ -32,7 +34,6 @@ Token 表），只能通过标识符引用。
 
 ```md
 ---
-standard: 1
 components: [T:AtomUI.Desktop.Controls.Button]
 summary: 触发一个即时操作。
 examples: [button-basic, button-color-variant, button-icon, button-loading]
@@ -97,8 +98,8 @@ alternatives:
 
 继承自 Avalonia 的成员可以不提供译文，生成页回退为英文说明。
 
-xlf 由 `atomui-agent-knowledge i18n sync` 维护（把首行为 `id<TAB>en<TAB>zh` 的 tsv 译文底稿合并进 xlf，同一 ID
-以后出现者为准），`atomui-agent-knowledge i18n check` 对照知识清单报告原文已变更（`stale`）或缺少译文（`missing`）的
+xlf 由 `atomui-agent-docs i18n sync` 维护（把首行为 `id<TAB>en<TAB>zh` 的 tsv 译文底稿合并进 xlf，同一 ID
+以后出现者为准），`atomui-agent-docs i18n check` 对照知识清单报告原文已变更（`stale`）或缺少译文（`missing`）的
 本程序集成员。
 
 ## 示例工程

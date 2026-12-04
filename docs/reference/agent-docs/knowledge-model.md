@@ -1,7 +1,9 @@
 # 知识模型
 
 知识模型规定 AtomUI 生态向 AI Agent 提供的**全部知识**。每一项知识都回答一个问题：Agent 写 AtomUI 代码时，
-缺了它会犯什么错。本标准的其他文档都以本文的编号（K1–K27）为准：
+缺了它会犯什么错。本标准的其他文档都以本文的编号（K1–K28）为准：
+
+- [产品知识包 schema](bundle-schema.md) 定义合并后全部知识的结构；
 
 - [知识清单 schema](knowledge-schema.md) 定义代码来源知识的结构；
 - [叙述文档契约](narrative-contract.md) 定义人写知识的形态；
@@ -47,7 +49,7 @@
 | 编号 | 知识 | Agent 用途 / 防止的错误 | 来源 | 载体 | 实现方 |
 | --- | --- | --- | --- | --- | --- |
 | K15 | 属性：名称、种类、类型、可空、读写性、绑定模式、继承、说明 | 编造属性、类型错误 | 代码 | `properties[]` | 基础包 |
-| K16 | 默认值：注册值、静态覆盖值、主题设定值，标注来源与条件 | 多余赋值、误判默认行为 | 代码 | `properties[].defaults` | 基础包（register、override 由 Avalonia 通用抽取器；theme 由 AtomUI 主题体系抽取器） |
+| K16 | 默认值：注册值、静态覆盖值、主题设定值，标注来源与条件 | 多余赋值、误判默认行为 | 代码 | `properties[].defaults` | 基础包（register、override 由 Avalonia 通用抽取器；theme 由主题体系抽取器按[主题知识契约](theme-contract.md)识别） |
 | K17 | 事件：名称、参数类型、是否可取消 | 订阅方式错误 | 代码 | `events[]` | 基础包 |
 | K18 | 方法与静态入口：签名、泛型约束 | 调用方式错误 | 代码 | `methods[]` | 基础包 |
 | K19 | 继承成员：声明者与版本 | 以为成员不存在而臆造 | 代码 | 各成员 `declaredBy` | 基础包 |
@@ -60,20 +62,21 @@
 | 编号 | 知识 | Agent 用途 / 防止的错误 | 来源 | 载体 | 实现方 |
 | --- | --- | --- | --- | --- | --- |
 | K23 | 伪类：名称与含义 | 样式选择器错误 | 代码 | `pseudoClasses[]` | 基础包 |
-| K24 | Semantic Parts：部件、定制入口 Style、契约类型、数量、版本 | 用内部节点定制，升级即坏 | 代码 | `semanticParts[]` | 基础包（AtomUI 主题体系抽取器） |
-| K25 | Token：全局与组件 Token 的名称、类型、说明、表达式，及各算法下的默认值 | 编造 Token、数值错误 | 代码 + 构建计算 | `controlTokens`、`globalTokens` | 基础包（静态部分由抽取器；数值由 `atomui-agent-knowledge tokens` 调用 AtomUI.Core 快照入口） |
+| K24 | Semantic Parts：部件、定制入口 Style、契约类型、数量、版本 | 用内部节点定制，升级即坏 | 代码 | `semanticParts[]` | 基础包（主题体系抽取器，按主题知识契约识别） |
+| K25 | Token：全局与组件 Token 的名称、类型、说明、层级，及各取值组合（如设计语言、明暗、密度）下的数值 | 编造 Token、数值错误 | 代码 + 构建计算 | `controlTokens`、`globalTokens`；数值在 `token-values.json` | 基础包（静态部分由主题体系抽取器；数值由工具调用定义方声明的 Token 快照入口，见主题知识契约） |
+| K28 | 抽象模板结构：组件 ControlTheme 模板中元素类型与名称的层级树，模板节点标注稳定性 | 无法理解部件之间的包含关系，从而错用 Semantic Part 或伪类 | 代码（主题 AXAML） | `abstractTemplate` | 基础包（主题体系抽取器，见主题知识契约） |
 
 ## 版本知识
 
 | 编号 | 知识 | Agent 用途 / 防止的错误 | 来源 | 载体 | 实现方 |
 | --- | --- | --- | --- | --- | --- |
-| K26 | 引入版本、弃用与替代 | 在旧版本使用新 API、使用已弃用 API | 代码（`[Obsolete]`、版本间知识清单比对） | 各条目 `since`、`obsolete` | 基础包（obsolete）+ 生成器（since） |
+| K26 | 引入版本、弃用与替代 | 在旧版本使用新 API、使用已弃用 API | 代码（`[Obsolete]`）+ 版本间知识包比对 | 各条目 `since`、`obsolete` | 基础包（obsolete）+ 合并阶段（since，规则见 [LLMS 库布局 · 版本比对](../llms/repository-layout.md)） |
 
 ## 不提供的内容
 
 | 编号 | 内容 | 原因 |
 | --- | --- | --- |
-| K27 | 内部实现与未导出的 API：internal 类型与成员、未被 `LLMsExport` 导出的类型、被 `LLMsExclude` 排除的成员、`PART_*` 等模板节点名、模板内部结构、实现细节 | Agent 会依赖它们，升级时代码失效。模板部件只以 `internal-observable` 标注出现在语义页，明确不得作为定制依据 |
+| K27 | 内部实现与未导出的 API：internal 类型与成员、未被 `LLMsExport` 导出的类型、被 `LLMsExclude` 排除的成员、`PART_*` 等模板节点名作为定制依据、模板的完整实现（绑定、触发器、样式细节）、实现细节 | Agent 会依赖它们，升级时代码失效。模板部件与 K28 抽象模板结构只以 `internal-observable` 标注出现在语义页，用于理解结构，明确不得作为定制依据 |
 
 ## 完备性要求
 
@@ -83,3 +86,5 @@
 2. 产品具备 K1–K8；
 3. 所有代码来源知识由抽取得到，人写文档中不出现对它们的复述；
 4. [校验与验收](validation.md) 中的检查全部通过。
+
+产品可以按[合规等级](conformance.md)逐步达到上述要求：L1 只要求代码来源知识，L3 即完全达标。

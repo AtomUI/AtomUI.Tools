@@ -1,6 +1,6 @@
 # 校验与验收
 
-标准是否被遵守由机器判定，不依赖评审。校验分三层：编译期（Analyzer）、生成期（atomui-llms-gen）、
+标准是否被遵守由机器判定，不依赖评审。校验分三层：编译期（Analyzer）、生成期（`atomui-agent-docs`）、
 验收期（任务评测）。
 
 ## 编译期
@@ -16,7 +16,7 @@
 | --- | --- |
 | 覆盖 | 每个 `kind` 为 `control`/`service`/`helper` 的组件都必须有叙述文件；叙述文件 frontmatter 引用的组件 ID 必须存在于知识清单 |
 | 必填 | 叙述缺少 `summary`、`examples` 或必填章节；摘要超长或含链接 |
-| 引用 | 叙述与产品指南中反引号内形如 `Type`、`Type.Member`、`atom:Type`、`XxxTokenKind.Name` 的标识符在知识清单中不存在 |
+| 引用 | 叙述与产品指南中反引号内形如 `Type`、`Type.Member`、`<前缀>:Type`（前缀取自知识清单 `xmlns`）、`<引用枚举>.<成员>`（Token 引用入口，见[主题知识契约](theme-contract.md)）的标识符在知识清单中不存在 |
 | 示例 | `examples` 中的示例 ID 在示例工程中不存在；示例使用了 `gallery:` 前缀或非公开类型 |
 | 译文 | 语言列表中的语言缺少某个自有成员的译文；译文 `<source>` 与当前英文 `<summary>` 不一致（原文已变更，译文过期） |
 | 规则 | 组件页引用的规则 ID 不存在于 `rules.md` |
@@ -24,12 +24,14 @@
 
 ## CI 门禁
 
+生成期检查按产品在 `agent.config.json` 中声明的合规等级启用，见[标准版本与合规等级](conformance.md)。
+
 产品仓库的 PR 流水线执行：
 
 1. `dotnet build -p:AtomUIAgentKnowledge=true`（含 Analyzer 与知识抽取）；
 2. 编译 `samples/Agent`；
 3. 运行 Token 计算步骤；
-4. `atomui-llms-gen generate` 到临时目录（不发布），触发全部生成期检查。
+4. `atomui-agent-docs generate` 到临时目录（不发布），触发全部生成期检查。
 
 日常开发构建不执行以上任何步骤。
 

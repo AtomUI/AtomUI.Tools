@@ -1,14 +1,14 @@
 # S2 通用知识抽取包实施计划
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 在 AtomUI.Tools 中实现并可打包三个通用包——`AtomUI.Tools.Agent.Annotations`、`AtomUI.Tools.Agent.Knowledge`、`AtomUI.Tools.Agent.SourceGeneration`——用 Roslyn 语义模型从任意 Avalonia 控件库源码抽取符合知识清单 schema v1 的通用事实，并提供 `ATOMUIAGENT001–008` Analyzer。
 
 **Architecture:** `Annotations` 只含编译期标注；`Knowledge` 是无依赖的事实模型与确定性 JSON 写出器（net10.0 目标额外提供读取器）；`SourceGeneration` 提供生成器宿主基类 `AgentKnowledgeGenerator`、扩展点 `IKnowledgeContributor`、一组通用贡献者与 Analyzer，并自带一个 `DefaultAgentKnowledgeGenerator`。生成器在 `AtomUIAgentKnowledge=true` 时把整份知识清单写成生成代码中的 `const string`；AtomUI 主题体系的抽取（Semantic Part、Token、主题默认值）属于同一基础包，由后续 S2b 计划实现；本计划不含。
 
-**Tech Stack:** C#；`netstandard2.0`（Roslyn 组件与模型）+ `net10.0`（读取器、测试）；Microsoft.CodeAnalysis.CSharp 5.0.0、Microsoft.CodeAnalysis.Analyzers 5.3.0（与 AtomUIV6 一致）；测试 xunit.v3 + Shouldly，测试中以 Avalonia 12.1.4 程序集作为元数据引用。测试命令：`dotnet test tests/<Project>.Tests/<Project>.Tests.csproj --framework net10.0`（可加 `--filter "FullyQualifiedName~<类名>"`）。
+**Tech Stack:** C#；`netstandard2.0`（Roslyn 组件与模型）+ `net10.0`（读取器、测试）；Microsoft.CodeAnalysis.CSharp 5.0.0、Microsoft.CodeAnalysis.Analyzers 5.3.0（与 AtomUI 一致）；测试 xunit.v3 + Shouldly，测试中以 Avalonia 12.1.4 程序集作为元数据引用。测试命令：`dotnet test tests/<Project>.Tests/<Project>.Tests.csproj --framework net10.0`（可加 `--filter "FullyQualifiedName~<类名>"`）。
 
-**Spec:** `docs/superpowers/specs/2026-10-31-atomui-agent-docs-standard-design.md`；正式契约（实现必须逐条符合）：`docs/reference/agent-docs/knowledge-model.md`（本计划实现 K 编号见各任务）、`docs/reference/agent-docs/code-conventions.md`、`docs/reference/agent-docs/knowledge-schema.md`、`docs/tools/agent-knowledge/overview.md`。
+**Spec:** `docs/developments/specs/2026-10-31-atomui-agent-docs-standard-design.md`；正式契约（实现必须逐条符合）：`docs/reference/agent-docs/knowledge-model.md`（本计划实现 K 编号见各任务）、`docs/reference/agent-docs/code-conventions.md`、`docs/reference/agent-docs/knowledge-schema.md`、`docs/tools/agent-knowledge/overview.md`。
 
 ## Global Constraints
 

@@ -31,6 +31,7 @@
       "displayName": "AtomUI Desktop",
       "description": { "cn": "AtomUI 桌面端控件库……", "en": "AtomUI desktop control library……" },
       "defaultLanguage": "cn",
+      "packages": ["AtomUI.Controls", "AtomUI.Desktop.Controls"],
       "latest": "6.1.4",
       "manifest": "AtomUI.Desktop/manifest.json"
     }
@@ -38,7 +39,8 @@
 }
 ```
 
-`displayName`、`description`、`defaultLanguage` 取自该产品 latest 版本的版本级 manifest。
+`displayName`、`description`、`defaultLanguage`、`packages` 取自该产品 latest 版本的版本级 manifest。`packages` 供合并阶段
+把依赖包解析到产品（见 [Agent 文档工具链架构](../../tools/architecture.md)）。
 
 ## 产品级
 
@@ -66,7 +68,12 @@
   "displayName": "AtomUI Desktop",
   "version": "6.1.4",
   "sourceCommit": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
-  "generator": { "name": "atomui-llms-gen", "version": "1.0.0" },
+  "generator": { "name": "atomui-agent-docs", "version": "1.0.0" },
+  "standard": 1,
+  "conformanceLevel": "L2",
+  "extractor": { "name": "AtomUI.Tools.Agent.SourceGeneration", "version": "1.0.0" },
+  "packages": ["AtomUI.Controls", "AtomUI.Desktop.Controls"],
+  "bundle": { "path": "bundle.json", "bytes": 2048311, "sha256": "…" },
   "description": { "cn": "AtomUI 桌面端控件库……", "en": "AtomUI desktop control library……" },
   "defaultLanguage": "cn",
   "languages": ["cn", "en"],
@@ -85,12 +92,13 @@
   "controls": [
     {
       "id": "button",
+      "entry": "T:AtomUI.Desktop.Controls.Button",
       "displayName": "Button",
       "category": "general",
       "package": "AtomUI.Desktop.Controls",
       "namespace": "AtomUI.Desktop.Controls",
       "axamlNamespace": "https://atomui.net",
-      "sourcePath": "docs/controls/desktop/general/button/overview.md",
+      "sourcePath": "docs/agent/components/button.md",
       "docs": {
         "cn": {
           "summary": "触发一个即时操作。",
@@ -105,6 +113,16 @@
         }
       }
     }
+  ],
+  "services": [],
+  "pages": [
+    {
+      "id": "setup",
+      "kind": "guide",
+      "docs": {
+        "cn": { "path": "guides/setup-cn.md", "bytes": 3120, "sha256": "…", "sections": [ { "id": "packages", "title": "引用的包" } ] }
+      }
+    }
   ]
 }
 ```
@@ -114,7 +132,12 @@
 | `product` | 产品 ID（sanitize 后的 `projectId`），与产品目录名一致 |
 | `version` | 与版本目录名一致 |
 | `sourceCommit` | 可选；生成所用源仓库提交 |
-| `generator` | 生成器名称与版本 |
+| `generator` | 生成本目录页面所用的工具名称与版本；重新渲染后为最近一次渲染所用版本 |
+| `standard` | 产品声明遵守的[标准版本](../agent-docs/conformance.md) |
+| `conformanceLevel` | 产品声明并已通过校验的合规等级：`L1`、`L2`、`L3` |
+| `extractor` | 产出知识清单的抽取算法程序集名称与版本 |
+| `packages` | 本版本包含的 NuGet 包 ID，按序数排序 |
+| `bundle` | [产品知识包](../agent-docs/bundle-schema.md)的路径、字节数与哈希；重新渲染时不变，可据此判断两次渲染是否基于同一份知识 |
 | `description` | 配置 `description` 原样 |
 | `languages` | 本版本实际生成的语言 |
 | `indexes` | 各语言版本索引文件 |
@@ -123,8 +146,11 @@
 | `controls[].id` | 控件目录名，产品版本内唯一 |
 | `controls[].category` | 引用 `categories[].id` |
 | `controls[].package` / `namespace` / `axamlNamespace` | 控件元数据或配置兜底值 |
-| `controls[].sourcePath` | 源产品仓库内默认语言 `overview.md` 的相对路径，只用于追溯，不保证可访问 |
+| `controls[].sourcePath` | 可选；源产品仓库内默认语言叙述文件的相对路径（L1 产品没有叙述时省略），只用于追溯，不保证可访问 |
 | `controls[].docs` | 键为该控件具备的语言；不具备的语言不出现 |
 | `docs.<lang>.summary` | 该语言控件摘要 |
 | `docs.<lang>.index` / `semantic` | 文件路径、字节数、哈希与 H2 章节列表 |
-| `sections[]` | 文件实际 H2 章节，按出现顺序；`id` 取自 [LLMS 库布局](repository-layout.md) 的章节 ID 表，`title` 为实际标题文本 |
+| `controls[].entry` | 对应产品知识包中的条目 ID，供消费方从页面跳到结构化知识 |
+| `services[]` | 服务页，结构同 `controls[]`，没有 `semantic`，`docs.<lang>.index` 指向 `services/<service>/index-<lang>.md` |
+| `pages[]` | 产品级页面：`kind` 取 `guide`（`id` 为 `setup`、`theming`、`rules`、`migration-<version>`）、`api`（`id` 为 `api`）、`tokens`（`id` 为 `tokens`）；`docs` 键为具备的语言，值为文件路径、字节数、哈希与 H2 章节列表；按索引中的出现顺序排列 |
+| `sections[]` | 文件实际 H2 章节，按出现顺序；`id` 取自[生成页面模板](../agent-docs/page-template.md)的章节 ID（指南页的 `##` 小节以标题的 kebab-case 为 ID），`title` 为实际标题文本 |

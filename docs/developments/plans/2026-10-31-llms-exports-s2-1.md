@@ -1,6 +1,6 @@
 # S2.1 导出声明重构实施计划
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 把 S2 的类型级标注与自由字符串分类（`[AgentComponent]`、`[AgentItemData]`、`[AgentDataType]`、`[AgentIgnore]`）替换为程序集级集中声明（`LLMsExport`、`LLMsExportDataTypes`、`LLMsExclude`，写在 `Properties/LLMsExports.cs`；分类为生态统一枚举 `LLMsCategory`，可选产品内 `Group`），使抽取器与 Analyzer 完全符合 [LLMs 导出声明规范](../../reference/agent-docs/llms-exports.md)。
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** 同 S2（C#、netstandard2.0 Roslyn 组件、Roslyn 5.0.0、xunit.v3 + Shouldly、Avalonia 12.1.4 测试引用）。测试命令：`dotnet test tests/<Project>/<Project>.csproj --framework net10.0`。
 
-**Spec:** `docs/superpowers/specs/2026-10-31-atomui-agent-docs-standard-design.md`（S2.1 行）；正式契约（实现必须逐条符合）：`docs/reference/agent-docs/llms-exports.md`、`code-conventions.md`、`knowledge-schema.md`、`docs/tools/agent-knowledge/overview.md`。
+**Spec:** `docs/developments/specs/2026-10-31-atomui-agent-docs-standard-design.md`（S2.1 行）；正式契约（实现必须逐条符合）：`docs/reference/agent-docs/llms-exports.md`、`code-conventions.md`、`knowledge-schema.md`、`docs/tools/agent-knowledge/overview.md`。
 
 ## Global Constraints
 
@@ -227,7 +227,7 @@ internal sealed class DeclarationProblem
 
 **Files:**
 - Modify（仅当实现与契约有出入时）：`docs/reference/agent-docs/llms-exports.md`、`code-conventions.md`、`docs/tools/agent-knowledge/overview.md`
-- Modify: `docs/superpowers/specs/2026-10-31-atomui-agent-docs-standard-design.md`（S2.1 行标注「已实施」）
+- Modify: `docs/developments/specs/2026-10-31-atomui-agent-docs-standard-design.md`（S2.1 行标注「已实施」）
 
 - [ ] **Step 1: 契约逐条核对**：`llms-exports.md` 的特性签名、自动导出规则、约定排除、诊断 004/005/008–012 文本与实现一致；不一致时改代码，确属契约需要细化才改文档并在报告列出。
 - [ ] **Step 2: 打包与冒烟**：`dotnet pack` 三个包；在 scratchpad 建消费方类库（隔离 `NUGET_PACKAGES`），控件源码不加任何标注，`Properties/LLMsExports.cs` 声明一个组件与一个排除成员；默认构建无生成物、无诊断；`-p:AtomUIAgentKnowledge=true -p:EmitCompilerGeneratedFiles=true` 生成知识清单含该组件、不含被排除成员；把一条 `LLMsExport` 挪到其他文件出现 009。冒烟目录用后删除。
