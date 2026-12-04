@@ -2,7 +2,7 @@
 
 LLMS 文档生成器（`src/AtomUI.Tools.LLMsGenerator`）是确定性文档工具，服务整个 AtomUI 生态：把任意生态产品
 已维护好的源文档、Gallery 示例和源码索引，转换为符合 llms.txt 标准的分层文档与机器可读 manifest，
-按「产品 / 版本」写入共用的 LLMS 库（AtomUI.LLMs）。它不是运行时库、不是 Roslyn source generator，
+按「产品 / 版本」写入共用的 Agent 文档库（AtomUI.AgentDocs）。它不是运行时库、不是 Roslyn source generator，
 也不是 AI 内容总结器。
 
 > **迁移说明**：本文描述现有实现（P1 输入形态、命令 `atomui-llms-gen`）。按 [Agent 文档工具链架构](../architecture.md)，
@@ -14,14 +14,14 @@ LLMS 文档生成器（`src/AtomUI.Tools.LLMsGenerator`）是确定性文档工�
 
 - [配置 schema](../../reference/llms/config-schema.md)：`llms.config.json` 字段、语言与分类、可见性。
 - [源文档树契约](../../reference/llms/source-contract.md)：控件文档、多语言译本、摘要、Gallery 示例。
-- [LLMS 库布局](../../reference/llms/repository-layout.md)：版本目录、llms.txt 各层格式、章节契约、清理边界。
+- [Agent 文档库布局](../../reference/llms/repository-layout.md)：版本目录、llms.txt 各层格式、章节契约、清理边界。
 - [manifest schema](../../reference/llms/manifest-schema.md)：三级 manifest。
 - [消费契约](../../reference/llms/consumer-contract.md)：Cli / MCP / 官网的读取规则。
 
 | 文档 | 所有权 |
 | --- | --- |
 | 本文 | 定位、命令、内部模块、生成与校验流程、诊断、测试、维护不变量 |
-| [发布流水线](publishing.md) | 产品仓库发版 → AtomUI.LLMs → Gitee 镜像的可复用 workflow 与并发处理 |
+| [发布流水线](publishing.md) | 产品仓库发版 → AtomUI.AgentDocs → Gitee 镜像的可复用 workflow 与并发处理 |
 
 ## 命令
 
@@ -34,7 +34,7 @@ atomui-llms-gen verify   <sourceRoot> <libraryRoot> --product-version <semver> [
 | --- | --- |
 | `command` | `generate` 写入一个产品版本并重建产品级与库级入口；`verify` 在内存重新生成并与库比对，不修改文件 |
 | `sourceRoot` | 源产品根目录（含控件文档树、Gallery、源码） |
-| `libraryRoot` | LLMS 库工作区根目录（AtomUI.LLMs 的 clone）；不存在时 `generate` 自动创建 |
+| `libraryRoot` | Agent 文档库工作区根目录（AtomUI.AgentDocs 的 clone）；不存在时 `generate` 自动创建 |
 | `--product-version` | 必填；产品版本，SemVer 2.0，不带 `v` 前缀、不含 build metadata，决定版本目录名 |
 | `--source-commit` | 可选；写入版本级 manifest。`generate` 未传入时读取 `sourceRoot` 的 git `HEAD`，读取失败则省略；`verify` 未传入时沿用库中该版本 manifest 已记录的 `sourceCommit`（未记录则视为省略） |
 | `--force` | 仅 `generate`；允许整目录重写已存在的版本目录 |

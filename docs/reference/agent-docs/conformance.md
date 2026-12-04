@@ -7,8 +7,8 @@
 1. **规范由 AtomUI.Tools 制定，生态产品遵守**。工具只按本标准获取信息，不为单个产品编写读取逻辑。
 2. **工具从产品获取信息只有四个入口**：
    - `Properties/LLMsExports.cs` 中的导出声明与主题角色映射；
-   - `docs/agent/` 叙述目录与其中的 `agent.config.json`；
-   - `samples/Agent` 示例工程；
+   - 仓库级声明 `docs/agent/agent.config.json`（唯一固定的路径）；
+   - 声明中各产品的叙述根与示例工程；
    - 基础包定义的 MSBuild 属性。
 
    除此之外，工具不依赖任何约定俗成的路径，也不按生态项目的类型名识别概念。需要识别产品自定义的概念时，
@@ -22,7 +22,7 @@
 - 产品必须修改源码、声明或叙述才能继续达标的变化，是不兼容变化，必须递增标准版本；只新增可选内容不递增。
 - 各文档内的格式版本与标准版本的对应关系：
 
-| 标准版本 | 知识清单 `schemaVersion` | 主题知识契约 | 叙述文档 | 产品知识包 `schemaVersion` | LLMS manifest `schemaVersion` |
+| 标准版本 | 知识清单 `schemaVersion` | 主题知识契约 | 叙述文档 | 产品知识包 `schemaVersion` | Agent 文档库 manifest `schemaVersion` |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | 1 | 1 | 1 | 1 |
 
@@ -30,26 +30,26 @@
 
 ## 产品声明
 
-产品在 `docs/agent/agent.config.json` 中声明遵守的标准版本与合规等级：
+仓库在 `docs/agent/agent.config.json` 中声明遵守的标准版本，并为每个产品声明合规等级：
 
 ```json
 {
   "standard": 1,
-  "level": "L2"
+  "products": [ { "id": "AtomUI.Desktop", "level": "L2" } ]
 }
 ```
 
-- `standard`：必填，产品遵守的标准版本。
-- `level`：必填，取 `L1`、`L2`、`L3`。
-- 叙述文件不再各自声明标准版本；`agent.config.json` 的其他字段见[叙述文档契约](narrative-contract.md)。
+- `standard`：必填，仓库级，对仓库内全部产品生效。
+- `products[].level`：必填，取 `L1`、`L2`、`L3`；同一仓库的不同产品可以处于不同等级。
+- 叙述文件不再各自声明标准版本；`agent.config.json` 的完整字段见[叙述文档契约](narrative-contract.md)。
 
 ## 合规等级
 
 | 等级 | 产品提供 | 生成结果 |
 | --- | --- | --- |
-| **L1 事实** | `Properties/LLMsExports.cs`；引用基础包；能执行开关构建；定义主题体系的产品提供角色映射与 Token 快照入口 | 组件页只含来自知识清单的章节（引入、API、枚举、主题与样式、版本）；摘要取类型的英文 `<summary>`；产品级只有索引页 |
-| **L2 叙述** | L1，加上 `docs/agent/`：每个 `control`、`service`、`helper` 组件的叙述，`setup.md`、`rules.md`；有主题体系时加 `theming.md` | 除示例章节外的完整组件页，以及产品指南页 |
-| **L3 完整** | L2，加上 `samples/Agent` 中每个组件至少一个示例；声明的全部语言的成员译文与叙述译本；含破坏性变更的版本须有迁移说明 | 完整页面，覆盖全部声明语言 |
+| **L1 事实** | `agent.config.json` 中的产品声明；`Properties/LLMsExports.cs`；引用基础包；能执行开关构建；定义主题体系的产品提供角色映射与 Token 快照入口 | 组件页只含来自知识清单的章节（引入、API、枚举、主题与样式、版本）；摘要取类型的英文 `<summary>`；产品级只有索引页 |
+| **L2 叙述** | L1，加上产品叙述根中：每个 `control`、`service`、`helper` 组件的叙述，`setup.md`、`rules.md`；有主题体系时加 `theming.md` | 除示例章节外的完整组件页，以及产品指南页 |
+| **L3 完整** | L2，加上产品示例工程中每个组件至少一个示例；声明的全部语言的成员译文与叙述译本；含破坏性变更的版本须有迁移说明 | 完整页面，覆盖全部声明语言 |
 
 跨等级规则：产品程序集声明了 Token 集时，无论哪个等级，都必须提供 Token 数值（由定义方的快照入口计算）。
 

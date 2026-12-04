@@ -32,7 +32,7 @@
 | 继承成员 | 沿基类链收集全部公共成员（含 Avalonia 程序集），每个成员记录 `declaredBy`；来自外部程序集的继承成员只收 Avalonia 属性与路由事件，不收纯 CLR 成员 |
 | 包与命名空间 | MSBuild `PackageId`、类型命名空间、`[assembly: XmlnsDefinition]`、`[assembly: XmlnsPrefix]` |
 | 弃用 | `[Obsolete]` |
-| 引入版本 | 不声明。合并阶段按 [LLMS 库布局](../llms/repository-layout.md)的版本比对规则得出 |
+| 引入版本 | 不声明。合并阶段按 [Agent 文档库布局](../llms/repository-layout.md)的版本比对规则得出 |
 
 ## 默认值
 
@@ -47,7 +47,7 @@
 ## 成员说明
 
 1. 组件与数据类型的每个公共成员、每个公共枚举成员必须有 **英文** XML `<summary>`。
-2. 中文（及其他语言）说明不写在代码中，放在 `docs/agent/i18n/<culture>.xlf`，见
+2. 中文（及其他语言）说明不写在代码中，放在产品叙述根下的 `i18n/<culture>.xlf`，见
    [叙述文档契约](narrative-contract.md)。
 3. 类型带 `[TypeConverter]` 且支持字符串简写（如 `GridGutter`）时，类型的 `<remarks>` 必须用 `<example>`
    给出字符串格式与示例。

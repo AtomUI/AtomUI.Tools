@@ -106,3 +106,14 @@ P4（Cli 对接）由 S7 取代。
 同时补充：标准整体版本号与合规等级 L1–L3（`reference/agent-docs/conformance.md`）、知识清单与 manifest 的来源记录、
 产品版本取自知识清单、`since` 的版本比对口径、知识包不可变而页面可重新渲染。Token 计算表达式不再抽取（取值规则属于
 各设计语言的内部实现）。整体架构以 `docs/tools/architecture.md` 为准。
+
+### 2026-12-04：Agent 文档库改名与生态发布
+
+- 生成物仓库由 `AtomUI/AtomUI.LLMs` 改名为 `AtomUI/AtomUI.AgentDocs`：库中已不只有 llms.txt，还有面向程序的 `bundle.json`
+  与 manifest，名称与「AtomUI Agent 文档标准」、工具 `atomui-agent-docs` 保持一致；llms.txt 等文件名遵循 llmstxt.org 不变。
+  正式文档中「LLMS 库」统一称「Agent 文档库」，`reference/llms/` 目录名暂不改。
+- 每个生态项目用一个 workflow 调用 AtomUI.Tools 的可复用 workflow（或两个 composite action），以发布标签锁定 workflow，
+  以 `tool-version` 锁定工具，结果统一推送到 Agent 文档库。
+- `agent.config.json` 改为仓库级声明，支持一个仓库发布多个产品：每个产品声明所含程序集、叙述根与示例工程；同一次运行
+  按产品依赖顺序生成并一次提交；产品 ID 由首个发布它的仓库独占。
+- 推送凭据改为组织级（推荐 GitHub App）；发布时两阶段稀疏检出（先 manifest，再按 `plan` 输出追加）。

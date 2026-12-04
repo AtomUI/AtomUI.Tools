@@ -1,6 +1,6 @@
 # manifest schema
 
-`manifest.json` 是 LLMS 库面向程序的契约：Cli、MCP 与官网构建只通过 manifest 发现产品、版本、语言、控件与文件，
+`manifest.json` 是 Agent 文档库面向程序的契约：Cli、MCP 与官网构建只通过 manifest 发现产品、版本、语言、控件与文件，
 不解析 llms.txt。库内有三级 manifest，共用同一个 `schemaVersion`。
 
 | 级别 | 位置 | 何时重写 |
@@ -57,7 +57,7 @@
 }
 ```
 
-`latest` 规则见 [LLMS 库布局 · 版本目录](repository-layout.md)。
+`latest` 规则见 [Agent 文档库布局 · 版本目录](repository-layout.md)。
 
 ## 版本级
 

@@ -6,7 +6,7 @@ AtomUI.Tools 文档按知识责任组织，同一稳定契约只由一份正式�
 
 - [工程规范](engineering/overview.md)：构建系统、项目结构、命名、测试、CI、Git 与文档规则。
 - [工具设计](tools/overview.md)：各工具的定位、命令、内部模块与流程。
-- [Reference](reference/overview.md)：版本化格式、协议与公共契约（LLMS 文档协议）。
+- [Reference](reference/overview.md)：版本化格式、协议与公共契约（Agent 文档库协议）。
 - [Developments](developments/)：设计过程、实施计划和阶段进度，不作为正式事实来源。
 
 ## 文档职责

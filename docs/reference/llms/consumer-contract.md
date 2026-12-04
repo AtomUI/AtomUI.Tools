@@ -1,7 +1,7 @@
 # 消费契约
 
-本文定义 AtomUI.Cli（知识查询命令与 MCP）、官网及其他程序读取 LLMS 文档的规则。消费方只依赖
-[manifest schema](manifest-schema.md)、[产品知识包 schema](../agent-docs/bundle-schema.md) 与 [LLMS 库布局](repository-layout.md)，
+本文定义 AtomUI.Cli（知识查询命令与 MCP）、官网及其他程序读取 Agent 文档库的规则。消费方只依赖
+[manifest schema](manifest-schema.md)、[产品知识包 schema](../agent-docs/bundle-schema.md) 与 [Agent 文档库布局](repository-layout.md)，
 不访问源产品仓库。
 
 ## 两类输入
@@ -19,7 +19,7 @@ manifest 负责发现：从它找到知识包与页面，并校验哈希。
 
 | 来源 | 形态 | 说明 |
 | --- | --- | --- |
-| 远程库 | raw base URL | AtomUI 生态实例的镜像：GitHub `https://raw.githubusercontent.com/AtomUI/AtomUI.LLMs/main/`，Gitee `https://gitee.com/AtomUI/AtomUI.LLMs/raw/main/` |
+| 远程库 | raw base URL | AtomUI 生态实例的镜像：GitHub `https://raw.githubusercontent.com/AtomUI/AtomUI.AgentDocs/main/`，Gitee `https://gitee.com/AtomUI/AtomUI.AgentDocs/raw/main/` |
 | 本地库 | 库根的文件系统路径 | 本地 clone 的库 |
 | 包内文档 | `<NuGet 全局包目录>/<承载包 ID 小写>/<version>/agent/` | 与一个版本目录内容相同（页面、版本级 manifest、`bundle.json`），没有库级与产品级 manifest |
 

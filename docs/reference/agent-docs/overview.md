@@ -55,7 +55,7 @@ AtomUI 源码调研表明：公共 API 大量经 `AddOwner`、跨程序集基类
 Avalonia 通用抽取器、主题体系抽取器（按[主题知识契约](theme-contract.md)识别 Semantic Part、Token、ControlTheme）、
 规范检查与导出工具都只在基础包中维护一份。各产品默认只引用基础包；存在本标准之外的专属概念时，才基于基础包
 编写自己的 AI 知识 Source Generator。分层、职责边界与接入方式见 [Agent 知识抽取工具](../../tools/agent-knowledge/overview.md)；
-从抽取到发布的整条管线见 [Agent 文档工具链架构](../../tools/architecture.md)；生成产物的库布局见 [LLMS 文档协议](../llms/overview.md)。
+从抽取到发布的整条管线见 [Agent 文档工具链架构](../../tools/architecture.md)；生成产物的库布局见 [Agent 文档库协议](../llms/overview.md)。
 
 ## 版本化
 

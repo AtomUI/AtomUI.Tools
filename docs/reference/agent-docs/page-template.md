@@ -1,7 +1,7 @@
 # 生成页面模板
 
-渲染器按[产品知识包](bundle-schema.md)生成 Agent 阅读的页面。本文拥有各类页面的章节契约；页面在 LLMS 库中的位置见
-[LLMS 库布局](../llms/repository-layout.md)。
+渲染器按[产品知识包](bundle-schema.md)生成 Agent 阅读的页面。本文拥有各类页面的章节契约；页面在 Agent 文档库中的位置见
+[Agent 文档库布局](../llms/repository-layout.md)。
 
 | 页面 | 生成条件 | 位置 |
 | --- | --- | --- |

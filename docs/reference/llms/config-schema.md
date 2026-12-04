@@ -63,7 +63,7 @@
 | 字段 | 说明 |
 | --- | --- |
 | `schemaVersion` | 配置格式版本；当前为 1，其他版本一律拒绝 |
-| `projectId` | 产品稳定 ID：诊断、标题、AtomUI.LLMs 中的产品目录名（sanitize 为文件系统安全名）；生态内必须唯一；只允许字母、数字、`.`、`_`、`-`，且以字母或数字开头（`^[A-Za-z0-9][A-Za-z0-9._-]*$`） |
+| `projectId` | 产品稳定 ID：诊断、标题、AtomUI.AgentDocs 中的产品目录名（sanitize 为文件系统安全名）；生态内必须唯一；只允许字母、数字、`.`、`_`、`-`，且以字母或数字开头（`^[A-Za-z0-9][A-Za-z0-9._-]*$`） |
 | `displayName` | 输出文档中展示的产品名称 |
 | `description` | 必填；按语言的产品一句话描述，键为 `languages` 中的语言，每种语言都必须提供；用于各层 llms.txt 的 blockquote 摘要与 manifest |
 | `defaultLanguage` | 默认语言；决定产品入口 `llms.txt` 的语言，以及源文档中不带语言后缀的文件所属语言 |
@@ -112,4 +112,4 @@ overview.md 元数据中的 LLMS 可见性
 
 当配置 `visibility.included` 不包含某个控件的可见性时，生成器跳过该控件。若被跳过控件仍出现在聚合输出、
 manifest 或链接中，校验必须失败。公开输出不得包含 internal/private 控件名称、源码路径、示例、API 或 Token 信息。
-AtomUI.LLMs 是公开库，只接收公开输出；内部输出必须使用单独的 `projectId` 与单独的目标库。
+AtomUI.AgentDocs 是公开库，只接收公开输出；内部输出必须使用单独的 `projectId` 与单独的目标库。

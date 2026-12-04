@@ -153,7 +153,7 @@ public enum LLMsCategory
 `Visualization` 下按 `statistical`、`flow`、`hierarchy`、`relation`、`tiny` 分组。
 
 - 分组 ID 由产品自定义，kebab-case；同一产品内同一分组 ID 只能出现在一个分类下。
-- 分组标题在产品叙述配置 `docs/agent/agent.config.json` 的 `groups` 中按语言提供，见
+- 分组标题在 `docs/agent/agent.config.json` 中该产品的 `groups` 里按语言提供，见
   [叙述文档契约](narrative-contract.md)；缺失标题时生成失败。
 - 未设置 `Group` 的组件排在该分类内所有分组之前。
 - `Group` 为空串或空白时报告 `ATOMUIAGENT004`，并按未设置处理（不写出 `group`）。

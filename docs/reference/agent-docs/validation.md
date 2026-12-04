@@ -10,7 +10,7 @@
 
 ## 生成期
 
-生成器在合并事实与叙述时执行以下检查，任一失败即生成失败，不写入 LLMS 库：
+生成器在合并事实与叙述时执行以下检查，任一失败即生成失败，不写入 Agent 文档库：
 
 | 检查 | 失败条件 |
 | --- | --- |
@@ -29,7 +29,7 @@
 产品仓库的 PR 流水线执行：
 
 1. `dotnet build -p:AtomUIAgentKnowledge=true`（含 Analyzer 与知识抽取）；
-2. 编译 `samples/Agent`；
+2. 编译各产品的示例工程；
 3. 运行 Token 计算步骤；
 4. `atomui-agent-docs generate` 到临时目录（不发布），触发全部生成期检查。
 

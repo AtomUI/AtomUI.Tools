@@ -234,10 +234,10 @@ docs/
 │   │   ├── page-template.md             # 生成页面模板（含 Button 示例）
 │   │   └── validation.md                # 校验与验收评测
 │   └── llms/
-│       ├── overview.md                  # LLMS 文档协议入口
+│       ├── overview.md                  # Agent 文档库协议入口
 │       ├── config-schema.md             # llms.config.json schema 与可见性
 │       ├── source-contract.md           # 源文档树契约
-│       ├── repository-layout.md         # LLMS 库布局与生成物契约
+│       ├── repository-layout.md         # Agent 文档库布局与生成物契约
 │       ├── manifest-schema.md           # 三级 manifest schema
 │       └── consumer-contract.md         # Cli / MCP / 官网消费契约
 └── developments/                         # 设计与实施过程记录（specs/、plans/）

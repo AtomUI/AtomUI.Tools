@@ -1,7 +1,7 @@
 # Agent 文档工具链架构
 
 AtomUI.Tools 为 AtomUI 生态的每个产品提供同一条 Agent 文档管线：编译期从产品源码抽取硬事实，与人写的叙述、
-示例和译文合并为**产品知识包**，再渲染为符合 [llms.txt 标准](https://llmstxt.org/) 的文档，发布到 LLMS 库等目标。
+示例和译文合并为**产品知识包**，再渲染为符合 [llms.txt 标准](https://llmstxt.org/) 的文档，发布到 Agent 文档库等目标。
 
 本文拥有管线的整体结构：架构原则、阶段划分、阶段间产物、生成管线分层、条目模型、扩展点、构建隔离、工具与项目划分、
 发布目标、跨产品依赖、版本、校验分层，以及跨工具的维护不变量。以下内容不属于本文，只链接不复述：
@@ -15,7 +15,7 @@ AtomUI.Tools 为 AtomUI 生态的每个产品提供同一条 Agent 文档管线�
 | 产品知识包字段 | [产品知识包 schema](../reference/agent-docs/bundle-schema.md) |
 | 叙述目录、示例工程、译文 | [叙述文档契约](../reference/agent-docs/narrative-contract.md) |
 | 页面章节 | [生成页面模板](../reference/agent-docs/page-template.md) |
-| LLMS 库目录、manifest、消费规则 | [LLMS 库布局](../reference/llms/repository-layout.md)、[manifest schema](../reference/llms/manifest-schema.md)、[消费契约](../reference/llms/consumer-contract.md) |
+| Agent 文档库目录、manifest、消费规则 | [Agent 文档库布局](../reference/llms/repository-layout.md)、[manifest schema](../reference/llms/manifest-schema.md)、[消费契约](../reference/llms/consumer-contract.md) |
 | 单个工具的命令、参数、内部模块与诊断 | [Agent 知识抽取工具](agent-knowledge/overview.md)、[LLMS 文档生成器](llms-generator/overview.md) |
 
 本文描述目标架构。各组成部分的实现状态见「现状与迁移」；工具文档与本文不一致之处，在对应阶段落地时同步修订。
@@ -26,10 +26,10 @@ AtomUI.Tools 为 AtomUI 生态的每个产品提供同一条 Agent 文档管线�
    - .NET 与 Avalonia 是平台，工具可以直接识别平台类型；AtomUI、AtomUI.Core 等生态项目不是平台。
    - 工具代码中不出现任何生态项目的类型名、命名空间、标记扩展名或目录约定；生态项目的概念（如主题体系）
      由标准定义角色，产品用声明把自己的类型映射到角色（[主题知识契约](../reference/agent-docs/theme-contract.md)）。
-   - 输出位置（LLMS 库根、包内文档目录）都是参数，工具不假定具体仓库。
+   - 输出位置（Agent 文档库根、包内文档目录）都是参数，工具不假定具体仓库。
 2. **本项目制定规范，生态项目遵守**。规范的目的是让工具高效、准确地生成 AI 文档。
-   - 工具从产品获取信息只有标准定义的入口：导出声明与主题角色映射、`docs/agent/` 与 `agent.config.json`、
-     `samples/Agent`、基础包定义的 MSBuild 属性（[标准版本与合规等级 · 总则](../reference/agent-docs/conformance.md)）。
+   - 工具从产品获取信息只有标准定义的入口：导出声明与主题角色映射、仓库级声明 `docs/agent/agent.config.json`
+     及其中各产品的叙述根与示例工程、基础包定义的 MSBuild 属性（[标准版本与合规等级 · 总则](../reference/agent-docs/conformance.md)）。
    - 规范可机器检查：编译期 Analyzer、合并期与渲染期校验都按标准执行；产品按合规等级 L1–L3 渐进达标。
    - 产品偏离规范时，修改的是产品，不是工具。
 3. **生成物要考虑版本**。
@@ -40,7 +40,7 @@ AtomUI.Tools 为 AtomUI 生态的每个产品提供同一条 Agent 文档管线�
 其他设计目标：
 
 - **硬事实只有一个来源**：类型、成员、默认值、伪类、Semantic Part、Token 只在编译期从代码抽取；后续阶段只引用，不重新推导。
-- **一份中间产物，多个出口**：LLMS 库页面、包内离线文档、CLI/MCP 查询都从同一份产品知识包派生，彼此不会不一致。
+- **一份中间产物，多个出口**：Agent 文档库页面、包内离线文档、CLI/MCP 查询都从同一份产品知识包派生，彼此不会不一致。
 - **不影响日常开发与正式发布**：知识构建只在 CI 与发布流水线开启，且与正式打包构建隔离。
 
 ## 总体结构
@@ -57,17 +57,17 @@ AtomUI.Tools 为 AtomUI 生态的每个产品提供同一条 Agent 文档管线�
   ▼
 <AtomUIAgentKnowledgeOutputPath>/token-values.json              每产品一份，各取值组合下的 Token 数值
   │ ③ 合并  ← 知识清单 + token-values.json
-  │        ← docs/agent/**（叙述、产品指南、规则、agent.config.json）
-  │        ← samples/Agent（示例源码）
-  │        ← docs/agent/i18n/*.xlf（成员译文）
-  │        ← LLMS 库：本产品历史版本知识包、依赖产品知识包（只读）
+  │        ← agent.config.json（产品划分：每个产品包含哪些程序集）
+  │        ← 产品叙述根（叙述、产品指南、规则、i18n/*.xlf 成员译文）
+  │        ← 产品示例工程（示例源码）
+  │        ← Agent 文档库：本产品历史版本知识包、依赖产品知识包（只读）
   ▼
-产品知识包（一个产品版本一份，语言无关，含全部语言文本）
+产品知识包（一个产品版本一份，语言无关，含全部语言文本；仓库声明多个产品时每个产品各一份）
   │ ④ 渲染：按页面模板生成内存文件集
   ▼
 页面文件集：各层 llms.txt、组件页、语义页、指南页、聚合文件、manifest
   │ ⑤ 发布
-  ├─▶ LLMS 库 <Product>/<version>/（页面 + bundle.json）──── 官网、按 URL 读取的 Agent、AtomUICli / MCP
+  ├─▶ Agent 文档库 <Product>/<version>/（页面 + bundle.json）──── 官网、按 URL 读取的 Agent、AtomUICli / MCP
   └─▶ 承载包内 agent/ 目录（后续）────────────────────────── 本地 Agent，版本随项目引用自动对齐
 ```
 
@@ -77,12 +77,12 @@ AtomUI.Tools 为 AtomUI 生态的每个产品提供同一条 Agent 文档管线�
 | --- | --- | --- | --- | --- |
 | ① 知识构建 | 源码、导出声明、XML 注释、引用程序集旁的 `.xml`、主题 AXAML | 每程序集知识清单 | `AtomUI.Tools.Agent.SourceGeneration` 包（SG、Analyzer、导出任务） | 只读元数据，不执行产品代码 |
 | ② Token 计算 | 开关构建输出及其引用程序集 | `token-values.json` | `atomui-agent-docs tokens` | 唯一执行产品代码的阶段，独立进程 |
-| ③ 合并 | 知识清单、`token-values.json`、叙述、示例、译文、LLMS 库（只读） | 产品知识包 | `atomui-agent-docs` 的 Input 层 | 不解析 C# 源码与主题 AXAML；按产品声明的合规等级校验 |
+| ③ 合并 | 知识清单、`token-values.json`、叙述、示例、译文、Agent 文档库（只读） | 产品知识包 | `atomui-agent-docs` 的 Input 层 | 不解析 C# 源码与主题 AXAML；按产品声明的合规等级校验 |
 | ④ 渲染 | 产品知识包 | 页面文件集（内存） | Render 层 | 纯函数，与发布目标无关 |
-| ⑤ 发布 | 页面文件集、产品知识包 | LLMS 库版本目录与入口；包内文档目录 | Publish 层 | 唯一写目标的阶段 |
+| ⑤ 发布 | 页面文件集、产品知识包 | Agent 文档库版本目录与入口；包内文档目录 | Publish 层 | 唯一写目标的阶段 |
 
 ①② 的产物以文件形式留在产品仓库的汇集目录；③④⑤ 在一次命令内以内存对象传递，任一阶段有诊断即失败，
-失败时不写任何目标。
+失败时不写任何目标。仓库声明多个产品时，③④⑤ 按产品间依赖顺序对每个产品各执行一次，先生成的知识包对后生成的产品可见。
 
 ## 产品知识包
 
@@ -96,15 +96,15 @@ AtomUI.Tools 为 AtomUI 生态的每个产品提供同一条 Agent 文档管线�
 | --- | --- |
 | 来源信息 | 产品版本、源提交、标准版本、合规等级、抽取器与工具版本 |
 | 产品身份、语言、分组标题、承载包 | `agent.config.json`，以及知识清单的 `assembly` |
-| 程序集、包与依赖 | 知识清单的 `assembly`、`dependencies`；依赖解析到 LLMS 库中被依赖产品的具体版本 |
+| 程序集、包与依赖 | 知识清单的 `assembly`、`dependencies`；依赖解析到 Agent 文档库中被依赖产品的具体版本 |
 | 条目：组件、数据类型、枚举、全局与组件 Token | 各程序集知识清单合并；成员说明按语言附上 xlf 译文；Token 数值取自 `token-values.json` |
 | 版本信息 | `obsolete` 取自知识清单；`since` 由本产品历史版本知识包比对得出 |
 | 叙述 | 组件叙述与产品指南解析为结构化章节；反引号标识符已解析为条目 ID |
-| 示例 | `samples/Agent` 中按示例 ID 提取的源码与各语言标题 |
+| 示例 | 产品示例工程中按示例 ID 提取的源码与各语言标题 |
 | 规则 | `rules.md` 中带 ID 的规则 |
 | 扩展 | 产品 SG 写入的 `extensions` 及其描述（见「扩展点」） |
 
-- **存放**：LLMS 库 `<Product>/<version>/bundle.json`，登记在版本级 manifest，随版本目录一起不可变。
+- **存放**：Agent 文档库 `<Product>/<version>/bundle.json`，登记在版本级 manifest，随版本目录一起不可变。
 - **确定性**：同一输入产出逐字节相同的知识包，不含生成时间。
 - **读取**：`AtomUI.Tools.Agent.Knowledge` 的 net10.0 目标提供知识包读取与 schema 版本校验，渲染层、AtomUICli 与 MCP 共用。
 
@@ -122,13 +122,13 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 | Input | 读取知识清单、叙述、示例、译文与库内知识包，合并为产品知识包；执行合并期校验 | 只读；不解析 C# 源码与主题 AXAML，这些事实由 ① 提供 |
 | Model | 类型化、与语言无关的知识包，以及按页面组织的页面模型 | 不保存已渲染的 Markdown |
 | Render | 每种页面一个渲染器，把模型渲染为内存文件集 | 纯函数；链接一律是版本目录内的相对路径，同一文件集可发布到任何目标 |
-| Publish | 把文件集与知识包写入目标：LLMS 库（版本目录、清理、产品入口与库根入口重建）、包内文档目录 | 唯一写盘层 |
+| Publish | 把文件集与知识包写入目标：Agent 文档库（版本目录、清理、产品入口与库根入口重建）、包内文档目录 | 唯一写盘层 |
 | Verify | 渲染期与发布期校验（见「校验分层」） | 不修改文件 |
 
 与现有 [LLMS 文档生成器](llms-generator/overview.md) 的关系：
 
 - **保留并迁入**：版本解析与 latest 计算、库路径规则、清理边界判定（`GeneratedPathRules`）、产品入口与库根入口重建、
-  三级 manifest 与哈希、`verify` 的结构检查与逐字节比对、内置语言表。这些属于 LLMS 库契约本身，与输入形态无关。
+  三级 manifest 与哈希、`verify` 的结构检查与逐字节比对、内置语言表。这些属于 Agent 文档库契约本身，与输入形态无关。
 - **替换**：控件文档发现、源文档读取、对主题 AXAML / Gallery / C# 源码的启发式解析、以预渲染 Markdown 为字段的控件模型、
   控件页与语义页的写出。原因：
   - 事实改由 ① 在编译期用 Roslyn 语义模型抽取，文本启发式解析既重复又不可靠；
@@ -158,8 +158,8 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 | 扩展点 | 产品可以做 | 产品不得做 |
 | --- | --- | --- |
 | `Properties/LLMsExports.cs` | 决定导出范围、种类、分类、分组、数据类型与排除；定义主题体系的产品声明主题角色映射与 Token 快照入口 | — |
-| `docs/agent/` | 编写叙述、指南、规则、迁移说明与译文 | 复述知识清单中的硬事实 |
-| `agent.config.json` | 声明标准版本、合规等级、产品身份、语言、分组标题、可见性、承载包 | 改变页面结构 |
+| 产品叙述根 | 编写叙述、指南、规则、迁移说明与译文 | 复述知识清单中的硬事实 |
+| `agent.config.json` | 仓库级：标准版本、源仓库标识；每个产品的身份、所含程序集、叙述根、示例工程、语言、合规等级、可见性、承载包、分组标题 | 改变页面结构 |
 | 产品 SG（继承 `AgentKnowledgeGenerator`，追加 `IKnowledgeContributor`） | 抽取产品专属概念，写入 `extensions` | 修改或复制基础抽取结果，改写 Token 算法 |
 
 `extensions` 规则：
@@ -196,7 +196,8 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 | `tokens` | ② Token 计算 |
 | `i18n sync` / `i18n check` | 合并译文底稿；检查过期与缺失译文（`check` 同时是合并期校验的一部分） |
 | `bundle` | 只执行 ③ 并输出知识包与合并期诊断，供产品本地检查叙述 |
-| `generate` / `verify` | ③④⑤：写入 LLMS 库，或在内存重新生成并与库比对；可选输出包内文档文件集 |
+| `plan` | 只读库内 manifest，输出本次生成需要的库内路径（基准版本与依赖产品的 `bundle.json`、待发布版本目录），供发布流水线按需检出 |
+| `generate` / `verify` | ③④⑤：按 `agent.config.json` 中的产品逐个写入 Agent 文档库，或在内存重新生成并与库比对；可选只处理指定产品、输出包内文档文件集 |
 | `export` | 诊断与后备：手工执行 ① 的导出 |
 
 现有 `AtomUI.Tools.Agent.Export` 与 `AtomUI.Tools.LLMsGenerator` 合并为 `AtomUI.Tools.Agent.Docs`：两者共用知识模型，
@@ -207,18 +208,30 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 
 | 目标 | 内容 | 消费方 | 阶段 |
 | --- | --- | --- | --- |
-| LLMS 库 | 页面文件集、`bundle.json`、三级 manifest | 官网、按 URL 读取的 Agent、AtomUICli / MCP（经消费契约） | 首期 |
+| Agent 文档库 | 页面文件集、`bundle.json`、三级 manifest | 官网、按 URL 读取的 Agent、AtomUICli / MCP（经消费契约） | 首期 |
 | 包内文档 | 本版本的版本目录内容（页面、manifest、`bundle.json`，不含跨版本入口），写入承载包的 `agent/` 目录 | 本地 Agent 从 NuGet 全局包目录按项目引用的版本读取 | 后续 |
 | design.md | 全局 Token 在各算法下的值 + 人写的设计原则与正反例 | AI 设计工具、Agent | 规划；须先在知识模型登记 |
 
 - 包内文档的位置是 `<NuGet 全局包目录>/<承载包 ID 小写>/<version>/agent/llms.txt`，承载包由 `agent.config.json` 声明。
-  版本目录本就自包含、只用相对链接，所以与 LLMS 库使用同一份文件集；带上 `bundle.json` 使 CLI/MCP 可以完全离线、按项目引用的版本查询。
+  版本目录本就自包含、只用相对链接，所以与 Agent 文档库使用同一份文件集；带上 `bundle.json` 使 CLI/MCP 可以完全离线、按项目引用的版本查询。
 - AtomUICli 与 MCP 只读产品知识包；查询命令与 MCP 工具一一对应；版本解析沿用[消费契约](../reference/llms/consumer-contract.md)。
   具体命令与工具集由 AtomUICli 拥有。
 
+## 生态接入与发布
+
+- **每个生态项目一个 workflow**：生态项目在自己的仓库中，以发布标签引用本仓库的可复用 workflow
+  `publish-agent-docs.yml`（或其底层的两个 composite action），锁定工具版本；生成结果统一推送到 Agent 文档库
+  （AtomUI 生态实例为 `AtomUI/AtomUI.AgentDocs`），再由库仓库同步到 Gitee 镜像。
+- **一个仓库，多个产品**：仓库在 `agent.config.json` 中声明全部产品与各自的程序集；一次运行生成全部产品版本，在同一个提交中推送。
+  一个产品 ID 只能由一个仓库发布。
+- **凭据集中**：推送凭据在组织级配置（推荐 GitHub App），生态项目仓库不各自配置 secret。
+- **按需检出**：库会随版本累积变大，发布时先只检出 manifest，再按 `plan` 的输出追加检出需要的 `bundle.json` 与版本目录。
+
+具体输入、步骤、并发重试与镜像见[发布流水线](llms-generator/publishing.md)。
+
 ## 跨产品依赖
 
-- 知识包的 `dependencies` 解析为 LLMS 库中被依赖产品的具体版本；继承自其他生态产品的成员（`declaredBy`）链接到该版本的条目与页面。
+- 知识包的 `dependencies` 解析为 Agent 文档库中被依赖产品的具体版本；继承自其他生态产品的成员（`declaredBy`）链接到该版本的条目与页面。
 - 依赖解析需要从包 ID 找到产品，库级 manifest 为此登记各产品的包 ID（见 manifest schema 的 `packages`）。
 - 版本解析沿用消费契约规则；找不到被依赖版本时降级为指向被依赖产品的入口并输出警告，不阻断发布。
 - 被依赖产品（如 AtomUI）先发布对应版本，链接最准确；这是发布顺序上的建议，不是硬约束。
@@ -228,10 +241,10 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 | 方面 | 规则 | 所有者 |
 | --- | --- | --- |
 | 标准版本 | 标准整体一个版本号；产品在 `agent.config.json` 声明，工具声明支持范围，超出即失败 | [标准版本与合规等级](../reference/agent-docs/conformance.md) |
-| 产品版本 | 取自知识清单，产品全部程序集版本必须一致；命令行参数只用于校验 | [LLMS 库布局](../reference/llms/repository-layout.md) |
+| 产品版本 | 取自知识清单，产品全部程序集版本必须一致；命令行参数只用于校验 | [Agent 文档库布局](../reference/llms/repository-layout.md) |
 | 来源记录 | 知识清单记录标准与抽取器版本；版本级 manifest 与知识包记录标准、合规等级、抽取器、工具、源提交 | [知识清单 schema](../reference/agent-docs/knowledge-schema.md)、[manifest schema](../reference/llms/manifest-schema.md) |
-| 版本比对 | `since` 以 SemVer 优先级低于当前版本的最高正式版为基准，多条版本线互不干扰 | LLMS 库布局 |
-| 内容与呈现 | 知识包不可变；渲染器升级后可从已发布版本自己的知识包重新渲染页面；知识包有缺陷时才强制重建 | LLMS 库布局 |
+| 版本比对 | `since` 以 SemVer 优先级低于当前版本的最高正式版为基准，多条版本线互不干扰 | Agent 文档库布局 |
+| 内容与呈现 | 知识包不可变；渲染器升级后可从已发布版本自己的知识包重新渲染页面；知识包有缺陷时才强制重建 | Agent 文档库布局 |
 | 格式版本 | 知识清单、主题知识契约、manifest 各有格式版本，与标准版本的对应关系集中登记 | 标准版本与合规等级 |
 
 ## 校验分层
@@ -240,8 +253,8 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 | --- | --- | --- |
 | 编译期 | Analyzer `ATOMUIAGENT001`–`016` | [代码侧约定](../reference/agent-docs/code-conventions.md)、[LLMs 导出声明规范](../reference/agent-docs/llms-exports.md)、[主题知识契约](../reference/agent-docs/theme-contract.md) |
 | 合并期 | 覆盖、必填、引用、示例、译文、规则、弃用、扩展描述 | [校验与验收](../reference/agent-docs/validation.md) 的生成期规则 |
-| 渲染期 | llms.txt 结构、链接可达、生成标记、占位、禁匹 | [LLMS 库布局](../reference/llms/repository-layout.md) |
-| 发布期 | 版本不可变、manifest 一致、stale、入口与扫描重建一致 | LLMS 库布局、[manifest schema](../reference/llms/manifest-schema.md) |
+| 渲染期 | llms.txt 结构、链接可达、生成标记、占位、禁匹 | [Agent 文档库布局](../reference/llms/repository-layout.md) |
+| 发布期 | 版本不可变、manifest 一致、stale、入口与扫描重建一致 | Agent 文档库布局、[manifest schema](../reference/llms/manifest-schema.md) |
 | 验收 | 任务评测 | 校验与验收 |
 
 ## 维护不变量
@@ -251,7 +264,7 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 - 只有 ② 执行产品代码，且在独立进程中运行。
 - 一次发布只写一个产品的一个版本目录及该产品与库根的入口；可以只读本产品历史版本与依赖产品的知识包，不得写入它们。
 - 同一输入产出逐字节相同的结果，产物不含生成时间。
-- 工具不访问网络（LLMS 库以本地工作区提供），不执行 git 写操作。
+- 工具不访问网络（Agent 文档库以本地工作区提供），不执行 git 写操作。
 - 产品只通过标准定义的入口接入（导出声明与主题角色映射、叙述目录与 `agent.config.json`、示例工程、MSBuild 属性）；
   工具不含任何生态项目的类型名、命名空间、标记扩展名、路径或规则。
 - 每份产物记录产品版本与生成它的标准、契约、抽取器和工具版本。
@@ -275,7 +288,7 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 
 1. **主题体系抽取器**：按主题知识契约实现 K16 主题来源、K24、K25 静态部分，以及 K28 抽象模板结构。
 2. **导出任务与构建隔离**：可与第 1 步并行。
-3. **产品知识包**：按知识包 schema 实现 Input 层；同时完成工具合并，建立 `AtomUI.Tools.Agent.Docs`，迁入译文维护与 LLMS 发布层。
+3. **产品知识包**：按知识包 schema 实现 Input 层；同时完成工具合并，建立 `AtomUI.Tools.Agent.Docs`，迁入译文维护与 Agent 文档库发布层。
 4. **渲染层**：按页面模板重写渲染器，删除 P1 读取层与控件模型，`agent.config.json` 接管 `llms.config.json` 的源侧职责。
 5. **Token 计算**：与定义方（AtomUI.Core）的角色映射和快照入口配对实现。
 6. **产品接入**：AtomUI 迁移；AtomUICli 改读产品知识包；任务评测；其他产品逐个接入。
@@ -288,7 +301,7 @@ Reference 中的契约已按目标状态写定。每一步落地时只需修订�
 
 | 风险 | 缓解 |
 | --- | --- |
-| LLMS 库体积随版本累积（每个版本一份知识包） | 知识包确定性紧凑写出；发布期报告体积，超过阈值再评估保留策略 |
+| Agent 文档库体积随版本累积（每个版本一份知识包） | 知识包确定性紧凑写出；发布期报告体积，超过阈值再评估保留策略 |
 | `since` 依赖库内历史：中途接入的产品，早期 API 的 `since` 都等于首个收录版本 | schema 已规定首个收录版本的语义；页面对首个收录版本不标注「新增于」 |
 | 读取依赖产品的知识包，使发布有先后关系 | 找不到被依赖版本时降级并警告，不阻断发布 |
 | 导出任务与宿主 MSBuild 的程序集冲突（MetadataLoadContext 等） | 任务依赖随任务目录分发；CI 的 `dotnet build` 与 IDE 构建各验证一次；保留 `export` 子命令作为后备 |

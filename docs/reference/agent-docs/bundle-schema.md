@@ -1,8 +1,8 @@
 # 产品知识包 schema
 
 产品知识包是一个产品版本的全部 Agent 知识：各程序集的知识清单、Token 数值、叙述、产品指南、规则、示例与译文，
-在合并阶段合为一份，并解析好版本信息与跨产品引用。它位于 LLMS 库 `<Product>/<version>/bundle.json`，登记在版本级
-manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [LLMS 库布局 · 版本目录](../llms/repository-layout.md)）。
+在合并阶段合为一份，并解析好版本信息与跨产品引用。它位于 Agent 文档库 `<Product>/<version>/bundle.json`，登记在版本级
+manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [Agent 文档库布局 · 版本目录](../llms/repository-layout.md)）。
 
 知识包是渲染页面的唯一输入，也是 AtomUI.Cli、MCP 等程序消费方唯一的结构化输入；程序不解析页面获取事实。
 它在管线中的位置见 [Agent 文档工具链架构](../../tools/architecture.md)。
@@ -22,11 +22,11 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [LL
 
 ## 语言与本地化文本
 
-- 语言代码使用 LLMS 库的语言代码（当前 `cn`、`en`），产品在 `agent.config.json` 中声明语言及默认语言。
+- 语言代码使用 Agent 文档库的语言代码（当前 `cn`、`en`），产品在 `agent.config.json` 中声明语言及默认语言。
 - **本地化文本**是以语言代码为键的对象，如 `{ "cn": "触发一个即时操作。", "en": "Triggers an immediate operation." }`。
   键按「默认语言在前，其余按声明顺序」排列；缺少某语言时省略该键，渲染时回退到默认语言并注明。
 - **成员说明**（来自 XML `<summary>`）的本地化文本**总是**包含 `en` 键，值为英文原文；其他键来自
-  `docs/agent/i18n/<culture>.xlf` 中 `<source>` 与当前原文一致的译文，过期译文不并入。语言代码与 xlf 文化名的对应：
+  产品叙述根下 `i18n/<culture>.xlf` 中 `<source>` 与当前原文一致的译文，过期译文不并入。语言代码与 xlf 文化名的对应：
   `cn` ↔ `zh-CN`，`en` ↔ `en-US`。
 - **叙述片段**以 CommonMark 存储，不含叙述文件中的 `##` 章节标题（标题由[生成页面模板](page-template.md)提供）。
   正文中反引号内的 API 标识符原样保留，解析得到的条目 ID 另行列在 `references` 中。
@@ -63,6 +63,7 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [LL
   "conformanceLevel": "L2",
   "product": "AtomUI.Desktop",
   "version": "6.3.2",
+  "repository": "AtomUI/AtomUI",
   "sourceCommit": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
   "extractor": { "name": "AtomUI.Tools.Agent.SourceGeneration", "version": "1.1.0" },
   "tool": { "name": "atomui-agent-docs", "version": "1.1.0" },
@@ -75,11 +76,12 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [LL
 | --- | --- |
 | `standard` / `conformanceLevel` | 产品在 `agent.config.json` 中声明并已通过校验的标准版本与合规等级（见[标准版本与合规等级](conformance.md)） |
 | `product` / `version` | 产品 ID 与产品版本；版本取自各程序集知识清单的 `assembly.version`，必须一致 |
+| `repository` | 源仓库标识，取自 `agent.config.json` 的 `repository`；用于产品 ID 归属校验（见[叙述文档契约 · agent.config.json](narrative-contract.md)） |
 | `sourceCommit` | 可选；源仓库提交 |
 | `extractor` | 产出知识清单的抽取算法程序集；各程序集清单的 `extractor` 必须相同 |
 | `tool` | 执行合并的工具名称与版本。重新渲染不改变知识包，因此这里记录的是合并时的版本，渲染所用版本见 manifest `generator` |
 | `themeContract` | 可选；`token-values.json` 的主题知识契约版本，没有 Token 数值时省略 |
-| `sinceBase` | 可选；计算 `since` 时使用的基准版本，没有基准（首个收录版本）时省略。基准规则见 [LLMS 库布局 · 版本比对](../llms/repository-layout.md) |
+| `sinceBase` | 可选；计算 `since` 时使用的基准版本，没有基准（首个收录版本）时省略。基准规则见 [Agent 文档库布局 · 版本比对](../llms/repository-layout.md) |
 
 ## product
 
@@ -92,12 +94,14 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [LL
   "languages": ["cn", "en"],
   "visibility": "public",
   "carrierPackage": "AtomUI.Desktop.Controls",
-  "groups": [ { "id": "statistical", "titles": { "cn": "统计图表", "en": "Statistical" } } ]
+  "groups": [ { "id": "statistical", "titles": { "cn": "统计图表", "en": "Statistical" } } ],
+  "relatedDocs": [ { "title": "Ant Design", "url": "https://ant.design/" } ]
 }
 ```
 
-- 全部取自 `agent.config.json`；`groups` 只列出本版本实际使用的分组。
-- `visibility` 为本知识包的输出类别（`public`、`internal`）。知识包只包含可见性允许的条目；公开的 LLMS 库只接收 `public` 知识包。
+- 全部取自 `agent.config.json` 中该产品的条目；`groups` 只列出本版本实际使用的分组。
+- 程序集只包含该产品 `assemblies` 中声明的程序集；同一仓库的其他产品是本知识包的依赖产品，按 `dependencies[]` 解析。
+- `visibility` 为本知识包的输出类别（`public`、`internal`）。知识包只包含可见性允许的条目；公开的 Agent 文档库只接收 `public` 知识包。
 - `carrierPackage` 可选，是承载包内文档的 NuGet 包。
 
 ## assemblies[]
@@ -152,7 +156,7 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [LL
 ```
 
 - 字段与[叙述文档契约](narrative-contract.md)的组件叙述一一对应：`usage`、`notUsage`、`composition`、`pitfalls` 分别是
-  「何时使用」「何时不用」「组合方式」「注意事项」章节；`source` 是默认语言叙述文件相对产品仓库根的路径，只用于追溯。
+  「何时使用」「何时不用」「组合方式」「注意事项」章节；`source` 是默认语言叙述文件相对仓库根的路径，只用于追溯。
 - `rules` 是注意事项中引用的规则 ID；`references` 是叙述中全部反引号标识符解析得到的条目 ID，按序数排序。
 - 一份叙述文件以 frontmatter `components` 覆盖多个组件时，`narrative` 只挂在列表中的第一个组件上，其余组件写
   `"narrativeOf": "<第一个组件的 ID>"`。
@@ -233,7 +237,7 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [LL
 }
 ```
 
-- 来自 `samples/Agent`；`titles` 取示例根元素注释中的各语言标题，`path` 相对 `samples/Agent/`。
+- 来自产品示例工程；`titles` 取示例根元素注释中的各语言标题，`path` 相对示例工程目录。
 - `files` 按 `.axaml`、`.axaml.cs` 顺序；`content` 是去掉示例标记注释后的源码，换行统一为 LF。
 - `setup-program` 示例取自 `Program.cs`，只有一个 `csharp` 文件。
 - 只收录被组件叙述或指南引用的示例；未被引用的示例不进入知识包。

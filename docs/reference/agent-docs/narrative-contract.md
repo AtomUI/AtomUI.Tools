@@ -3,12 +3,14 @@
 叙述文档是人写的、机器给不出的内容。它们**不得复述**知识清单中的硬事实（成员列表、类型、默认值、伪类、
 Token 表），只能通过标识符引用。
 
-## 产品仓库目录
+## 仓库目录
+
+一个仓库可以发布一个或多个产品。仓库级声明的位置固定；每个产品的叙述根与示例工程由声明给出：
 
 ```text
-<productRoot>/
-├── docs/agent/
-│   ├── agent.config.json          标准版本与合规等级、产品身份、语言、分组标题、可见性（取代 llms.config.json 的源侧职责）
+<仓库根>/
+├── docs/agent/agent.config.json   仓库级声明（位置固定，见下文）
+├── <narrativeRoot>/               每个产品一个叙述根；仓库只有一个产品时默认为 docs/agent/
 │   ├── product/
 │   │   ├── setup.md               安装与注册
 │   │   ├── theming.md             主题定制
@@ -18,17 +20,89 @@ Token 表），只能通过标识符引用。
 │   │   └── <component>.md         组件叙述，文件名 = 组件名 kebab-case（如 button.md）
 │   └── i18n/
 │       └── <culture>.xlf          成员说明译文（如 zh-CN.xlf）
-└── samples/Agent/                 示例工程
+└── <samples>/                     每个产品一个示例工程；仓库只有一个产品时默认为 samples/Agent/
 ```
 
 - 分类由标准统一定义（[LLMs 导出声明规范 · 分类](llms-exports.md)），产品不配置分类；产品使用 `Group` 时，
-  在 `agent.config.json` 的 `groups` 中为每个分组 ID 提供各语言标题，形如
-  `"groups": { "statistical": { "cn": "统计图表", "en": "Statistical" } }`。
+  在 `agent.config.json` 该产品的 `groups` 中为每个分组 ID 提供各语言标题。
 - 叙述文件采用产品默认语言书写；其他语言译本为同目录 `<name>.<lang>.md`。
-- `agent.config.json` 的 `standard` 与 `level` 声明产品遵守的标准版本与合规等级，见[标准版本与合规等级](conformance.md)；
-  叙述文件不各自声明标准版本。
+- 叙述文件不各自声明标准版本，标准版本与合规等级由 `agent.config.json` 声明。
 - 一个组件只有一份叙述文件；`kind` 为 `item` 的组件可以并入其所属控件的叙述文件，用 frontmatter
   `components` 列出。
+
+## agent.config.json
+
+仓库级声明：仓库遵守的标准版本，以及仓库发布的全部产品。它取代 P1 `llms.config.json` 的源侧职责。
+
+```json
+{
+  "standard": 1,
+  "repository": "AtomUI/AtomUI",
+  "ignoredAssemblies": ["AtomUI.Toolkits.GalleryBase"],
+  "products": [
+    {
+      "id": "AtomUI.Desktop",
+      "displayName": "AtomUI Desktop",
+      "description": { "cn": "AtomUI 桌面端控件库……", "en": "AtomUI desktop control library……" },
+      "level": "L2",
+      "visibility": "public",
+      "languages": ["cn", "en"],
+      "defaultLanguage": "cn",
+      "assemblies": ["AtomUI.Controls", "AtomUI.Core", "AtomUI.Desktop.Controls"],
+      "carrierPackage": "AtomUI.Desktop.Controls",
+      "narrativeRoot": "docs/agent/desktop",
+      "samples": "samples/Agent.Desktop",
+      "groups": { "statistical": { "cn": "统计图表", "en": "Statistical" } },
+      "relatedDocs": [ ["Ant Design", "https://ant.design/"] ]
+    },
+    {
+      "id": "AtomUI.DesignLanguages.AntDesign",
+      "displayName": "AtomUI Design Language: Ant Design",
+      "description": { "cn": "……", "en": "……" },
+      "level": "L1",
+      "visibility": "public",
+      "languages": ["cn", "en"],
+      "defaultLanguage": "cn",
+      "assemblies": ["AtomUI.DesignLanguages.AntDesign", "AtomUI.Desktop.Controls.Themes.AntDesign"],
+      "narrativeRoot": "docs/agent/antdesign",
+      "samples": "samples/Agent.AntDesign"
+    }
+  ]
+}
+```
+
+示例中的产品划分只用于说明格式；如何划分产品由各仓库决定。
+
+| 字段 | 说明 |
+| --- | --- |
+| `standard` | 必填；仓库遵守的[标准版本](conformance.md)，对仓库内全部产品生效 |
+| `repository` | 必填；源仓库标识 `<owner>/<name>`，写入知识包来源信息，并用于产品 ID 归属校验 |
+| `ignoredAssemblies` | 可选；开关构建会产出知识清单、但不属于任何产品的程序集（如 Gallery、工具） |
+| `products` | 必填，至少一项；按下表声明每个产品 |
+
+| 产品字段 | 说明 |
+| --- | --- |
+| `id` | 必填；产品 ID，即 Agent 文档库中的产品目录名。生态内唯一，匹配 `^[A-Za-z0-9][A-Za-z0-9._-]*$`；发布后不得改名，改名等同于新产品 |
+| `displayName` | 必填；页面中展示的产品名 |
+| `description` | 必填；本地化文本，覆盖 `languages` 中的全部语言，用于各层 llms.txt 与 manifest |
+| `level` | 必填；合规等级 `L1`、`L2`、`L3`（见[标准版本与合规等级](conformance.md)） |
+| `visibility` | 必填；`public` 或 `internal`。公开的 Agent 文档库只接收 `public` 产品 |
+| `languages` / `defaultLanguage` | 必填；语言代码限于工具内置的语言表（当前 `cn`、`en`），`languages` 必须包含 `defaultLanguage` |
+| `assemblies` | 必填；属于本产品的程序集名。一个程序集只能属于一个产品；这些程序集的版本必须一致，该版本即产品版本 |
+| `carrierPackage` | 可选；承载包内文档的 NuGet 包，必须是本产品某个程序集的包 ID |
+| `narrativeRoot` | 叙述根目录，相对仓库根。仓库只有一个产品时可省略（默认 `docs/agent`）；多个产品时必填，且互不相同、互不嵌套 |
+| `samples` | 示例工程目录，相对仓库根。仓库只有一个产品时可省略（默认 `samples/Agent`）；多个产品时，需要示例的产品必填，且互不相同 |
+| `groups` | 可选；分组 ID 到各语言标题的映射，只能包含本产品程序集中 `LLMsExport` 使用的分组 |
+| `relatedDocs` | 可选；产品 llms.txt `## Optional` 节中的外链，`[标题, 绝对 http(s) URL]` 二元组列表 |
+
+规则：
+
+- **程序集归属**：知识汇集目录中的每份知识清单必须恰好属于一个产品，或列在 `ignoredAssemblies` 中，否则合并失败，
+  不静默丢弃。
+- **同仓库多产品的顺序**：一次运行按产品间依赖排序（产品 A 的程序集引用了产品 B 的程序集，则先生成 B），先生成的
+  产品知识包对后生成的产品可见，就像它已在 Agent 文档库中一样；存在循环依赖时失败。
+- **产品 ID 归属**：发布时，若 Agent 文档库中已存在同 ID 产品，且其最新版本知识包的 `provenance.repository` 与本仓库不同，
+  发布失败。一个产品 ID 只能由一个仓库发布。
 
 ## 组件叙述
 
@@ -84,7 +158,7 @@ alternatives:
 
 ## 成员说明译文
 
-`docs/agent/i18n/<culture>.xlf` 使用 XLIFF 2.1，`<unit id>` 为知识清单中的文档注释 ID，`<source>` 为英文
+叙述根下的 `i18n/<culture>.xlf` 使用 XLIFF 2.1，`<unit id>` 为知识清单中的文档注释 ID，`<source>` 为英文
 `<summary>` 原文（用于检测原文变更后译文过期），`<target>` 为译文：
 
 ```xml
@@ -104,11 +178,12 @@ xlf 由 `atomui-agent-docs i18n sync` 维护（把首行为 `id<TAB>en<TAB>zh` �
 
 ## 示例工程
 
-`samples/Agent/` 是一个只引用产品公开 NuGet 包的 Avalonia 应用工程，不引用 Gallery、测试或内部项目。
+每个产品的示例工程（`samples` 声明的目录，单产品默认 `samples/Agent/`）是一个只引用本产品公开 NuGet 包的
+Avalonia 应用工程，不引用 Gallery、测试或内部项目。
 
 ```text
-samples/Agent/
-├── AtomUI.Agent.Samples.csproj
+<samples>/
+├── <示例工程名>.csproj
 ├── Program.cs                     最小启动代码，同时作为示例 setup-program
 └── Examples/<Component>/<ExampleId>.axaml(.cs)
 ```

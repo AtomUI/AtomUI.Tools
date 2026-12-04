@@ -39,7 +39,7 @@
 
 - 译本文件名为 `<文件名>.<lang>.md`，`<lang>` 取自配置 `languages`；`changelog.md` 只要求默认语言，不读取译本。
 - 某控件具备某语言，当且仅当该语言的 `overview.<lang>.md` 与 `implementation.<lang>.md` 同时存在；
-  只存在其中之一是源契约错误。不具备的语言不为该控件生成任何文件（见 [LLMS 库布局](repository-layout.md)）。
+  只存在其中之一是源契约错误。不具备的语言不为该控件生成任何文件（见 [Agent 文档库布局](repository-layout.md)）。
 - 译本只提供文字章节；结构性元数据（包名、命名空间、Gallery 页面、控件状态、LLMS 可见性）只从默认语言
   `overview.md` 读取。译本中若声明这些元数据且与默认语言不一致，生成失败。
 - 源码推导内容（Abstract AXAML Structure、Composition Model、源码索引、Template Parts、Pseudo Classes）与语言无关，

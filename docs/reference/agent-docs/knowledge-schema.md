@@ -102,7 +102,7 @@
 | `access` | `read-write`、`read-only`、`init-only` |
 | `defaults[]` | 按 `register` → `override` → `theme` 顺序；`theme` 项带 `condition`（选择器，如 `[SizeType=Large]`）与 `tokenRef`（如 `SharedToken.IconSizeLG`）；无任何默认值时为空数组，表示类型默认值 |
 | `templateOf` | 本属性是另一属性的模板时，写被模板化属性的 ID |
-| `since` | 引入版本。抽取器不产出；合并阶段按 [LLMS 库布局](../llms/repository-layout.md)的版本比对规则写入产品知识包。源码显式声明的版本（如 Semantic Part 的 `Since`）由抽取器直接写入 |
+| `since` | 引入版本。抽取器不产出；合并阶段按 [Agent 文档库布局](../llms/repository-layout.md)的版本比对规则写入产品知识包。源码显式声明的版本（如 Semantic Part 的 `Since`）由抽取器直接写入 |
 
 ### events[]
 
