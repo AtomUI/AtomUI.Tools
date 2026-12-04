@@ -28,6 +28,7 @@
   "products": [
     {
       "id": "AtomUI.Desktop",
+      "aliases": ["desktop"],
       "displayName": "AtomUI Desktop",
       "description": { "cn": "AtomUI 桌面端控件库……", "en": "AtomUI desktop control library……" },
       "defaultLanguage": "cn",
@@ -39,7 +40,7 @@
 }
 ```
 
-`displayName`、`description`、`defaultLanguage`、`packages` 取自该产品 latest 版本的版本级 manifest。`packages` 供合并阶段
+`aliases`、`displayName`、`description`、`defaultLanguage`、`packages` 取自该产品 latest 版本的知识包与版本级 manifest。`aliases` 供消费方按短名查找产品。`packages` 供合并阶段
 把依赖包解析到产品（见 [Agent 文档工具链架构](../../tools/architecture.md)）。
 
 ## 产品级

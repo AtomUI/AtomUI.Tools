@@ -117,3 +117,12 @@ P4（Cli 对接）由 S7 取代。
 - `agent.config.json` 改为仓库级声明，支持一个仓库发布多个产品：每个产品声明所含程序集、叙述根与示例工程；同一次运行
   按产品依赖顺序生成并一次提交；产品 ID 由首个发布它的仓库独占。
 - 推送凭据改为组织级（推荐 GitHub App）；发布时两阶段稀疏检出（先 manifest，再按 `plan` 输出追加）。
+
+### 2026-12-04：与 AtomUI.Cli 的结合（S7 重新定义）
+
+- S7 由「AtomUI.Cli 改为消费知识清单」改为「改为消费产品知识包」：CLI 的知识查询、MCP 与项目分析只读 Agent 文档库中的
+  `bundle.json`，按消费契约的来源顺序解析；CLI 的构建期源码分析管线（MetadataBuilder、`.workspace/AtomUI`、内置快照）退役。
+- CLI 不内置产品知识，按项目引用的版本选择知识包；读取经 `AtomUI.Tools.Agent.Knowledge`，该包须 AOT 与裁剪兼容。
+- 三项取舍：产品短名由 `agent.config.json` 新增的 `aliases` 提供；CLI 的 `--lang zh` 在读取时映射为库语言代码 `cn`；
+  `changelog` 由版本间知识包差异与迁移指南构成，不收录发布说明原文。
+- CLI 侧设计见 AtomUI.Cli 仓库 `docs/architecture/agent-docs-integration-design.md`。

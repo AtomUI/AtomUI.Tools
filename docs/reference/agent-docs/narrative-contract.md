@@ -42,6 +42,7 @@ Token 表），只能通过标识符引用。
   "products": [
     {
       "id": "AtomUI.Desktop",
+      "aliases": ["desktop"],
       "displayName": "AtomUI Desktop",
       "description": { "cn": "AtomUI 桌面端控件库……", "en": "AtomUI desktop control library……" },
       "level": "L2",
@@ -83,6 +84,7 @@ Token 表），只能通过标识符引用。
 | 产品字段 | 说明 |
 | --- | --- |
 | `id` | 必填；产品 ID，即 Agent 文档库中的产品目录名。生态内唯一，匹配 `^[A-Za-z0-9][A-Za-z0-9._-]*$`；发布后不得改名，改名等同于新产品 |
+| `aliases` | 可选；产品的短名称，供 CLI、MCP 等消费方按短名查找产品（如 `desktop`）。小写 kebab-case，生态内与全部产品 ID、别名都不重复；发布后只可新增，不可移除 |
 | `displayName` | 必填；页面中展示的产品名 |
 | `description` | 必填；本地化文本，覆盖 `languages` 中的全部语言，用于各层 llms.txt 与 manifest |
 | `level` | 必填；合规等级 `L1`、`L2`、`L3`（见[标准版本与合规等级](conformance.md)） |

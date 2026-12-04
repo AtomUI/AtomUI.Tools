@@ -88,6 +88,7 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [Ag
 ```json
 {
   "id": "AtomUI.Desktop",
+  "aliases": ["desktop"],
   "displayName": "AtomUI Desktop",
   "description": { "cn": "AtomUI 桌面端控件库……", "en": "AtomUI desktop control library……" },
   "defaultLanguage": "cn",

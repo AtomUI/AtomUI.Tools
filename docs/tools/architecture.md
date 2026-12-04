@@ -184,7 +184,7 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 | 项目 | 形态 | 职责 |
 | --- | --- | --- |
 | `AtomUI.Tools.Agent.Annotations` | NuGet，netstandard2.0 | 导出声明特性 |
-| `AtomUI.Tools.Agent.Knowledge` | NuGet，netstandard2.0；net10.0 | 知识清单与产品知识包的模型、确定性写出；net10.0 目标提供读取与 schema 校验 |
+| `AtomUI.Tools.Agent.Knowledge` | NuGet，netstandard2.0；net10.0 | 知识清单与产品知识包的模型、确定性写出；net10.0 目标提供读取与 schema 校验，AOT 与裁剪兼容，供 `atomui-agent-docs` 与 AtomUI.Cli 使用 |
 | `AtomUI.Tools.Agent.SourceGeneration` | NuGet：SG、Analyzer、buildTransitive | ①：Avalonia 通用抽取、主题体系抽取（按主题知识契约）、规范检查、构建集成；内含导出任务 |
 | `AtomUI.Tools.Agent.Build` | MSBuild 任务程序集，随 SourceGeneration 包分发 | ① 的导出实现，工具的 `export` 子命令复用同一实现 |
 | `AtomUI.Tools.Agent.Docs` | dotnet tool，命令 `atomui-agent-docs` | ②③④⑤ 与译文维护 |
@@ -214,8 +214,7 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 
 - 包内文档的位置是 `<NuGet 全局包目录>/<承载包 ID 小写>/<version>/agent/llms.txt`，承载包由 `agent.config.json` 声明。
   版本目录本就自包含、只用相对链接，所以与 Agent 文档库使用同一份文件集；带上 `bundle.json` 使 CLI/MCP 可以完全离线、按项目引用的版本查询。
-- AtomUICli 与 MCP 只读产品知识包；查询命令与 MCP 工具一一对应；版本解析沿用[消费契约](../reference/llms/consumer-contract.md)。
-  具体命令与工具集由 AtomUICli 拥有。
+- AtomUI.Cli 与其 MCP server 只读产品知识包，结合方式见下节「与 AtomUI.Cli 的结合」。
 
 ## 生态接入与发布
 
@@ -228,6 +227,31 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 - **按需检出**：库会随版本累积变大，发布时先只检出 manifest，再按 `plan` 的输出追加检出需要的 `bundle.json` 与版本目录。
 
 具体输入、步骤、并发重试与镜像见[发布流水线](llms-generator/publishing.md)。
+
+## 与 AtomUI.Cli 的结合
+
+AtomUI.Cli（`dotnet atomui`）是生态面向开发者与 Agent 的命令行入口，提供知识查询（`list`、`info`、`doc`、`demo`、`token`、
+`semantic`、`package`、`changelog`）、项目分析（`doctor`、`usage`、`lint`、`migrate`）、MCP server 与 `setup` 等写入流程。
+两者是生产方与消费方的关系：
+
+| | AtomUI.Tools（生产方） | AtomUI.Cli（消费方） |
+| --- | --- | --- |
+| 职责 | 制定标准；编译期抽取；合并为知识包；渲染页面；发布到 Agent 文档库 | 查询命令、MCP tools、项目分析、`setup` 写入入口提示词与 MCP 配置 |
+| 契约 | 拥有知识包 schema、manifest、消费契约 | 拥有命令契约、错误码、输出 DTO、MCP 协议 |
+| 代码依赖 | 不依赖 CLI | 引用 `AtomUI.Tools.Agent.Knowledge` 读取与校验知识包 |
+
+- **数据来源**：CLI 只读知识包，按[消费契约](../reference/llms/consumer-contract.md)的来源顺序解析：包内文档 → 显式数据根
+  （本地库或私有库）→ 本地缓存 → 远程库。CLI 原有的构建期源码分析管线（克隆 AtomUI 源码、以正则解析 C#、AXAML、Gallery
+  与文档，生成编译进 CLI 的快照）随之退役；事实在生态中只抽取一次。
+- **版本**：CLI 不内置任何产品版本的知识，按项目引用的版本选择知识包；CLI 与各产品各自发版。
+- **能力边界**：Token 只提供各取值组合下的数值，不提供派生表达式（见[主题知识契约](../reference/agent-docs/theme-contract.md)）；
+  `changelog` 由相邻版本知识包的差异与迁移指南构成，不收录发布说明原文。
+- **产品 ID 与语言**：CLI 的短产品名使用产品在 `agent.config.json` 中声明的 `aliases`；CLI 面向用户的语言参数（`zh`）在读取时
+  映射为 Agent 文档库的语言代码（`cn`）。
+- **对本仓库的要求**：`AtomUI.Tools.Agent.Knowledge` 的 net10.0 目标标记并验证 AOT 与裁剪兼容（CLI 以 AOT 发布）；知识包 schema
+  的不兼容变化须同步发布读取包新版本。
+
+CLI 侧的数据层设计、命令映射与迁移步骤由 AtomUI.Cli 仓库 `docs/architecture/agent-docs-integration-design.md` 拥有。
 
 ## 跨产品依赖
 

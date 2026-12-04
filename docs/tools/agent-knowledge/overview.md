@@ -32,7 +32,7 @@ AtomUI.Tools（发布到 NuGet，生态唯一实现）
 
 | 包 | 位置 | 目标框架 | 职责 |
 | --- | --- | --- | --- |
-| `AtomUI.Tools.Agent.Knowledge` | AtomUI.Tools | netstandard2.0；net10.0 | 知识模型、确定性 JSON 写出（无依赖）；net10.0 目标提供读取与 schema 版本校验，供 `atomui-agent-docs`、AtomUI.Cli、MCP 使用 |
+| `AtomUI.Tools.Agent.Knowledge` | AtomUI.Tools | netstandard2.0；net10.0 | 知识模型、确定性 JSON 写出（无依赖）；net10.0 目标提供知识清单与产品知识包的读取与 schema 版本校验（AOT 与裁剪兼容），供 `atomui-agent-docs`、AtomUI.Cli、MCP 使用 |
 | `AtomUI.Tools.Agent.Annotations` | AtomUI.Tools | netstandard2.0 | 导出声明特性（`LLMsExport`、`LLMsExportDataTypes`、`LLMsExclude`，程序集级），全部 `[Conditional("ATOMUI_AGENT_KNOWLEDGE")]`；规范见 [LLMs 导出声明规范](../../reference/agent-docs/llms-exports.md) |
 | `AtomUI.Tools.Agent.SourceGeneration` | AtomUI.Tools | netstandard2.0 | SG 框架、Avalonia 通用抽取器、主题体系抽取器（按主题知识契约）、规范检查、构建集成；自带 `DefaultAgentKnowledgeGenerator` |
 | `AtomUI.Tools.Agent.Docs` | AtomUI.Tools | net10.0（dotnet tool `atomui-agent-docs`，由现有 `AtomUI.Tools.Agent.Export` 与 `AtomUI.Tools.LLMsGenerator` 合并） | 本文涉及的子命令：`export` 导出知识清单（诊断与后备，常规由 MSBuild 导出任务执行）；`tokens` 调用定义方声明的 Token 快照入口计算 Token 数值，写入 `token-values.json`；`i18n sync` / `i18n check` 维护[成员说明译文](../../reference/agent-docs/narrative-contract.md#成员说明译文) |
@@ -158,7 +158,8 @@ buildTransitive props/targets。
 ## 消费方
 
 - `atomui-agent-docs`（合并阶段）：从知识汇集目录读取 `*.knowledge.json` 与 `token-values.json`，与叙述、示例、译文合并为产品知识包。
-- AtomUI.Cli / MCP：读取同一知识清单，取代现有基于正则的源码分析管线，并提供用法校验。
+- AtomUI.Cli / MCP：读取合并后的产品知识包（不直接读知识清单），取代其原有基于正则的源码分析管线，并提供用法校验；见
+  [Agent 文档工具链架构 · 与 AtomUI.Cli 的结合](../architecture.md)。
 
 ## 维护不变量
 
