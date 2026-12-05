@@ -1,0 +1,9 @@
+{
+  "standard": 1,
+  "repository": "Fixture/M7",
+  "projects": ["Products.slnx"],
+  "products": [
+    {"id":"Fixture.Core","displayName":"Core fixture","description":{"en":"Synthetic core"},"level":"L1","visibility":"public","languages":["en"],"defaultLanguage":"en","assemblies":["Fixture.Core"],"narrativeRoot":"docs/core"},
+    {"id":"Fixture.Design","displayName":"Design fixture","description":{"en":"Synthetic design"},"level":"L1","visibility":"public","languages":["en"],"defaultLanguage":"en","assemblies":["Fixture.Design"],"narrativeRoot":"docs/design"}
+  ]
+}

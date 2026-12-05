@@ -1,5 +1,7 @@
 # 源文档树契约
 
+> P1 历史契约。当前工具使用 [AtomUI Agent 文档标准](../agent-docs/overview.md)。
+
 > 本契约是 P1 生成器的现行输入。生态统一的输入标准为 [AtomUI Agent 文档标准](../agent-docs/overview.md)；
 > 各产品迁移到该标准后，本契约废止。
 

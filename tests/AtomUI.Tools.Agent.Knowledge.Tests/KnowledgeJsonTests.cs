@@ -41,8 +41,8 @@ public class KnowledgeJsonTests
     public void WritesPropertiesInSchemaOrderAndOmitsNulls()
     {
         var json = KnowledgeJsonWriter.Write(SampleDocument());
-        json.ShouldStartWith("{\n  \"schemaVersion\": 1,\n  \"assembly\": {");
-        TopLevelNames(json).ShouldBe(["schemaVersion", "assembly", "extractor", "dependencies", "xmlns", "components", "dataTypes", "enums", "globalTokens", "tokenAlgorithms"]);
+        json.ShouldStartWith("{\n  \"schemaVersion\": 1,\n  \"standard\": 1,\n  \"assembly\": {");
+        TopLevelNames(json).ShouldBe(["schemaVersion", "standard", "assembly", "extractor", "dependencies", "xmlns", "components", "dataTypes", "enums", "globalTokens"]);
         json.ShouldNotContain("null");
         json.ShouldContain("\"inherits\": false");
         json.ShouldContain("\"dependsOn\": []");
@@ -67,12 +67,9 @@ public class KnowledgeJsonTests
     public void WriterIsDeterministicAndRoundTrips()
     {
         var doc = SampleDocument();
-        doc.TokenAlgorithms.AddRange(["default", "dark"]);
         doc.Components[0].Obsolete = new ObsoleteKnowledge { Message = "m", Replacement = "T:A.C" };
-        doc.Components[0].ControlTokens = new ControlTokensKnowledge { Identity = "B", KindType = "T:A.BK" };
-        var token = new TokenKnowledge { Name = "Pad", Type = "Thickness", Expression = "X.Y" };
-        token.Values.Add(new TokenValueKnowledge { Algorithm = "dark", Value = "1" });
-        doc.Components[0].ControlTokens!.Tokens.Add(token);
+        doc.Components[0].ControlTokens = new ControlTokensKnowledge { Id = "T:A.BToken", Identity = "B", KindType = "T:A.BK" };
+        doc.Components[0].ControlTokens!.Tokens.Add(new TokenKnowledge { Name = "Pad", Type = "Thickness" });
         doc.GlobalTokens.Add(new GlobalTokenKnowledge { Name = "G", Layer = "seed", Type = "Color" });
         doc.Components[0].SemanticParts.Add(new SemanticPartKnowledge { Name = "icon", SelectorClass = "semantic-icon", CrossVisualRoot = true });
         doc.Xmlns.Add(new XmlnsKnowledge { Uri = "u", Prefix = "p", ClrNamespaces = { "A" } });
@@ -101,19 +98,60 @@ public class KnowledgeJsonTests
         => Should.Throw<InvalidOperationException>(() => KnowledgeJsonReader.Read("{\"schemaVersion\": 2}")).Message.ShouldBe("Unsupported agent knowledge schemaVersion '2'.");
 
     [Fact]
-    public void TokenValuesFollowAlgorithmOrder()
+    public void AbstractTemplateRoundTripsAndOmitsEmptyChildren()
     {
         var doc = SampleDocument();
-        doc.TokenAlgorithms.AddRange(["default", "dark", "compact"]);
-        var global = new GlobalTokenKnowledge { Name = "G", Layer = "seed", Type = "Color" };
-        global.Values.Add(new TokenValueKnowledge { Algorithm = "compact", Value = "c" });
-        global.Values.Add(new TokenValueKnowledge { Algorithm = "default", Value = "d" });
-        doc.GlobalTokens.Add(global);
-        doc.GlobalTokens.Add(new GlobalTokenKnowledge { Name = "H", Layer = "map", Type = "Color" });
+        doc.Components[0].AbstractTemplate = new AbstractTemplateKnowledge
+        {
+            Theme = "ButtonTheme",
+            Root = new TemplateNodeKnowledge
+            {
+                Type = "Border",
+                Children = { new TemplateNodeKnowledge { Type = "ContentPresenter", Name = "PART_Content", Stability = "internal-observable" } },
+            },
+        };
         var json = KnowledgeJsonWriter.Write(doc);
         using var parsed = JsonDocument.Parse(json);
-        var tokens = parsed.RootElement.GetProperty("globalTokens");
-        tokens[0].GetProperty("values").EnumerateObject().Select(p => p.Name).ToArray().ShouldBe(["default", "compact"]);
-        tokens[1].TryGetProperty("values", out _).ShouldBeFalse();
+        var template = parsed.RootElement.GetProperty("components")[0].GetProperty("abstractTemplate");
+        template.GetProperty("theme").GetString().ShouldBe("ButtonTheme");
+        var child = template.GetProperty("root").GetProperty("children")[0];
+        child.GetProperty("name").GetString().ShouldBe("PART_Content");
+        child.TryGetProperty("children", out _).ShouldBeFalse();
+        child.TryGetProperty("truncated", out _).ShouldBeFalse();
+        KnowledgeJsonWriter.Write(KnowledgeJsonReader.Read(json)).ShouldBe(json);
+    }
+
+    [Fact]
+    public void ControlTokenSetIdIsWrittenBeforeIdentity()
+    {
+        var doc = SampleDocument();
+        doc.Components[0].ControlTokens = new ControlTokensKnowledge { Id = "T:A.BToken", Identity = "B", KindType = "T:A.BK" };
+        using var parsed = JsonDocument.Parse(KnowledgeJsonWriter.Write(doc));
+        var set = parsed.RootElement.GetProperty("components")[0].GetProperty("controlTokens");
+        set.EnumerateObject().Select(p => p.Name).ShouldBe(["id", "identity", "kindType", "tokens"]);
+        set.GetProperty("id").GetString().ShouldBe("T:A.BToken");
+    }
+
+    [Fact]
+    public void KnowledgeWriterOmitsBundleOnlyFields()
+    {
+        var doc = SampleDocument();
+        var component = doc.Components[0];
+        component.Assembly = "A";
+        component.Summary = "Source";
+        component.LocalizedSummary = LocalizedText.Of("cn", "译文");
+        component.Since = "1.0.0";
+        component.Narrative = new ComponentNarrativeKnowledge { Source = "docs/a.md" };
+        var token = new TokenKnowledge { Name = "Padding", Type = "Thickness", Values = { new TokenVariantValueKnowledge { Variant = "dark", Value = "4" } } };
+        component.ControlTokens = new ControlTokensKnowledge { Id = "T:A.BToken", Tokens = { token } };
+
+        using var parsed = JsonDocument.Parse(KnowledgeJsonWriter.Write(doc));
+        var result = parsed.RootElement.GetProperty("components")[0];
+        result.GetProperty("summary").GetString().ShouldBe("Source");
+        result.TryGetProperty("assembly", out _).ShouldBeFalse();
+        result.TryGetProperty("since", out _).ShouldBeFalse();
+        result.TryGetProperty("narrative", out _).ShouldBeFalse();
+        result.GetProperty("controlTokens").GetProperty("tokens")[0].TryGetProperty("values", out _).ShouldBeFalse();
+        parsed.RootElement.TryGetProperty("tokenAlgorithms", out _).ShouldBeFalse();
     }
 }

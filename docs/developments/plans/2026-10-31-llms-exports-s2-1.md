@@ -8,7 +8,7 @@
 
 **Tech Stack:** 同 S2（C#、netstandard2.0 Roslyn 组件、Roslyn 5.0.0、xunit.v3 + Shouldly、Avalonia 12.1.4 测试引用）。测试命令：`dotnet test tests/<Project>/<Project>.csproj --framework net10.0`。
 
-**Spec:** `docs/developments/specs/2026-10-31-atomui-agent-docs-standard-design.md`（S2.1 行）；正式契约（实现必须逐条符合）：`docs/reference/agent-docs/llms-exports.md`、`code-conventions.md`、`knowledge-schema.md`、`docs/tools/agent-knowledge/overview.md`。
+**Spec:** `docs/developments/specs/2026-10-31-atomui-agent-docs-standard-design.md`（S2.1 行）；正式契约（实现必须逐条符合）：`docs/reference/agent-docs/llms-exports.md`、`code-conventions.md`、`knowledge-schema.md`、`docs/tools/agent-docs/extraction.md`。
 
 ## Global Constraints
 
@@ -226,7 +226,7 @@ internal sealed class DeclarationProblem
 ### Task 5: 文档同步与收尾验证
 
 **Files:**
-- Modify（仅当实现与契约有出入时）：`docs/reference/agent-docs/llms-exports.md`、`code-conventions.md`、`docs/tools/agent-knowledge/overview.md`
+- Modify（仅当实现与契约有出入时）：`docs/reference/agent-docs/llms-exports.md`、`code-conventions.md`、`docs/tools/agent-docs/extraction.md`
 - Modify: `docs/developments/specs/2026-10-31-atomui-agent-docs-standard-design.md`（S2.1 行标注「已实施」）
 
 - [ ] **Step 1: 契约逐条核对**：`llms-exports.md` 的特性签名、自动导出规则、约定排除、诊断 004/005/008–012 文本与实现一致；不一致时改代码，确属契约需要细化才改文档并在报告列出。

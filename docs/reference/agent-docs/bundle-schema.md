@@ -44,6 +44,7 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [Ag
   "dataTypes": [],
   "enums": [],
   "globalTokens": [],
+  "standaloneControlTokens": [],
   "tokenVariants": [],
   "externalTokenValues": [],
   "externalTypes": [],
@@ -136,9 +137,31 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [Ag
 | 新增 `assembly` | 全部条目 | 声明该条目的程序集名，引用 `assemblies[].name` |
 | `summary` 改为本地化文本 | 条目与其全部成员、枚举成员、Token | 成员说明规则见「语言与本地化文本」。组件的 `summary` 在 L2 及以上取叙述 frontmatter 的 `summary`，L1 取类型 `<summary>` |
 | 新增 `since` | 条目与其全部成员、枚举成员、Semantic Part、Token | 按版本比对规则计算；源码显式声明的版本优先 |
-| Token 新增 `values` | `controlTokens.tokens[]`、`globalTokens[]` | 来自 `token-values.json`，键为 `tokenVariants[].id`；没有 Token 数值时省略 |
+| Token 新增 `values` | `controlTokens.tokens[]`、`standaloneControlTokens[].tokens[]`、`globalTokens[]` | 来自取值产品的 `token-values.json`，键为 `tokenVariants[].id`；没有 Token 数值时省略 |
 | 新增 `narrative` | `components[]` | 见下文 |
 | `extensions` 保留 | 条目 | 原样并入，描述合并到顶层 `extensionDescriptors` |
+
+### standaloneControlTokens[]
+
+v1 可选字段，空数组省略。条目沿用清单的 Token 集文档注释 ID，增加所属声明程序集 `assembly`，按 `id` 序数排序。
+`kindType` 有声明时保留。成员沿用静态名称和类型，说明按知识包语言规则合并，并计算 `since`。独立集合省略
+`identity`，其 ID 在独立集合和组件内集合之间唯一。
+
+```json
+{
+  "id": "T:AtomUI.Theme.IndependentToken",
+  "assembly": "AtomUI.Theme",
+  "tokens": [
+    {
+      "name": "Padding",
+      "type": "Avalonia.Thickness",
+      "summary": { "en": "The content padding." },
+      "since": "6.1.0",
+      "values": { "light": "4,2" }
+    }
+  ]
+}
+```
 
 ### components[].narrative
 
@@ -180,7 +203,7 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [Ag
 ```
 
 本产品为**依赖产品**声明的 Token 集提供的取值（例如设计语言类产品为 AtomUI 组件 Token 提供取值）。`product` /
-`productVersion` 是 Token 集所在的产品版本，按 `dependencies[]` 解析；取值的键引用本知识包的 `tokenVariants[].id`。
+`productVersion` 是 Token 集所在的产品版本，按 `dependencies[]` 解析；取值的键引用本知识包的 `tokenVariants[].id`。可选的 `url` 只在有明确可移植的该版本页面地址时填写。
 
 ## externalTypes[]
 
@@ -189,7 +212,7 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [Ag
 ```
 
 本知识包引用的外部类型（`baseTypes`、`declaredBy`、成员类型等）中，能在依赖产品知识包里找到条目的类型。渲染器据此生成
-指向该产品版本页面的链接；未列出的外部类型（如 Avalonia 类型）只显示名称与版本。
+指向该产品版本页面的链接时，使用明确给出的可选 `url`。没有可移植 URL 时显示名称与已解析版本。未列出的外部类型沿用知识清单中的原名称和程序集版本。
 
 ## guides[]
 
@@ -269,5 +292,6 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [Ag
 - 同一数组内 `id` 唯一；条目 ID 在 `components`、`dataTypes`、`enums` 之间唯一。
 - `assembly`、`narrativeOf`、`alternatives[].component`、`references`、`rules`、`examples` 引用的目标都存在于本知识包。
 - 本地化文本的键都属于 `product.languages`，成员说明额外允许 `en`。
+- 独立 Token 集的 `assembly` 必须存在，集合 ID 与组件的 Token 集 ID 唯一。
 - `values` 与 `externalTokenValues[].values` 的取值组合键都存在于 `tokenVariants`。
 - `provenance` 中的产品、版本与 `product.id`、各程序集版本一致。

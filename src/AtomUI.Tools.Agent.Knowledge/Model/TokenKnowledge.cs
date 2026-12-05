@@ -5,6 +5,7 @@ public class TokenKnowledge
     public string Name { get; set; } = "";
     public string Type { get; set; } = "";
     public string? Summary { get; set; }
-    public string? Expression { get; set; }
-    public List<TokenValueKnowledge> Values { get; set; } = new List<TokenValueKnowledge>();
+    public LocalizedText? LocalizedSummary { get; set; }
+    public List<TokenVariantValueKnowledge> Values { get; set; } = [];
+    public string? Since { get; set; }
 }

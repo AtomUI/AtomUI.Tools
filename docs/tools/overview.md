@@ -9,7 +9,5 @@
 
 | 组成 | 对应源码项目 | 分发形态 | 设计文档 |
 |---|---|---|---|
-| Agent 知识包 | `src/AtomUI.Tools.Agent.Annotations`（生态项目唯一引用的包，仅编译期特性）、`.Knowledge`（模型与读取器）、`.Extraction`（抽取逻辑，规划中，由现有 `.SourceGeneration` 改造，不进入产品编译） | NuGet 包 | [agent-knowledge/overview.md](agent-knowledge/overview.md) |
-| Agent 文档工具 | `src/AtomUI.Tools.Agent.Docs`（规划中，由现有 `AtomUI.Tools.Agent.Export` 与 `AtomUI.Tools.LLMsGenerator` 合并） | dotnet tool `atomui-agent-docs`（包 `AtomUI.Tools.Agent.Docs`） | `extract`、`tokens`、`i18n` 见 [agent-knowledge/overview.md](agent-knowledge/overview.md)；`generate`、`verify` 与发布见 [llms-generator/overview.md](llms-generator/overview.md)、[llms-generator/publishing.md](llms-generator/publishing.md) |
-
-两个设计目录在工具合并（[架构文档 · 现状与迁移](architecture.md)第 3 步）时收敛为一个工具目录。
+| Agent 知识包 | `src/AtomUI.Tools.Agent.Annotations`（生态项目唯一引用的包，仅编译期特性）、`.Knowledge`（模型与读取器）、`.Extraction`（独立于产品编译的通用抽取与规则） | NuGet 包 | [agent-docs/extraction.md](agent-docs/extraction.md) |
+| Agent 文档工具 | `src/AtomUI.Tools.Agent.Docs` | dotnet tool `atomui-agent-docs`（包 `AtomUI.Tools.Agent.Docs`） | [Agent 文档工具](agent-docs/overview.md) |

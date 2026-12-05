@@ -35,7 +35,7 @@
 | ① | AtomUI.Tools → 生态项目 | 标准：产品必须提供什么、以什么形态提供；标准版本与合规等级 | 文档（本目录） | 持续；产品声明遵守的版本 | [标准版本与合规等级](conformance.md)、[知识模型](knowledge-model.md) |
 | ② | AtomUI.Tools → 生态项目 | 导出声明特性包 `AtomUI.Tools.Agent.Annotations`：只含特性，只在编译期存在，不带任何生成器、分析器或构建目标 | NuGet | 产品构建 | [LLMs 导出声明规范](llms-exports.md) |
 | ③ | 生态项目 → 工具 | 输入：源码与导出声明、主题角色映射与 Token 快照入口、叙述、示例工程、译文、`agent.config.json`。工具自己加载产品项目做语义分析，不参与产品的编译 | 产品仓库内的文件，只经标准定义的入口读取 | 文档生成时 | [LLMs 导出声明规范](llms-exports.md)、[主题知识契约](theme-contract.md)、[叙述文档契约](narrative-contract.md)、[代码侧约定](code-conventions.md) |
-| ④ | 生态项目 → AtomUI.Tools | 调用可复用 workflow，锁定 workflow 标签与工具版本。触发方式由项目选择，全部可选：手动、随发版、发版之后，或在本地直接运行工具 | GitHub Actions `uses:`，或命令行 | 由生态项目决定，与发版互相独立 | [发布流水线](../../tools/llms-generator/publishing.md) |
+| ④ | 生态项目 → AtomUI.Tools | 调用可复用 workflow，锁定 workflow 标签与工具版本。触发方式由项目选择，全部可选：手动、随发版、发版之后，或在本地直接运行工具 | GitHub Actions `uses:`，或命令行 | 由生态项目决定，与发版互相独立 | [发布流水线](../../tools/agent-docs/publishing.md) |
 | ⑤ | 工具 → Agent 文档库 | 一个产品版本的页面、`bundle.json`、`manifest.json`，以及重建后的产品入口与库根索引 | git 推送（发布机器人） | 文档生成时 | [Agent 文档库布局](../llms/repository-layout.md)、[产品知识包 schema](bundle-schema.md)、[manifest schema](../llms/manifest-schema.md) |
 | ⑥ | Agent 文档库 → AtomUI.Cli | 知识包与 manifest；来源依次为包内文档、显式数据根、本地缓存、远程库 | 文件 / HTTP | CLI 运行时 | [消费契约](../llms/consumer-contract.md) |
 | ⑦ | AtomUI.Tools → AtomUI.Cli | 知识包读取器 `AtomUI.Tools.Agent.Knowledge`（AOT 与裁剪兼容） | NuGet | CLI 构建 | [产品知识包 schema](bundle-schema.md) |
@@ -80,7 +80,6 @@ sequenceDiagram
     participant W as publish-agent-docs<br/>（AtomUI.Tools 提供）
     participant T as atomui-agent-docs
     participant D as AtomUI.AgentDocs
-    participant G as Gitee 镜像
 
     P->>W: 触发（手动、随发版或发版之后，均可选）：指定源码 ref，锁定工具版本
     W->>T: extract：在工具进程中加载产品项目，抽取各程序集的知识清单
@@ -93,7 +92,6 @@ sequenceDiagram
     T-->>W: 诊断（任一阶段失败则不写入任何目标）
     W->>T: verify
     W->>D: 一次提交推送（多个产品同一提交；冲突时重跑）
-    D->>G: 镜像同步
 ```
 
 ### 开发时查询与校验

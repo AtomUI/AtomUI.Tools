@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Fixture.Core</AssemblyName><PackageId>Fixture.Core</PackageId></PropertyGroup>
+  <ItemGroup><PackageReference Include="Avalonia" Version="12.1.4" /></ItemGroup>
+</Project>

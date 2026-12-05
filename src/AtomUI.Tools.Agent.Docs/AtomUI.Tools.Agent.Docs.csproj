@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>$(AtomUIToolsTargetFramework)</TargetFramework>
+        <RootNamespace>AtomUI.Tools.Agent.Docs</RootNamespace>
+        <IsPackable>true</IsPackable>
+        <PackAsTool>true</PackAsTool>
+        <ToolCommandName>atomui-agent-docs</ToolCommandName>
+        <Version>$(AgentKnowledgeVersion)</Version>
+        <Title>AtomUI Agent Knowledge Tool</Title>
+        <Description>Tool for extracting AtomUI Agent knowledge, merging product bundles, and maintaining member translations.</Description>
+        <PackageTags>avalonia;AtomUI;agent;knowledge;i18n;xliff;dotnet-tool</PackageTags>
+        <PackageIcon>logo.png</PackageIcon>
+        <PackageReadmeFile>README.nuget.md</PackageReadmeFile>
+        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Markdig" />
+        <PackageReference Include="YamlDotNet" />
+        <PackageReference Include="Microsoft.Build.Locator" />
+        <PackageReference Include="Microsoft.Build.Framework" ExcludeAssets="runtime" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+        <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" />
+        <PackageReference Include="Microsoft.Extensions.FileSystemGlobbing" />
+        <InternalsVisibleTo Include="AtomUI.Tools.Agent.Docs.Tests" />
+        <ProjectReference Include="../AtomUI.Tools.Agent.Extraction/AtomUI.Tools.Agent.Extraction.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="$(MSBuildThisFileDirectory)../../resources/logo.png" Visible="False" Pack="True" PackagePath="/" />
+        <None Include="$(MSBuildThisFileDirectory)../../LICENSE" Visible="False" Pack="True" PackagePath="/" />
+        <None Update="README.nuget.md" Visible="False" Pack="True" PackagePath="/" />
+    </ItemGroup>
+</Project>

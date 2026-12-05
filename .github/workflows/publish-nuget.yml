@@ -1,0 +1,72 @@
+name: NuGet candidate and approved publication
+on:
+  workflow_dispatch:
+    inputs:
+      publish: {type: boolean, description: Publish the approved preview candidate, default: false}
+      approved-commit: {type: string, description: Approved source commit, required: false}
+      approved-version: {type: string, description: Approved preview version, required: false}
+      approved-manifest-sha256: {type: string, description: Reviewed candidate.json SHA-256, required: false}
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: '!inputs.publish'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build AtomUI.Tools.slnx -c Release -warnaserror
+      - run: dotnet test AtomUI.Tools.slnx -c Release --no-build
+      - run: python3 scripts/agent_docs/release.py --packages "$RUNNER_TEMP/packages"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget-candidate
+          path: ${{ runner.temp }}/packages
+
+  publish:
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    environment: nuget-release
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Validate approved source
+        shell: bash
+        env:
+          APPROVED: ${{ inputs.approved-commit }}
+        run: '[[ "$APPROVED" =~ ^[0-9a-f]{40}$ ]] && test "$APPROVED" = "$GITHUB_SHA"'
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Download the approved review run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ vars.NUGET_CANDIDATE_RUN_ID }}
+          PACKAGES: ${{ runner.temp }}/packages
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[1-9][0-9]*$ ]]
+          test "$(gh run view "$RUN" --repo "$GITHUB_REPOSITORY" --json headSha,conclusion --jq '[.headSha,.conclusion] | @tsv')" = "$(printf '%s\tsuccess' "$GITHUB_SHA")"
+          gh run download "$RUN" --repo "$GITHUB_REPOSITORY" --name nuget-candidate --dir "$PACKAGES"
+      - name: Publish reviewed files
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          APPROVED_COMMIT: ${{ inputs.approved-commit }}
+          APPROVED_VERSION: ${{ inputs.approved-version }}
+          APPROVED_SHA: ${{ inputs.approved-manifest-sha256 }}
+          PACKAGES: ${{ runner.temp }}/packages
+        run: |
+          python3 scripts/agent_docs/release.py --packages "$PACKAGES" --publish \
+            --approved-commit "$APPROVED_COMMIT" --approved-version "$APPROVED_VERSION" --approved-manifest-sha256 "$APPROVED_SHA"

@@ -1,0 +1,81 @@
+name: Prepare Agent Docs
+description: Extract and seal a product checkout and its verified Token snapshots.
+inputs:
+  source:
+    description: Product checkout path.
+    required: true
+  tool-version:
+    description: Exact tool package version.
+    required: true
+  tool-sha256:
+    description: SHA-256 of the approved tool nupkg bytes.
+    required: true
+  tool-package-url:
+    description: Optional HTTPS URL of a candidate tool nupkg.
+    default: ''
+  workflow-sha:
+    description: Commit containing these action definitions.
+    required: true
+  dotnet-global-json:
+    description: SDK descriptor relative to the product root.
+    default: global.json
+  build-command:
+    description: Ordinary dotnet build arguments, with shell-style quoting and no shell evaluation.
+    default: dotnet build -c Release
+  products:
+    description: Comma-separated product IDs, empty for all.
+    default: ''
+  product-version:
+    description: Expected extracted product version.
+    default: ''
+  skip-restore:
+    description: Caller has already restored the product projects.
+    default: 'false'
+  output:
+    description: Dedicated path for the prepared handoff.
+    required: true
+outputs:
+  source-head:
+    description: Actual source commit.
+    value: ${{ steps.prepare.outputs.source-head }}
+  handoff-sha:
+    description: SHA-256 of handoff.json.
+    value: ${{ steps.prepare.outputs.handoff-sha }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v4
+      with:
+        global-json-file: ${{ inputs.source }}/${{ inputs.dotnet-global-json }}
+    - id: prepare
+      shell: bash
+      env:
+        PRODUCT_ROOT: ${{ inputs.source }}
+        TOOL_VERSION: ${{ inputs.tool-version }}
+        TOOL_SHA: ${{ inputs.tool-sha256 }}
+        TOOL_URL: ${{ inputs.tool-package-url }}
+        WORKFLOW_SHA: ${{ inputs.workflow-sha }}
+        BUILD_COMMAND: ${{ inputs.build-command }}
+        PRODUCTS: ${{ inputs.products }}
+        PRODUCT_VERSION: ${{ inputs.product-version }}
+        SKIP_RESTORE: ${{ inputs.skip-restore }}
+        HANDOFF: ${{ inputs.output }}
+      run: |
+        set -euo pipefail
+        area="$(mktemp -d)"
+        trap 'rm -rf -- "$area"' EXIT
+        scripts="$GITHUB_ACTION_PATH/../../../scripts/agent_docs"
+        python3 "$scripts/install_tool.py" --version "$TOOL_VERSION" --sha256 "$TOOL_SHA" --package-url "$TOOL_URL" --tool-path "$area/tool"
+        flags=()
+        if [ -n "$PRODUCT_VERSION" ]; then flags+=(--version "$PRODUCT_VERSION"); fi
+        if [ "$SKIP_RESTORE" = true ]; then flags+=(--skip-restore); fi
+        python3 "$scripts/pipeline.py" prepare --source "$PRODUCT_ROOT" --tool "$area/tool/atomui-agent-docs" \
+          --tool-version "$TOOL_VERSION" --tool-sha256 "$TOOL_SHA" --workflow-sha "$WORKFLOW_SHA" --work "$area/work" \
+          --out "$HANDOFF" --build-command "$BUILD_COMMAND" --products "$PRODUCTS" "${flags[@]}"
+        python3 - "$HANDOFF/handoff.json" "$GITHUB_OUTPUT" <<'PY'
+        import hashlib, json, pathlib, sys
+        payload = pathlib.Path(sys.argv[1]).read_bytes()
+        with open(sys.argv[2], "a") as out:
+            out.write("source-head=" + json.loads(payload)["sourceHead"] + "\n")
+            out.write("handoff-sha=" + hashlib.sha256(payload).hexdigest() + "\n")
+        PY

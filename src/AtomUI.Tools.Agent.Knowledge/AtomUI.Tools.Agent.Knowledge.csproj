@@ -1,11 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
+        <TargetFramework>$(AtomUIToolsTargetFramework)</TargetFramework>
         <RootNamespace>AtomUI.Tools.Agent.Knowledge</RootNamespace>
         <IsPackable>true</IsPackable>
         <Version>$(AgentKnowledgeVersion)</Version>
+        <PackageReadmeFile>README.nuget.md</PackageReadmeFile>
+        <PackageLicenseFile>LICENSE</PackageLicenseFile>
         <Title>AtomUI Agent Knowledge Model</Title>
-        <Description>AtomUI Agent knowledge model: structured types for the AtomUI Agent docs standard, deterministic knowledge manifest JSON writer, and (net10.0) reader with schema version validation.</Description>
+        <Description>AtomUI Agent knowledge models for manifests, product bundles and Token snapshots, with deterministic JSON writers and net10.0 readers.</Description>
         <PackageTags>avalonia;AtomUI;agent;knowledge;llms;schema</PackageTags>
     </PropertyGroup>
+    <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+        <IsAotCompatible>true</IsAotCompatible>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="AtomUI.Tools.Agent.Knowledge.Tests" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Update="README.nuget.md" Visible="False" Pack="True" PackagePath="/" />
+        <None Include="$(MSBuildThisFileDirectory)../../LICENSE" Visible="False" Pack="True" PackagePath="/" />
+    </ItemGroup>
 </Project>

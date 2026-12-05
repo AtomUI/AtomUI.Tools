@@ -8,7 +8,7 @@
 - [知识清单 schema](knowledge-schema.md) 定义代码来源知识的结构；
 - [叙述文档契约](narrative-contract.md) 定义人写知识的形态；
 - [生成页面模板](page-template.md) 定义知识在页面中的呈现；
-- [Agent 知识抽取工具](../../tools/agent-knowledge/overview.md) 实现代码来源知识的抽取。
+- [Agent 知识抽取工具](../../tools/agent-docs/extraction.md) 实现代码来源知识的抽取。
 
 ## 来源类别
 

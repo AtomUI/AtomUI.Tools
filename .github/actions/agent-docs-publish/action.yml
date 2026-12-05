@@ -1,0 +1,113 @@
+name: Publish Agent Docs
+description: Publish a prepared handoff to a pinned Git library snapshot.
+inputs:
+  source:
+    description: Product checkout at the prepared HEAD.
+    required: true
+  prepared:
+    description: Path to the prepared handoff.
+    required: true
+  handoff-sha:
+    description: SHA-256 of handoff.json from the build job.
+    required: true
+  tool-version:
+    description: Exact tool package version.
+    required: true
+  tool-sha256:
+    description: SHA-256 of the approved tool nupkg bytes.
+    required: true
+  tool-package-url:
+    description: Optional HTTPS URL of a candidate tool nupkg.
+    default: ''
+  workflow-sha:
+    description: Commit containing these action definitions.
+    required: true
+  dotnet-global-json:
+    description: SDK descriptor relative to the product root.
+    default: global.json
+  library-repository:
+    description: Explicit GitHub owner/repository for the library.
+    required: true
+  library-token:
+    description: Scoped GitHub App installation token or fine-grained token.
+    default: ''
+  library-deploy-key:
+    description: Optional alternative key dedicated to the library repository.
+    default: ''
+  publish:
+    description: Push the verified commit when true.
+    default: 'false'
+  force:
+    description: Rebuild using verified prepared evidence.
+    default: 'false'
+  compare-full:
+    description: Also render a full checkout of each pinned base.
+    default: 'false'
+  output:
+    description: Directory for publication evidence.
+    required: true
+outputs:
+  published-commit:
+    description: Commit confirmed as published.
+    value: ${{ steps.publish.outputs.published-commit }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v4
+      with:
+        global-json-file: ${{ inputs.source }}/${{ inputs.dotnet-global-json }}
+    - id: publish
+      shell: bash
+      env:
+        PRODUCT_ROOT: ${{ inputs.source }}
+        TOOL_VERSION: ${{ inputs.tool-version }}
+        TOOL_SHA: ${{ inputs.tool-sha256 }}
+        TOOL_URL: ${{ inputs.tool-package-url }}
+        WORKFLOW_SHA: ${{ inputs.workflow-sha }}
+        HANDOFF: ${{ inputs.prepared }}
+        HANDOFF_SHA: ${{ inputs.handoff-sha }}
+        LIBRARY: ${{ inputs.library-repository }}
+        LIBRARY_TOKEN: ${{ inputs.library-token }}
+        LIBRARY_KEY: ${{ inputs.library-deploy-key }}
+        PUSH: ${{ inputs.publish }}
+        FORCE: ${{ inputs.force }}
+        COMPARE_FULL: ${{ inputs.compare-full }}
+        EVIDENCE: ${{ inputs.output }}
+      run: |
+        set -euo pipefail
+        [[ "$LIBRARY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]
+        [[ "$PUSH" != true || -n "$LIBRARY_TOKEN" || -n "$LIBRARY_KEY" ]]
+        [[ -z "$LIBRARY_KEY" || -z "$LIBRARY_TOKEN" ]]
+        area="$(mktemp -d)"
+        trap 'rm -rf -- "$area"' EXIT
+        scripts="$GITHUB_ACTION_PATH/../../../scripts/agent_docs"
+        python3 - "$HANDOFF/handoff.json" "$HANDOFF_SHA" <<'PY'
+        import hashlib, pathlib, sys
+        if hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest() != sys.argv[2]:
+            raise SystemExit("Handoff hash differs from build job output.")
+        PY
+        python3 "$scripts/install_tool.py" --version "$TOOL_VERSION" --sha256 "$TOOL_SHA" --package-url "$TOOL_URL" --tool-path "$area/tool"
+        remote="https://github.com/$LIBRARY.git"
+        if [ -n "$LIBRARY_TOKEN" ]; then
+          encoded="$(printf 'x-access-token:%s' "$LIBRARY_TOKEN" | base64 | tr -d '\n')"
+          echo "::add-mask::$encoded"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/$LIBRARY.git.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $encoded"
+        fi
+        if [ -n "$LIBRARY_KEY" ]; then
+          umask 077
+          printf '%s\n' "$LIBRARY_KEY" > "$area/deploy-key"
+          curl -fsSL https://api.github.com/meta | jq -er '.ssh_keys[] | "github.com " + .' > "$area/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i '$area/deploy-key' -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile='$area/known_hosts'"
+          remote="git@github.com:$LIBRARY.git"
+        fi
+        unset LIBRARY_TOKEN LIBRARY_KEY
+        args=()
+        if [ "$PUSH" = true ]; then args+=(--push); fi
+        if [ "$FORCE" = true ]; then args+=(--force); fi
+        if [ "$COMPARE_FULL" = true ]; then args+=(--compare-full); fi
+        python3 "$scripts/pipeline.py" publish --source "$PRODUCT_ROOT" --tool "$area/tool/atomui-agent-docs" \
+          --tool-version "$TOOL_VERSION" --tool-sha256 "$TOOL_SHA" --workflow-sha "$WORKFLOW_SHA" --out "$EVIDENCE" \
+          --prepared "$HANDOFF" --library-remote "$remote" "${args[@]}"
+        jq -r '"published-commit=" + (.publishedCommit // "")' "$EVIDENCE/publication.json" >> "$GITHUB_OUTPUT"

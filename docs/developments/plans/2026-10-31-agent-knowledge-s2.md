@@ -8,7 +8,7 @@
 
 **Tech Stack:** C#；`netstandard2.0`（Roslyn 组件与模型）+ `net10.0`（读取器、测试）；Microsoft.CodeAnalysis.CSharp 5.0.0、Microsoft.CodeAnalysis.Analyzers 5.3.0（与 AtomUI 一致）；测试 xunit.v3 + Shouldly，测试中以 Avalonia 12.1.4 程序集作为元数据引用。测试命令：`dotnet test tests/<Project>.Tests/<Project>.Tests.csproj --framework net10.0`（可加 `--filter "FullyQualifiedName~<类名>"`）。
 
-**Spec:** `docs/developments/specs/2026-10-31-atomui-agent-docs-standard-design.md`；正式契约（实现必须逐条符合）：`docs/reference/agent-docs/knowledge-model.md`（本计划实现 K 编号见各任务）、`docs/reference/agent-docs/code-conventions.md`、`docs/reference/agent-docs/knowledge-schema.md`、`docs/tools/agent-knowledge/overview.md`。
+**Spec:** `docs/developments/specs/2026-10-31-atomui-agent-docs-standard-design.md`；正式契约（实现必须逐条符合）：`docs/reference/agent-docs/knowledge-model.md`（本计划实现 K 编号见各任务）、`docs/reference/agent-docs/code-conventions.md`、`docs/reference/agent-docs/knowledge-schema.md`、`docs/tools/agent-docs/extraction.md`。
 
 ## Global Constraints
 
@@ -469,7 +469,7 @@
 **Files:**
 - Create: `src/AtomUI.Tools.Agent.SourceGeneration/buildTransitive/AtomUI.Tools.Agent.SourceGeneration.props`
 - Modify: `src/AtomUI.Tools.Agent.SourceGeneration/AtomUI.Tools.Agent.SourceGeneration.csproj`（打包项）、`src/AtomUI.Tools.Agent.Annotations/*.csproj`、`src/AtomUI.Tools.Agent.Knowledge/*.csproj`（包元数据 Title/Description/Tags）
-- Modify: `docs/tools/agent-knowledge/overview.md`、`docs/reference/agent-docs/code-conventions.md`（与实现对齐，见 Step 3）
+- Modify: `docs/tools/agent-docs/extraction.md`、`docs/reference/agent-docs/code-conventions.md`（与实现对齐，见 Step 3）
 
 **Interfaces:**
 - buildTransitive props：`<CompilerVisibleProperty Include="AtomUIAgentKnowledge;AtomUIAgentKnowledgeGenerator;AtomUIAgentKnowledgeDependencyPrefixes;PackageId;Version" />`；`AtomUIAgentKnowledge` 为 `true` 时设置 `GenerateDocumentationFile=true`（保证 XML 注释被解析）。
@@ -489,7 +489,7 @@ Expected：三个包生成；Roslyn 包列表含上述 `analyzers/`、`buildTran
 
 - [ ] **Step 2: 消费方冒烟**：在 scratchpad 建一个引用 Avalonia 12.1.4 与本地三个包（`--add-source .artifacts/Nuget/Release`）的类库，含一个 `[AgentComponent("general")]` 控件；`dotnet build` 默认不生成 `AtomUIAgentKnowledge.g.cs`；`dotnet build -p:AtomUIAgentKnowledge=true -p:EmitCompilerGeneratedFiles=true` 生成该文件且常量 JSON 含该组件、缺 `<summary>` 时出现 `ATOMUIAGENT001` 警告。冒烟目录用后删除。
 - [ ] **Step 3: 文档同步**（以正式文档为契约修代码，确属文档需细化才改文档）：
-  - `docs/tools/agent-knowledge/overview.md` 已按「关闭时立即返回」「生成器选择」「自动开启 XML 文档」更新；若实现与之不符，改代码。补充一条：外部程序集只收 Avalonia 属性与路由事件，不收纯 CLR 成员（Task 5、6 的规则）。
+  - `docs/tools/agent-docs/extraction.md` 已按「关闭时立即返回」「生成器选择」「自动开启 XML 文档」更新；若实现与之不符，改代码。补充一条：外部程序集只收 Avalonia 属性与路由事件，不收纯 CLR 成员（Task 5、6 的规则）。
   - 若 Task 3 证明条件 Attribute 必须定义符号才可见，则在工具文档「开关与性能」中补「开启时定义 `ATOMUI_AGENT_KNOWLEDGE`」，并在 buildTransitive props 中实现。
   - `docs/reference/agent-docs/code-conventions.md`：`ATOMUIAGENT008` 改为「`public`、非抽象、派生自 `Control` 的类……」。
 - [ ] **Step 4: 全量验证**：`dotnet build AtomUI.Tools.slnx` 0 警告；三个测试项目全部 PASS；`git diff --check` 通过。

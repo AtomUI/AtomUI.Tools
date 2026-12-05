@@ -35,7 +35,9 @@
 ```
 
 - `standard`：抽取器实现的[标准版本](conformance.md)；`extractor`：抽取算法程序集的名称与版本。二者与 `assembly.version` 一起记录这份清单的来源。
-- `globalTokens` 只出现在声明全局 Token 集的程序集。
+- `xmlns` 取自产品的完整语义编译。产品生成代码声明的公开 AXAML 映射也写入同一 URI 的 `clrNamespaces`。例如 AtomUI 为公开的 Semantic Part Style 声明 `https://atomui.net` 到 `AtomUI.Theme.Styling` 的映射，样式入口通过对应部件的 `styleType` 表达。
+- `globalTokens` 描述程序集声明的全局 Token。
+- `standaloneControlTokens` 是可选数组，保留未关联到本程序集组件的组件 Token 集，按文档注释 ID 排序。它与组件内的 `controlTokens` 共用静态结构，独立条目省略 `identity`，无法确认引用枚举时省略 `kindType`。空数组省略。
 - 知识清单只含源码可确定的事实。Token 数值由构建后的 Token 计算写入 `token-values.json`（格式见[主题知识契约](theme-contract.md)），`since` 由合并阶段比对历史版本得出，二者都不写回知识清单。
 
 ## 组件
@@ -101,6 +103,7 @@
 | `kind` | `styled`、`direct`、`attached`、`clr` |
 | `access` | `read-write`、`read-only`、`init-only` |
 | `defaults[]` | 按 `register` → `override` → `theme` 顺序；`theme` 项带 `condition`（选择器，如 `[SizeType=Large]`）与 `tokenRef`（如 `SharedToken.IconSizeLG`）；无任何默认值时为空数组，表示类型默认值 |
+| `attachedTargetType` | 可选，用注册调用中可证的附加属性目标类型，供产品 API 页的「适用于」列使用 |
 | `templateOf` | 本属性是另一属性的模板时，写被模板化属性的 ID |
 | `since` | 引入版本。抽取器不产出；合并阶段按 [Agent 文档库布局](../llms/repository-layout.md)的版本比对规则写入产品知识包。源码显式声明的版本（如 Semantic Part 的 `Since`）由抽取器直接写入 |
 

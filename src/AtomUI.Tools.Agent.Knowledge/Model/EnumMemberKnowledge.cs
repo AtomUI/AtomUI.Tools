@@ -6,4 +6,6 @@ public class EnumMemberKnowledge
     public string Name { get; set; } = "";
     public long Value { get; set; }
     public string? Summary { get; set; }
+    public LocalizedText? LocalizedSummary { get; set; }
+    public string? Since { get; set; }
 }

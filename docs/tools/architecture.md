@@ -16,7 +16,7 @@ AtomUI.Tools 为 AtomUI 生态的每个产品提供同一条 Agent 文档管线�
 | 叙述目录、示例工程、译文 | [叙述文档契约](../reference/agent-docs/narrative-contract.md) |
 | 页面章节 | [生成页面模板](../reference/agent-docs/page-template.md) |
 | Agent 文档库目录、manifest、消费规则 | [Agent 文档库布局](../reference/llms/repository-layout.md)、[manifest schema](../reference/llms/manifest-schema.md)、[消费契约](../reference/llms/consumer-contract.md) |
-| 单个工具的命令、参数、内部模块与诊断 | [Agent 知识抽取](agent-knowledge/overview.md)、[LLMS 文档生成器](llms-generator/overview.md) |
+| 单个工具的命令、参数、内部模块与诊断 | [Agent 文档工具](agent-docs/overview.md)、[Agent 知识抽取](agent-docs/extraction.md) |
 
 本文描述目标架构。各组成部分的实现状态见「现状与迁移」；工具文档与本文不一致之处，在对应阶段落地时同步修订。
 
@@ -77,8 +77,8 @@ AtomUI.Tools 为 AtomUI 生态的每个产品提供同一条 Agent 文档管线�
 | 阶段 | 输入 | 输出 | 执行者 | 约束 |
 | --- | --- | --- | --- | --- |
 | ① 抽取 | 产品项目（源码、导出声明、XML 注释、引用程序集及其旁的 `.xml`）、主题 AXAML | 每程序集知识清单；规范检查诊断 | `atomui-agent-docs extract` | 在工具进程中运行；不执行产品代码；不改变产品的构建 |
-| ② Token 计算 | 产品的常规构建输出及其引用程序集 | `token-values.json` | `atomui-agent-docs tokens` | 唯一执行产品代码的阶段，独立进程 |
-| ③ 合并 | 知识清单、`token-values.json`、叙述、示例、译文、Agent 文档库（只读） | 产品知识包 | `atomui-agent-docs` 的 Input 层 | 不解析 C# 源码与主题 AXAML；按产品声明的合规等级校验 |
+| ② Token 计算 | 已验证的常规构建输出及其运行时依赖 | 各产品的 `token-values.json` 与来源凭据 | `atomui-agent-docs tokens` | 唯一执行产品代码的阶段，独立进程 |
+| ③ 合并 | 知识清单、各产品 Token 快照、叙述、示例、译文、Agent 文档库（只读） | 产品知识包 | `atomui-agent-docs bundle` | 不解析 C# 源码与主题 AXAML；按产品声明的合规等级校验 |
 | ④ 渲染 | 产品知识包 | 页面文件集（内存） | Render 层 | 纯函数，与发布目标无关 |
 | ⑤ 发布 | 页面文件集、产品知识包 | Agent 文档库版本目录与入口；包内文档目录 | Publish 层 | 唯一写目标的阶段 |
 
@@ -98,7 +98,7 @@ AtomUI.Tools 为 AtomUI 生态的每个产品提供同一条 Agent 文档管线�
 | 来源信息 | 产品版本、源提交、标准版本、合规等级、抽取器与工具版本 |
 | 产品身份、语言、分组标题、承载包 | `agent.config.json`，以及知识清单的 `assembly` |
 | 程序集、包与依赖 | 知识清单的 `assembly`、`dependencies`；依赖解析到 Agent 文档库中被依赖产品的具体版本 |
-| 条目：组件、数据类型、枚举、全局与组件 Token | 各程序集知识清单合并；成员说明按语言附上 xlf 译文；Token 数值取自 `token-values.json` |
+| 条目：组件、数据类型、枚举、全局与组件 Token、独立 Token 集 | 合并各程序集知识清单，附加有效的 XLIFF 译文和各产品快照中的 Token 数值 |
 | 版本信息 | `obsolete` 取自知识清单；`since` 由本产品历史版本知识包比对得出 |
 | 叙述 | 组件叙述与产品指南解析为结构化章节；反引号标识符已解析为条目 ID |
 | 示例 | 产品示例工程中按示例 ID 提取的源码与各语言标题 |
@@ -126,7 +126,7 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 | Publish | 把文件集与知识包写入目标：Agent 文档库（版本目录、清理、产品入口与库根入口重建）、包内文档目录 | 唯一写盘层 |
 | Verify | 渲染期与发布期校验（见「校验分层」） | 不修改文件 |
 
-与现有 [LLMS 文档生成器](llms-generator/overview.md) 的关系：
+从 [P1 LLMS 文档生成器](../developments/specs/2026-12-05-p1-generator-archive.md) 迁入的能力：
 
 - **保留并迁入**：版本解析与 latest 计算、库路径规则、清理边界判定（`GeneratedPathRules`）、产品入口与库根入口重建、
   三级 manifest 与哈希、`verify` 的结构检查与逐字节比对、内置语言表。这些属于 Agent 文档库契约本身，与输入形态无关。
@@ -184,7 +184,7 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 - **产品只需要**：以 `PrivateAssets="all"` 引用只含特性的 `AtomUI.Tools.Agent.Annotations`，以及仓库中的声明与叙述文件。
   不引用任何抽取组件，没有开关，没有专门的「知识构建」，程序集中不含任何知识数据。
 - **执行产品代码只在 ②**：Token 计算在独立进程中加载产品的常规构建输出并调用快照入口；其余阶段只读文件。
-- **流水线顺序**：产品的常规构建（与平时完全相同）→ `extract` → `tokens` → `generate`（合并、渲染、发布）；
+- **流水线顺序**：准备还原产物 → `extract` → `tokens capture` 捕获常规构建或复用有效凭据 → `tokens` → `generate`（合并、渲染、发布）。
   启用包内文档时，打包步骤把 ⑤ 输出的包内文件集打入承载包。`extract` 不依赖构建输出，可以与常规构建并行。
 
 ## 工具与项目划分
@@ -192,8 +192,8 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 | 项目 | 形态 | 职责 |
 | --- | --- | --- |
 | `AtomUI.Tools.Agent.Annotations` | NuGet，netstandard2.0 | 导出声明特性；生态项目唯一需要引用的包，只在编译期存在 |
-| `AtomUI.Tools.Agent.Knowledge` | NuGet，netstandard2.0；net10.0 | 知识清单与产品知识包的模型、确定性写出；net10.0 目标提供读取与 schema 校验，AOT 与裁剪兼容，供 `atomui-agent-docs` 与 AtomUI.Cli 使用 |
-| `AtomUI.Tools.Agent.Extraction` | 类库（由现有 `AtomUI.Tools.Agent.SourceGeneration` 改造），随工具分发；另发布 NuGet 供产品抽取插件引用 | ① 的抽取逻辑：Avalonia 通用抽取、主题体系抽取（按主题知识契约）、`ATOMUIAGENT` 规范检查。不是 Source Generator，不进入任何产品的编译 |
+| `AtomUI.Tools.Agent.Knowledge` | NuGet，net10.0 | 知识清单与产品知识包的模型、确定性写出；net10.0 目标提供读取与 schema 校验，AOT 与裁剪兼容，供 `atomui-agent-docs` 与 AtomUI.Cli 使用 |
+| `AtomUI.Tools.Agent.Extraction` | net10.0 类库，随工具分发；另发布 NuGet 供产品抽取插件引用 | ① 的抽取逻辑：Avalonia 通用抽取、主题体系抽取（按主题知识契约）、`ATOMUIAGENT` 规范检查。不是 Source Generator，不进入任何产品的编译 |
 | `AtomUI.Tools.Agent.Docs` | dotnet tool，命令 `atomui-agent-docs` | ①②③④⑤ 与译文维护 |
 
 `atomui-agent-docs` 的子命令（参数与诊断由工具文档拥有）：
@@ -204,13 +204,12 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
 | `tokens` | ② Token 计算 |
 | `i18n sync` / `i18n check` | 合并译文底稿；检查过期与缺失译文（`check` 同时是合并期校验的一部分） |
 | `bundle` | 只执行 ③ 并输出知识包与合并期诊断，供产品本地检查叙述 |
-| `plan` | 只读库内 manifest，输出本次生成需要的库内路径（基准版本与依赖产品的 `bundle.json`、待发布版本目录），供发布流水线按需检出 |
+| `plan` | 读取库根及登记的产品级 manifest，列出历史基准、依赖和最新归属所需的版本 manifest 与 `bundle.json`。待写目录和目录指纹单独交付 |
 | `run` | 对一个或多个仓库依次执行 `extract`、`tokens`、`generate`、`verify`；多个仓库时按产品间依赖排序。本地开发机与 CI 都可使用 |
 | `generate` / `verify` | ③④⑤：按 `agent.config.json` 中的产品逐个写入 Agent 文档库，或在内存重新生成并与库比对；可选只处理指定产品、输出包内文档文件集 |
 
-现有 `AtomUI.Tools.Agent.Export` 与 `AtomUI.Tools.LLMsGenerator` 合并为 `AtomUI.Tools.Agent.Docs`：两者共用知识模型，
-每次发布都按固定顺序一起运行，分开发版只会增加版本对齐负担；两个包都未发布过，合并没有兼容成本。合并后版本统一由
-`AgentKnowledgeVersion` 管理。
+`AtomUI.Tools.Agent.Docs` 承接抽取、译文、合并、渲染和本地发布。P1 工具已退役。
+Agent 相关包使用 `AgentKnowledgeVersion` 管理版本。
 
 ## 发布目标与消费方
 
@@ -232,13 +231,13 @@ Input（读取与合并）→ Model（知识包与页面模型）→ Render（�
   CI 上则由可复用 workflow 完成。两条路径的校验与产出完全相同，可以混用。
 - **每个生态项目一个 workflow（可选）**：需要自动化的生态项目在自己的仓库中，以发布标签引用本仓库的可复用 workflow
   `publish-agent-docs.yml`（或其底层的两个 composite action），锁定工具版本；生成结果统一推送到 Agent 文档库
-  （AtomUI 生态实例为 `AtomUI/AtomUI.AgentDocs`），再由库仓库同步到 Gitee 镜像。
+  （AtomUI 生态实例为 `AtomUI/AtomUI.AgentDocs`）。
 - **一个仓库，多个产品**：仓库在 `agent.config.json` 中声明全部产品与各自的程序集；一次运行生成全部产品版本，在同一个提交中推送。
   一个产品 ID 只能由一个仓库发布。
 - **凭据集中**：推送凭据在组织级配置（推荐 GitHub App），生态项目仓库不各自配置 secret。
-- **按需检出**：库会随版本累积变大，发布时先只检出 manifest，再按 `plan` 的输出追加检出需要的 `bundle.json` 与版本目录。
+- **按需检出**：先检出库根及登记的产品级 manifest，再追加检出 `plan.readPaths`。在同一库提交上运行 `bundle --plan` 校验目录指纹及路径集合。发布阶段消费单独列出的 `writeDirectories`。
 
-具体输入、步骤、并发重试与镜像见[发布流水线](llms-generator/publishing.md)；生态项目、本仓库与 AtomUI.Cli 的分工见
+具体输入、步骤与并发重试见[发布流水线](agent-docs/publishing.md)；生态项目、本仓库与 AtomUI.Cli 的分工见
 [三方分工与交互规范](../reference/agent-docs/collaboration.md)。
 
 ## 与 AtomUI.Cli 的结合
@@ -270,9 +269,9 @@ CLI 侧的数据层设计、命令映射与迁移步骤由 AtomUI.Cli 仓库 `do
 
 ## 跨产品依赖
 
-- 知识包的 `dependencies` 解析为 Agent 文档库中被依赖产品的具体版本；继承自其他生态产品的成员（`declaredBy`）链接到该版本的条目与页面。
+- 知识包的 `dependencies` 解析为 Agent 文档库中被依赖产品的具体版本。继承自其他生态产品的成员（`declaredBy`）在有明确可移植 URL 时链接到对应页面，其他情况显示名称和已解析版本。
 - 依赖解析需要从包 ID 找到产品，库级 manifest 为此登记各产品的包 ID（见 manifest schema 的 `packages`）。
-- 版本解析沿用消费契约规则；找不到被依赖版本时降级为指向被依赖产品的入口并输出警告，不阻断发布。
+- 版本解析沿用消费契约规则；找不到被依赖版本时保留已有名称和版本事实并输出警告。
 - 被依赖产品（如 AtomUI）先发布对应版本，链接最准确；这是发布顺序上的建议，不是硬约束。
 
 ## 版本
@@ -314,15 +313,15 @@ CLI 侧的数据层设计、命令映射与迁移步骤由 AtomUI.Cli 仓库 `do
 
 | 组成 | 现状 |
 | --- | --- |
-| ① 抽取逻辑（贡献者、符号解析、规范检查 001–012） | 已实现，但宿主是产品编译内的 Source Generator 与 Analyzer；须改为工具侧宿主 |
-| ① 工具侧宿主（MSBuildWorkspace 加载、`extract` 子命令） | 未实现；须先在真实产品上验证加载与生成类型可见性 |
-| ① 主题体系抽取器（按主题知识契约：K16 主题来源、K24、K25 静态部分、K28 抽象模板结构）与规则 013–016 | 未实现 |
-| ② `tokens` | 未实现；依赖定义方（AtomUI.Core）按主题知识契约声明快照入口 |
-| ③ 合并与产品知识包 | 未实现；schema 已定义 |
-| ④⑤ | 现有 LLMS 文档生成器按 P1 输入实现：发布层可复用，读取层与控件模型待替换 |
-| 译文维护 | `i18n sync` / `check` 已实现，位于 `AtomUI.Tools.Agent.Export` |
-| 工具合并 | 未实施 |
-| 包内文档、design.md | 规划 |
+| ① 抽取逻辑（贡献者、符号解析、规范检查 001–012） | 已迁入 `AtomUI.Tools.Agent.Extraction`，由工具以完整 Roslyn 编译执行 |
+| ① 工具侧宿主（MSBuildWorkspace 加载、`extract` 子命令） | 已实现，使用产品 SDK 与 MSBuildWorkspace 加载 |
+| ① 主题体系抽取器（K16 主题来源、K24、K25 静态部分、K28 抽象模板结构）与规则 013–016 | 已纳入 `extract`，按主题知识契约输出静态事实 |
+| ② `tokens` | 已实现普通构建留证、逐产品子进程执行及快照输出。真实 AtomUI.Core 入口随 S4 接入 |
+| ③ 合并与产品知识包 | 已实现 `bundle` 和稀疏检出 `plan`，`plan --publish` 追加验收所需的历史页面路径 |
+| ④⑤ | 已实现页面渲染、三级 manifest、显式重渲染和强制重建、本地发布事务及无 Token `run` |
+| 译文维护 | `i18n sync` / `check` 已迁入 `atomui-agent-docs` |
+| 工具合并 | 单一 `atomui-agent-docs` 命令；双产品含 Token 联调通过，进入 M7 完整演练 |
+| 包内文档、design.md | 本地版本文件集可导出，实际打包分发和 design.md 待后续 |
 
 迁移顺序：
 
@@ -330,14 +329,13 @@ CLI 侧的数据层设计、命令映射与迁移步骤由 AtomUI.Cli 仓库 `do
 2. **抽取宿主迁移**：建立 `AtomUI.Tools.Agent.Docs` 与 `extract` 子命令；现有贡献者与规范检查迁入 `AtomUI.Tools.Agent.Extraction`；
    删除 Source Generator 宿主、把 JSON 写成程序集常量的产物通道与 buildTransitive 构建集成。
 3. **主题体系抽取器**：按主题知识契约实现 K16 主题来源、K24、K25 静态部分、K28 抽象模板结构与规则 013–016。
-4. **产品知识包**：按知识包 schema 实现 Input 层，迁入译文维护。
+4. **产品知识包**：按知识包 schema 实现 Input 层，复用工具内的译文维护实现。
 5. **渲染与发布层**：按页面模板重写渲染器，迁入 Agent 文档库发布层，删除 P1 读取层与控件模型，`agent.config.json` 接管 `llms.config.json` 的源侧职责。
 6. **Token 计算**：与定义方（AtomUI.Core）的角色映射和快照入口配对实现。
 7. **产品接入**：AtomUI 迁移；AtomUICli 改读产品知识包；任务评测；其他产品逐个接入。
 8. **后续目标**：包内文档发布、design.md。
 
-Reference 中的契约已按目标状态写定。每一步落地时只需修订工具文档中描述现状的部分；工具合并后，`agent-knowledge/` 与
-`llms-generator/` 收敛为一个工具目录。
+Reference 中的契约已按目标状态写定。每一步落地时只需修订工具文档中描述现状的部分；现行工具文档统一位于 `agent-docs/`。
 
 ## 风险
 

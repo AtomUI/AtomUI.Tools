@@ -1,5 +1,7 @@
 # llms.config.json 配置 schema
 
+> P1 历史契约。当前工具使用 [AtomUI Agent 文档标准](../agent-docs/overview.md)。
+
 生态产品在自己的源码树内提供 LLMS 配置文件，默认位置：
 
 ```text

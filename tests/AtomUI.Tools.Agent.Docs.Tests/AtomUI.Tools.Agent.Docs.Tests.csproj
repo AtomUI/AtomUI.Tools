@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>$(AtomUIToolsTargetFramework)</TargetFramework>
+        <RootNamespace>AtomUI.Tools.Agent.Docs.Tests</RootNamespace>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="Shouldly" />
+        <PackageReference Include="xunit.v3" />
+        <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Include="../AtomUI.Tools.Agent.Extraction.Tests/Fixtures/ThemeFixture.cs" Link="Fixtures/ThemeFixture.cs" />
+        <ProjectReference Include="../../src/AtomUI.Tools.Agent.Docs/AtomUI.Tools.Agent.Docs.csproj" />
+        <ProjectReference Include="../../src/AtomUI.Tools.Agent.Annotations/AtomUI.Tools.Agent.Annotations.csproj" />
+        <ProjectReference Include="../../src/AtomUI.Tools.Agent.Knowledge/AtomUI.Tools.Agent.Knowledge.csproj" />
+    </ItemGroup>
+</Project>

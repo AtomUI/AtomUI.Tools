@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>$(AtomUIToolsTargetFramework)</TargetFramework>
+        <PublishAot>true</PublishAot>
+        <IsPackable>false</IsPackable>
+        <InvariantGlobalization>true</InvariantGlobalization>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/AtomUI.Tools.Agent.Knowledge/AtomUI.Tools.Agent.Knowledge.csproj" />
+    </ItemGroup>
+</Project>

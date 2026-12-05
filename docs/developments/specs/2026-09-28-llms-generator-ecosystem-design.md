@@ -5,7 +5,7 @@
 范围：`src/AtomUI.Docs.LLMsGenerator`、`tests/AtomUI.Docs.LLMsGenerator.Tests`
 
 > 本文是设计过程记录。正式契约已迁移到 [LLMS 文档协议](../../reference/llms/overview.md)（配置 schema、
-> 源文档树、目标库布局）与 [LLMS 文档生成器](../../tools/llms-generator/overview.md)（命令、模块、流程），
+> 源文档树、目标库布局）与 [LLMS 文档生成器](../specs/2026-12-05-p1-generator-archive.md)（命令、模块、流程），
 > 契约冲突时以正式文档为准；本文保留决策上下文与改造点清单，不再更新。
 
 ## 1. 背景与目标

@@ -1,0 +1,112 @@
+name: Publish Agent Docs
+on:
+  workflow_call:
+    inputs:
+      tool-version: {type: string, required: true}
+      tool-sha256: {type: string, required: true}
+      tool-package-url: {type: string, default: ''}
+      ref: {type: string, default: ''}
+      dotnet-global-json: {type: string, default: global.json}
+      build-command: {type: string, default: 'dotnet build -c Release'}
+      products: {type: string, default: ''}
+      product-version: {type: string, default: ''}
+      library-repository: {type: string, required: true}
+      publish: {type: boolean, default: false}
+      force: {type: boolean, default: false}
+      compare-full: {type: boolean, default: false}
+    secrets:
+      library-token: {required: false}
+      library-deploy-key: {required: false}
+    outputs:
+      source-head:
+        description: Resolved product source commit.
+        value: ${{ jobs.prepare.outputs.source-head }}
+      published-commit:
+        description: Verified document-library commit.
+        value: ${{ jobs.publish.outputs.published-commit }}
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      source-head: ${{ steps.prepare.outputs.source-head }}
+      handoff-sha: ${{ steps.prepare.outputs.handoff-sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: workflow
+          persist-credentials: false
+      - id: prepare
+        uses: ./workflow/.github/actions/agent-docs-build
+        with:
+          source: product
+          tool-version: ${{ inputs.tool-version }}
+          tool-sha256: ${{ inputs.tool-sha256 }}
+          tool-package-url: ${{ inputs.tool-package-url }}
+          workflow-sha: ${{ job.workflow_sha }}
+          dotnet-global-json: ${{ inputs.dotnet-global-json }}
+          build-command: ${{ inputs.build-command }}
+          products: ${{ inputs.products }}
+          product-version: ${{ inputs.product-version }}
+          output: ${{ runner.temp }}/prepared
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-docs-prepared
+          path: ${{ runner.temp }}/prepared
+          if-no-files-found: error
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    outputs:
+      published-commit: ${{ steps.publish.outputs.published-commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.source-head }}
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: workflow
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: agent-docs-prepared
+          path: ${{ runner.temp }}/prepared
+      - id: publish
+        uses: ./workflow/.github/actions/agent-docs-publish
+        with:
+          source: product
+          prepared: ${{ runner.temp }}/prepared
+          handoff-sha: ${{ needs.prepare.outputs.handoff-sha }}
+          tool-version: ${{ inputs.tool-version }}
+          tool-sha256: ${{ inputs.tool-sha256 }}
+          tool-package-url: ${{ inputs.tool-package-url }}
+          workflow-sha: ${{ job.workflow_sha }}
+          dotnet-global-json: ${{ inputs.dotnet-global-json }}
+          library-repository: ${{ inputs.library-repository }}
+          library-token: ${{ inputs.publish && secrets.library-token || '' }}
+          library-deploy-key: ${{ inputs.publish && secrets.library-deploy-key || '' }}
+          publish: ${{ inputs.publish }}
+          force: ${{ inputs.force }}
+          compare-full: ${{ inputs.compare-full }}
+          output: ${{ runner.temp }}/publication
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-docs-publication
+          path: ${{ runner.temp }}/publication
+          if-no-files-found: ignore

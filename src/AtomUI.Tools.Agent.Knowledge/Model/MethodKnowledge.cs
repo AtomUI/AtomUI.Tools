@@ -8,4 +8,6 @@ public class MethodKnowledge
     public string Signature { get; set; } = "";
     public string DeclaredBy { get; set; } = "";
     public string? Summary { get; set; }
+    public LocalizedText? LocalizedSummary { get; set; }
+    public string? Since { get; set; }
 }

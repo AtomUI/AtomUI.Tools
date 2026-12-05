@@ -92,7 +92,7 @@
 | --- | --- | --- | --- |
 | `global-tokens` | 全局 Token | Global Tokens | `### Seed`、`### Map`、`### Alias` 三个小节；表列依次为 Token、类型、说明、各取值组合、版本 |
 | `token-sets` | 独立 Token 集 | Standalone Token Sets | 未关联到组件的组件 Token 集，每个一个 `###`，表列同组件页 Token 表 |
-| `external-token-values` | 为依赖产品提供的取值 | Values for Dependency Products | 每个 Token 集一个 `###`，标题链接到所在产品版本的页面；表列依次为 Token、各取值组合 |
+| `external-token-values` | 为依赖产品提供的取值 | Values for Dependency Products | 每个 Token 集一个 `###`，有明确的可移植 URL 时链接到所在产品版本的页面，否则显示名称和已解析版本；表列依次为 Token、各取值组合 |
 
 取值组合列的选取规则同组件页 Token 表。只导出 Token、几乎不导出组件的产品（如设计语言类产品）主要内容就是本页与
 产品指南页；它们的版本索引照常生成，只是没有组件链接。

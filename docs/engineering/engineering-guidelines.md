@@ -218,7 +218,7 @@ docs/
 │   │   └── overview.md                  # Agent 知识抽取：工具侧加载与抽取、主题识别、插件、产品接入
 │   └── llms-generator/
 │       ├── overview.md                  # 定位、命令、模块、流程、测试、维护不变量
-│       └── publishing.md                # 发布流水线（可复用 workflow、Gitee 镜像）
+│       └── publishing.md                # 发布流水线（可复用 workflow）
 ├── reference/
 │   ├── overview.md                      # 协议导航
 │   ├── agent-docs/

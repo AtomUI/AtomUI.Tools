@@ -4,8 +4,14 @@
         <RootNamespace>AtomUI.Tools.Agent</RootNamespace>
         <IsPackable>true</IsPackable>
         <Version>$(AgentKnowledgeVersion)</Version>
+        <PackageReadmeFile>README.nuget.md</PackageReadmeFile>
+        <PackageLicenseFile>LICENSE</PackageLicenseFile>
         <Title>AtomUI Agent Knowledge Annotations</Title>
         <Description>Compile-time annotations ([assembly: LLMsExport], [assembly: LLMsExportDataTypes], [assembly: LLMsExclude]) that declare AtomUI Agent knowledge which cannot be inferred from code. All attributes are [Conditional(&quot;ATOMUI_AGENT_KNOWLEDGE&quot;)], so products have no runtime dependency on this package.</Description>
         <PackageTags>avalonia;AtomUI;agent;knowledge;llms;annotations</PackageTags>
     </PropertyGroup>
+    <ItemGroup>
+        <None Update="README.nuget.md" Visible="False" Pack="True" PackagePath="/" />
+        <None Include="$(MSBuildThisFileDirectory)../../LICENSE" Visible="False" Pack="True" PackagePath="/" />
+    </ItemGroup>
 </Project>

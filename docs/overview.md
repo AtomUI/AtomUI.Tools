@@ -20,10 +20,9 @@ docs/
 |-- tools/                  # 工具实现设计
 |   |-- overview.md
 |   |-- architecture.md
-|   |-- agent-knowledge/
-|   |   `-- overview.md
-|   `-- llms-generator/
+|   `-- agent-docs/
 |       |-- overview.md
+|       |-- extraction.md
 |       `-- publishing.md
 |-- reference/              # 版本化格式、协议、公共契约
 |   |-- overview.md

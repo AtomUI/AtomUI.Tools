@@ -1,8 +1,0 @@
-<ShowCasePanel xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-               Name="plain-basic">
-  <ShowCaseItem Title="静态展示">
-    <Border>
-      <TextBlock Text="Plain 展示内容" />
-    </Border>
-  </ShowCaseItem>
-</ShowCasePanel>

@@ -2,7 +2,7 @@
 
 日期：2026-09-28
 依据：[设计 spec](../specs/2026-09-28-llms-generator-ecosystem-design.md)（已批准）；正式契约：
-[LLMS 文档协议](../../reference/llms/overview.md)、[LLMS 文档生成器](../../tools/llms-generator/overview.md)。
+[LLMS 文档协议](../../reference/llms/overview.md)、[LLMS 文档生成器](../specs/2026-12-05-p1-generator-archive.md)。
 
 ## 步骤
 

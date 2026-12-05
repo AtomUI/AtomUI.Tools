@@ -1,0 +1,43 @@
+name: Publish an approved Agent Docs preview tag
+on:
+  workflow_dispatch:
+    inputs:
+      publish: {type: boolean, description: Push the approved exact preview tag, default: false}
+      approved-commit: {type: string, required: true, description: Verified workflow commit on this ref}
+      workflow-version: {type: string, required: true, description: Exact preview version matching AgentKnowledgeVersion}
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the exact preview tag
+        shell: bash
+        env:
+          CANDIDATE: ${{ inputs.approved-commit }}
+          VERSION: ${{ inputs.workflow-version }}
+        run: |
+          python3 scripts/agent_docs/release_tag.py \
+            --approved-commit "$CANDIDATE" --workflow-commit "$GITHUB_SHA" --version "$VERSION"
+
+  publish:
+    if: inputs.publish
+    needs: check
+    runs-on: ubuntu-24.04
+    environment: workflow-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the reviewed exact preview tag
+        shell: bash
+        env:
+          CANDIDATE: ${{ inputs.approved-commit }}
+          VERSION: ${{ inputs.workflow-version }}
+        run: |
+          python3 scripts/agent_docs/release_tag.py \
+            --approved-commit "$CANDIDATE" --workflow-commit "$GITHUB_SHA" --version "$VERSION" --publish

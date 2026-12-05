@@ -6,7 +6,7 @@
 `docs/tools/llms-generator/`；跨仓库：AtomUI.LLMs、AtomUICli
 
 > 本文是设计过程记录。正式契约以 [LLMS 文档协议](../../reference/llms/overview.md)与
-> [LLMS 文档生成器](../../tools/llms-generator/overview.md)为准；本文保留决策上下文、分期与 P1 改动清单。
+> [LLMS 文档生成器](../specs/2026-12-05-p1-generator-archive.md)为准；本文保留决策上下文、分期与 P1 改动清单。
 
 ## 1. 背景与目标
 

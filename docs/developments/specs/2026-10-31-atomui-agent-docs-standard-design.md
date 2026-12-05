@@ -6,7 +6,7 @@
 AtomUI.Charts 等产品仓库、AtomUICli
 
 > 本文是设计过程记录。正式契约以 [AtomUI Agent 文档标准](../../reference/agent-docs/overview.md) 与
-> [Agent 知识抽取工具](../../tools/agent-knowledge/overview.md) 为准；本文保留决策上下文、调研依据与子项目拆分。
+> [Agent 知识抽取工具](../../tools/agent-docs/extraction.md) 为准；本文保留决策上下文、调研依据与子项目拆分。
 
 ## 1. 背景
 

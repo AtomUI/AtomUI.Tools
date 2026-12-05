@@ -77,8 +77,8 @@ using System.Reflection;
 
 - **组件 Token 集**：标有 `ControlTokenAttribute` 的类。Token 是该类及其基类链（止于 `TokenRootType`，不含）上的
   公开实例属性，抽取名称、类型与 `<summary>`。
-- **关联组件**：组件 Token 集的类型名为 `<组件名>Token`，与组件同程序集。找不到同名组件时，该 Token 集作为独立条目
-  进入知识清单，并由规范检查告警。
+- **关联组件**：组件 Token 集的类型名为 `<组件名>Token`，与组件同程序集。找不到同名组件时，该 Token 集作为独立条目写入知识清单的
+  `standaloneControlTokens`，并由规范检查告警。
 - **全局 Token 集**：标有 `GlobalTokenAttribute` 的类。只有带 `TokenLayerAttribute` 的属性才是全局 Token；层级取该特性的
   第一个构造参数，它是枚举，成员名必须为 `Seed`、`Map`、`Alias`，写入 `layer`：`seed`、`map`、`alias`。
 - **不抽取计算表达式**：Token 的取值规则属于各设计语言的内部实现，本契约只要求名称、类型、说明与层级；数值由
@@ -141,14 +141,17 @@ public static string Export(IReadOnlyList<System.Reflection.Assembly> assemblies
 - 值使用不变文化字符串；无法表示的值省略。
 - Token 集的键为其文档注释 ID，可以是被引用程序集中声明的 Token 集。例如设计语言类产品为依赖产品的组件 Token
   提供取值时，这些取值随设计语言产品发布。
-- 工具（`tokens` 子命令）在独立进程中加载产品的常规构建输出并调用入口，校验结构后写入工作目录的 `token-values.json`。知识清单本身
-  不含 Token 数值，二者在合并阶段进入产品知识包。
+- 工具（`tokens` 子命令）在独立进程中加载产品的常规构建输出并调用入口。校验后将每份快照写到
+  `<work-dir>/tokens/<Product>/token-values.json`。`<Product>` 是提供取值的产品 ID。合并时只有单产品仓库在缺少产品路径时
+  会读取 `<work-dir>/token-values.json`。多产品仓库筛选单个产品时仍使用该产品路径。
+- 各产品独立解释快照的全局 Token 名称和取值组合。为依赖产品声明的集合提供的取值写入本产品知识包的
+  `externalTokenValues`，并记录解析到的依赖产品和知识版本。
 
 ## 版本
 
 - 本契约有独立版本：映射键 `ContractVersion` 与快照字段 `contractVersion`，当前均为 `1`。它与标准版本的对应关系见
   [标准版本与合规等级](conformance.md)。
-- 不兼容变化递增契约版本，并在本文登记；工具声明支持的契约版本范围，超出时失败。
+- 不兼容变化递增契约版本，并在本文登记。工具拒绝消费不受支持的角色映射，发出 `ATOMUIAGENT013`，命令是否失败由 `ruleSeverity` 决定。
 
 ## 校验
 

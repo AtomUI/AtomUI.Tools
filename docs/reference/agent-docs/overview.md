@@ -56,7 +56,7 @@ AtomUI 源码调研表明：公共 API 大量经 `AddOwner`、跨程序集基类
 本标准由 AtomUI.Tools 实现：知识模型、导出声明特性、Avalonia 通用抽取器、主题体系抽取器（按[主题知识契约](theme-contract.md)
 识别 Semantic Part、Token、ControlTheme）、规范检查与工具 `atomui-agent-docs` 都只在 AtomUI.Tools 中维护一份。各产品只引用
 只含特性的 `AtomUI.Tools.Agent.Annotations`，由工具加载产品项目完成抽取；存在本标准之外的专属概念时，可以提供抽取插件。
-组成、职责边界与接入方式见 [Agent 知识抽取](../../tools/agent-knowledge/overview.md)；
+组成、职责边界与接入方式见 [Agent 知识抽取](../../tools/agent-docs/extraction.md)；
 从抽取到发布的整条管线见 [Agent 文档工具链架构](../../tools/architecture.md)；生成产物的库布局见 [Agent 文档库协议](../llms/overview.md)。
 
 ## 版本化

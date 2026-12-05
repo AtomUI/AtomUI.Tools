@@ -2,7 +2,7 @@
 
 本文规定产品源码必须如何书写，知识抽取器才能准确得到 Agent 需要的硬事实。约定优先复用 Avalonia 与 AtomUI
 已有写法；无法从代码推断的导出信息集中声明在 `Properties/LLMsExports.cs`，业务源码不加任何标注。违反约定由工具在抽取时报告
-（规范检查不作为 Analyzer 安装到产品中，见 [Agent 知识抽取](../../tools/agent-knowledge/overview.md)）。
+（规范检查不作为 Analyzer 安装到产品中，见 [Agent 知识抽取](../../tools/agent-docs/extraction.md)）。
 
 ## 导出声明
 
@@ -52,7 +52,7 @@
 3. 类型带 `[TypeConverter]` 且支持字符串简写（如 `GridGutter`）时，类型的 `<remarks>` 必须用 `<example>`
    给出字符串格式与示例。
 4. 继承自 Avalonia 的成员使用 Avalonia 包自带的英文 XML 文档，不要求产品补写；这些文档来自所引用 Avalonia 包的
-   XML 文档文件，由工具加载项目时自动读取（见 [Agent 知识抽取](../../tools/agent-knowledge/overview.md)）。
+   XML 文档文件，由工具加载项目时自动读取（见 [Agent 知识抽取](../../tools/agent-docs/extraction.md)）。
 
 ## 弃用
 

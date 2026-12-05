@@ -27,7 +27,8 @@ Knowledge 包在 net10.0 目标打开 `IsAotCompatible`，另建一个不属于�
 - 改了 `build/*.props`、`Directory.*.props/targets`、`global.json` 或 `AtomUI.Tools.slnx`：必须升级为全量 → Task 2 测试 `test_build_infrastructure_change_selects_full`。
 - 改了一个被多个测试项目间接引用的 `src` 项目（如 Knowledge 被 SourceGeneration 引用，SourceGeneration.Tests 引用 SourceGeneration）：传递闭包内的测试项目都要选中 → Task 2 测试 `test_transitive_project_reference_selects_dependent_tests`。
 - 删除或重命名了一个项目目录：规划器不能因 csproj 不存在而崩溃，按全量处理 → Task 2 测试 `test_deleted_project_selects_full`。
-- 本地工作区有未暂存或未跟踪的改动：本地运行也要纳入这些文件 → Task 2 测试 `test_worktree_changes_are_included`（`Repository.changed_files` 合并 `git diff base...HEAD`、`git diff`、`git ls-files --others --exclude-standard`）。
+- 本地工作区的已暂存、未暂存和未跟踪改动均进入验证范围。Task 2 的 `test_worktree_changes_are_included` 覆盖四类来源：`git diff base...HEAD`、`git diff --cached HEAD`、`git diff`、`git ls-files --others --exclude-standard`。
+- 仅改动 AOT 冒烟项目也必须发布并运行该程序。Task 3 的触发验收覆盖 Knowledge 源码、仅 AOT 冒烟项目、全量验证及纯文档四种场景。
 
 ---
 
@@ -43,7 +44,7 @@ Knowledge 包在 net10.0 目标打开 `IsAotCompatible`，另建一个不属于�
 - Consumes: `KnowledgeJsonReader.Read(string json) -> KnowledgeDocument`、`KnowledgeJsonWriter.Write(KnowledgeDocument) -> string`（现有）。
 - Produces: 冒烟程序退出码契约：0 = 往返一致；1 = 不一致或异常（stderr 输出原因）。Task 3 的 CI job 依赖此契约。
 
-- [ ] **Step 1: 在 Knowledge csproj 中为 net10.0 目标打开 AOT 兼容**
+- [x] **Step 1: 在 Knowledge csproj 中为 net10.0 目标打开 AOT 兼容**
 
 ```xml
 <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
@@ -51,27 +52,29 @@ Knowledge 包在 net10.0 目标打开 `IsAotCompatible`，另建一个不属于�
 </PropertyGroup>
 ```
 
-- [ ] **Step 2: 构建并确认 trim/AOT 分析器无警告**
+- [x] **Step 2: 构建并确认 trim/AOT 分析器无警告**
 
 Run: `dotnet build src/AtomUI.Tools.Agent.Knowledge/AtomUI.Tools.Agent.Knowledge.csproj -c Release -warnaserror`
 Expected: `Build succeeded`，0 warnings。有 IL2xxx/IL3xxx 警告时修正读取器（不得用 `UnconditionalSuppressMessage` 掩盖）。
 
-- [ ] **Step 3: 创建冒烟项目**
+- [x] **Step 3: 创建冒烟项目**
 
 csproj：`OutputType=Exe`、`TargetFramework=$(AtomUIToolsTargetFramework)`、`PublishAot=true`、`IsPackable=false`、
 `InvariantGlobalization=true`，引用 Knowledge 项目。项目名不以 `.Tests` 结尾，因此不会被仓库识别为测试项目。
 `Program.cs`：内联一份最小知识清单 JSON（与 `KnowledgeJsonTests.SampleDocument` 等价），`Read` 后 `Write`，与输入逐字节比较。
 
-- [ ] **Step 4: AOT 发布并运行**
+- [x] **Step 4: AOT 发布并运行**
 
 Run: `dotnet publish tests/AtomUI.Tools.Agent.Knowledge.AotSmoke -c Release -r osx-arm64 -o .artifacts/aot-smoke && .artifacts/aot-smoke/AtomUI.Tools.Agent.Knowledge.AotSmoke`
 （Linux 用 `-r linux-x64`）
 Expected: 发布 0 个 AOT/trim 警告；程序退出码 0。
 
-- [ ] **Step 5: 全量回归 Knowledge 与 SourceGeneration 测试**
+- [x] **Step 5: 全量回归 Knowledge 与 SourceGeneration 测试**
 
 Run: `dotnet test tests/AtomUI.Tools.Agent.Knowledge.Tests/AtomUI.Tools.Agent.Knowledge.Tests.csproj --framework net10.0 && dotnet test tests/AtomUI.Tools.Agent.SourceGeneration.Tests/AtomUI.Tools.Agent.SourceGeneration.Tests.csproj --framework net10.0`
 Expected: 全绿。
+
+**2026-12-05 状态：** 与 M1 合批完成本地 AOT 前置验收。仅 Task 1，其他 M0 任务按各自证据验收。见 [M1 执行与验收](2026-12-04-m1-knowledge-model-alignment.md#2026-12-05-执行与验收)。
 
 ### Task 2: 受影响验证规划器与入口
 
@@ -125,7 +128,7 @@ def test_deleted_project_selects_full(self):
     self.assertEqual(plan(["src/Removed/Foo.cs"], self.graph).scope, "full")
 ```
 
-`tests/test_cli.py`：`test_worktree_changes_are_included`（在临时 git 仓库中造一个已提交、一个未暂存、一个未跟踪文件，`changed_files` 三者都返回）；
+`tests/test_cli.py`：`test_worktree_changes_are_included`（分别构造已提交、仅暂存、仅未暂存和未跟踪改动，断言 `changed_files` 返回全部四类路径，且没有重复项）；
 `test_plan_command_writes_no_report_and_exits_zero`。
 
 - [ ] **Step 2: 运行确认失败**
@@ -168,14 +171,13 @@ Expected: 输出作用域与测试项目列表，退出码 0；`python3 scripts/
   （`global-json-file: global.json`）→ `python3 scripts/verification/test.py run` 以 `--base ${{ github.event.pull_request.base.sha || inputs.base }}`
   或 `--scope full`（`inputs.full`）→ `actions/upload-artifact@v4` 上传 `.artifacts/verification/`（`retention-days: 14`，`if: always()`）。
   既无 base 又未选 full 时以退出码 2 失败。
-- `aot-smoke` job：`needs: verify`；当报告的 `changes` 含 `src/AtomUI.Tools.Agent.Knowledge/` 或作用域为 `full` 时运行（由 `verify` job 输出 `knowledge_affected`）；
-  执行 Task 1 Step 4 的 `linux-x64` 命令。
+- `aot-smoke` job：`needs: verify`。当报告的 `changes` 含 `src/AtomUI.Tools.Agent.Knowledge/`、`tests/AtomUI.Tools.Agent.Knowledge.AotSmoke/` 或作用域为 `full` 时，执行 Task 1 Step 4 的 `linux-x64` 发布及运行命令。冒烟项目是控制台程序，其验收结果取自发布和执行，常规测试项目列表按仓库的测试项目认定规则生成。
 - `permissions: contents: read`；`concurrency: { group: verify-${{ github.event.pull_request.number || github.ref }}, cancel-in-progress: true }`。
 
 - [ ] **Step 2: 静态检查**
 
 Run: `actionlint .github/workflows/verify.yml`（未安装时 `brew install actionlint`）
-Expected: 无输出。真实运行在用户推送后由 PR 触发验证。
+Expected: 无输出。首次真实运行记录 Knowledge 源码改动、仅冒烟项目改动和全量验证触发发布并执行程序的证据，以及纯文档变更跳过 AOT 的证据。
 
 ### Task 4: 打包脚本与工程文档
 

@@ -55,7 +55,7 @@
   - `void OptStrings(string name, List<string> values)`、`void OptObjects<T>(string name, List<T> items, Action<JsonOut, T> write)`：空时省略。
   - 本地化文本的写出方法 `Text` 在 Task 2 随 `LocalizedText` 一起加入。
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```csharp
 [Fact] public void CompactModeHasNoInsignificantWhitespace()
@@ -72,9 +72,9 @@
 }
 ```
 
-- [ ] **Step 2: 运行确认失败**（`JsonOut` 不可访问）。
-- [ ] **Step 3: 移出 `JsonOut`，加入 `indented` 参数与新方法；`KnowledgeJsonWriter` 改用 `new JsonOut(indented: true)`。**
-- [ ] **Step 4: 运行 Knowledge 全部测试**，Expected：新测试通过，`KnowledgeJsonTests` 输出逐字节不变。
+- [x] **Step 2: 运行确认失败**（`JsonOut` 不可访问）。
+- [x] **Step 3: 移出 `JsonOut`，加入 `indented` 参数与新方法；`KnowledgeJsonWriter` 改用 `new JsonOut(indented: true)`。**
+- [x] **Step 4: 运行 Knowledge 全部测试**，Expected：新测试通过，`KnowledgeJsonTests` 输出逐字节不变。
 
 ### Task 2: 知识清单模型对齐与仅知识包字段
 
@@ -106,7 +106,7 @@
       `ComponentNarrativeKnowledge { string Source; LocalizedText? Usage, NotUsage, Composition, Pitfalls; List<AlternativeKnowledge> Alternatives; List<string> Examples, Rules, References }`；
       `AlternativeKnowledge { string Component; LocalizedText When }`。
 
-- [ ] **Step 1: 更新与新增失败测试**
+- [x] **Step 1: 更新与新增失败测试**
 
 ```csharp
 [Fact] public void WritesPropertiesInSchemaOrderAndOmitsNulls()   // 修改
@@ -127,9 +127,9 @@
 // Set("cn","a"); Set("en","b"); Set("cn","c") → 枚举顺序 [("cn","c"),("en","b")]
 ```
 
-- [ ] **Step 2: 运行确认失败。**
-- [ ] **Step 3: 实现模型变更与写出器/读取器**：清单写出器写 `standard`、`controlTokens.id`、`abstractTemplate`，不写任何仅知识包属性；读取器恢复清单字段。
-- [ ] **Step 4: 修正 SourceGeneration 中对已删除成员的引用（预期无）并运行两套测试**
+- [x] **Step 2: 运行确认失败。**
+- [x] **Step 3: 实现模型变更与写出器/读取器**：清单写出器写 `standard`、`controlTokens.id`、`abstractTemplate`，不写任何仅知识包属性；读取器恢复清单字段。
+- [x] **Step 4: 修正 SourceGeneration 中对已删除成员的引用（预期无）并运行两套测试**
 
 Run: `dotnet test tests/AtomUI.Tools.Agent.Knowledge.Tests/AtomUI.Tools.Agent.Knowledge.Tests.csproj --framework net10.0 && dotnet test tests/AtomUI.Tools.Agent.SourceGeneration.Tests/AtomUI.Tools.Agent.SourceGeneration.Tests.csproj --framework net10.0`
 Expected: 全绿。生成器输出的清单因新增 `standard` 而变化的快照断言同步更新。
@@ -154,12 +154,12 @@ Expected: 全绿。生成器输出的清单因新增 `standard` 而变化的快�
 - 写出位置：顶层 `extensionDescriptors` 在 `globalTokens` 之后，顶层 `extensions` 最后；组件 `extensions` 在 `obsolete` 之后；均在为空时省略。
   `extensions` 为对象，命名空间按序数排序，字段按列表顺序。
 
-- [ ] **Step 1: 写失败测试**：`ExtensionsAreOmittedWhenEmpty`、`DescriptorsAndValuesRoundTrip`（用 schema 中 `atomui.charts` 示例，断言 JSON 片段
+- [x] **Step 1: 写失败测试**：`ExtensionsAreOmittedWhenEmpty`、`DescriptorsAndValuesRoundTrip`（用 schema 中 `atomui.charts` 示例，断言 JSON 片段
   `"seriesKinds": [` 与 `"defaultSeries": "T:AtomUI.Charts.LineSeries"`）、`ExtensionValuesUseJsonTypesAndInvariantCulture`
   （`CultureInfo.CurrentCulture = new("de-DE")`，`number` 值 `"1.5"` 写为 `1.5`，`boolean` 写为 `true`）。
-- [ ] **Step 2: 运行确认失败。**
-- [ ] **Step 3: 实现模型与 `ExtensionJson`，接入清单写出器与读取器。**
-- [ ] **Step 4: 运行 Knowledge 与 SourceGeneration 测试**，Expected：全绿。
+- [x] **Step 2: 运行确认失败。**
+- [x] **Step 3: 实现模型与 `ExtensionJson`，接入清单写出器与读取器。**
+- [x] **Step 4: 运行 Knowledge 与 SourceGeneration 测试**，Expected：全绿。
 
 ### Task 4: `token-values.json` 模型、读写与校验
 
@@ -182,11 +182,11 @@ Expected: 全绿。生成器输出的清单因新增 `standard` 而变化的快�
     - `token-values: variant id '{id}' is not kebab-case.`（`^[a-z0-9]+(-[a-z0-9]+)*$`）
     - `token-values: value of '{token}' references undeclared variant '{variant}'.`（`{token}` 为全局 Token 名，或 `{TokenSet}/{Token}`）
 
-- [ ] **Step 1: 写失败测试**：`ContractExampleRoundTrips`（主题知识契约中的三组合示例）、`ValidatorAcceptsContractExample`、
+- [x] **Step 1: 写失败测试**：`ContractExampleRoundTrips`（主题知识契约中的三组合示例）、`ValidatorAcceptsContractExample`、
   `ValidatorReportsUnsupportedVersion`、`ValidatorReportsEmptyVariants`、`ValidatorReportsDuplicateAndNonKebabIds`、`ValidatorReportsUndeclaredVariant`。
-- [ ] **Step 2: 运行确认失败。**
-- [ ] **Step 3: 实现模型、读写器与校验器。**
-- [ ] **Step 4: 运行 Knowledge 测试**，Expected：全绿。
+- [x] **Step 2: 运行确认失败。**
+- [x] **Step 3: 实现模型、读写器与校验器。**
+- [x] **Step 4: 运行 Knowledge 测试**，Expected：全绿。
 
 ### Task 5: 产品知识包核心与读写骨架
 
@@ -204,18 +204,18 @@ Expected: 全绿。生成器输出的清单因新增 `standard` 而变化的快�
   - `BundleProvenance { int Standard; string ConformanceLevel; string Product; string Version; string Repository; string? SourceCommit; ExtractorKnowledge Extractor; ExtractorKnowledge Tool; int? ThemeContract; string? SinceBase }`
   - `BundleProduct { string Id; List<string> Aliases; string DisplayName; LocalizedText Description; string DefaultLanguage; List<string> Languages; string Visibility; string? CarrierPackage; List<BundleGroup> Groups; List<BundleLink> RelatedDocs }`；
     `BundleGroup { string Id; LocalizedText Titles }`；`BundleLink { string Title; string Url }`
-  - `BundleAssembly { string Name; string? PackageId; List<XmlnsKnowledge> Xmlns }`；`BundleDependency { string PackageId; string Version; string? Product; string? ProductVersion }`
+  - `BundleAssembly { string Name; string? PackageId; string? Version; List<XmlnsKnowledge> Xmlns }`；`BundleDependency { string PackageId; string Version; string? Product; string? ProductVersion }`
   - `public static class BundleJsonWriter { string Write(BundleDocument document); }`；`public static class BundleJsonReader { BundleDocument Read(string json); }`
 - 顶层键顺序：`schemaVersion`、`provenance`、`product`、`assemblies`、`dependencies`、`components`、`dataTypes`、`enums`、`globalTokens`、`tokenVariants`、
   `externalTokenValues`、`externalTypes`、`guides`、`rules`、`examples`、`extensionDescriptors`、`extensions`。
   `provenance` 键顺序与 bundle-schema 示例一致：`standard`、`conformanceLevel`、`product`、`version`、`repository`、`sourceCommit`、`extractor`、`tool`、`themeContract`、`sinceBase`；
   `product`：`id`、`aliases`、`displayName`、`description`、`defaultLanguage`、`languages`、`visibility`、`carrierPackage`、`groups`、`relatedDocs`（`relatedDocs` 写为 `[{ "title", "url" }]`）。
 
-- [ ] **Step 1: 写失败测试**：`ProvenanceAndProductMatchSchemaExample`（以 bundle-schema 的 `provenance` 与 `product` 示例为期望，断言紧凑 JSON 中的键顺序与值）、
+- [x] **Step 1: 写失败测试**：`ProvenanceAndProductMatchSchemaExample`（以 bundle-schema 的 `provenance` 与 `product` 示例为期望，断言紧凑 JSON 中的键顺序与值）、
   `EmptyArraysAreOmitted`、`OutputIsCompactAndEndsWithSingleNewline`、`ReaderRejectsUnknownSchemaVersion`、`ReaderIgnoresUnknownProperties`、`RoundTripIsByteIdentical`。
-- [ ] **Step 2: 运行确认失败。**
-- [ ] **Step 3: 实现模型、写出器（`new JsonOut(indented: false)`）与读取器。**
-- [ ] **Step 4: 运行 Knowledge 测试**，Expected：全绿。
+- [x] **Step 2: 运行确认失败。**
+- [x] **Step 3: 实现模型、写出器（`new JsonOut(indented: false)`）与读取器。**
+- [x] **Step 4: 运行 Knowledge 测试**，Expected：全绿。
 
 ### Task 6: 知识包条目写出与读取
 
@@ -226,7 +226,7 @@ Expected: 全绿。生成器输出的清单因新增 `standard` 而变化的快�
 **Interfaces:**
 - Consumes: Task 2 的条目与成员模型及仅知识包属性；Task 3 的 `ExtensionJson`。
 - 条目写出规则（相对知识清单的差异）：
-  - `assembly` 紧随 `id`（组件、数据类型、枚举、全局 Token）；
+  - `assembly` 紧随组件、数据类型与枚举的 `id`，全局 Token 使用其 `name` 作为身份字段；
   - `summary` 位于其在知识清单中的位置，写为对象：`LocalizedSummary` 存在时用它，否则当 `Summary` 存在时写 `{ "en": Summary }`；
   - `since`：属性与 Semantic Part 保持知识清单中的位置；其他类型位于 `obsolete` 之前，没有 `obsolete` 字段的类型位于末尾（Token 位于 `values` 之前）；
   - Token 与全局 Token 末尾写 `values`：对象，键为取值组合 ID（按列表顺序）；
@@ -234,11 +234,11 @@ Expected: 全绿。生成器输出的清单因新增 `standard` 而变化的快�
     （`[{ "component", "when" }]`）、`examples`、`rules`、`references`；
   - 条目数组按 `id` 序数排序后写出，不修改调用方列表。
 
-- [ ] **Step 1: 写失败测试**：`ComponentNarrativeMatchesSchemaExample`（bundle-schema 的 `narrative` 示例）、`SummaryFallsBackToEnglishObject`、
+- [x] **Step 1: 写失败测试**：`ComponentNarrativeMatchesSchemaExample`（bundle-schema 的 `narrative` 示例）、`SummaryFallsBackToEnglishObject`、
   `SinceAndAssemblyPositions`、`TokenValuesKeyedByVariant`、`NarrativeOfReplacesNarrative`、`EntriesSortedByIdWithoutMutatingInput`、`EntriesRoundTrip`。
-- [ ] **Step 2: 运行确认失败。**
-- [ ] **Step 3: 实现条目写出与读取。**
-- [ ] **Step 4: 运行 Knowledge 测试**，Expected：全绿。
+- [x] **Step 2: 运行确认失败。**
+- [x] **Step 3: 实现条目写出与读取。**
+- [x] **Step 4: 运行 Knowledge 测试**，Expected：全绿。
 
 ### Task 7: 知识包附属部分
 
@@ -256,11 +256,11 @@ Expected: 全绿。生成器输出的清单因新增 `standard` 而变化的快�
   - `BundleExample { string Id; LocalizedText Titles; List<BundleExampleFile> Files }`；`BundleExampleFile { string Path; string Language /* axaml|csharp */; string Content }`
 - `guides`、`rules`、`examples` 按 `id` 序数排序；各对象键顺序与 bundle-schema 示例一致。
 
-- [ ] **Step 1: 写失败测试**：每个部分各一个与 schema 示例比对的测试（`ExternalTokenValuesMatchSchemaExample`、`ExternalTypeMatchesSchemaExample`、
+- [x] **Step 1: 写失败测试**：每个部分各一个与 schema 示例比对的测试（`ExternalTokenValuesMatchSchemaExample`、`ExternalTypeMatchesSchemaExample`、
   `GuideMatchesSchemaExample`、`RuleMatchesSchemaExample`、`ExampleMatchesSchemaExample`），加 `SectionsRoundTrip`。
-- [ ] **Step 2: 运行确认失败。**
-- [ ] **Step 3: 实现模型与读写。**
-- [ ] **Step 4: 运行 Knowledge 测试**，Expected：全绿。
+- [x] **Step 2: 运行确认失败。**
+- [x] **Step 3: 实现模型与读写。**
+- [x] **Step 4: 运行 Knowledge 测试**，Expected：全绿。
 
 ### Task 8: 知识包结构校验器
 
@@ -275,12 +275,37 @@ Expected: 全绿。生成器输出的清单因新增 `standard` 而变化的快�
     `references` 可指向条目或成员 ID）
   - `bundle: language '{lang}' in {location} is not declared by the product.`（成员说明额外允许 `en`）
   - `bundle: values of '{token}' reference undeclared variant '{variant}'.`
-  - `bundle: provenance product '{p}' does not match product id '{id}'.`
+  - `bundle: provenance product '{p}' does not match product id '{id}'.`；存在源程序集版本时，校验 `bundle: assembly '{name}' version '{v}' does not match provenance version '{p}'.`
 
-- [ ] **Step 1: 写失败测试**：`ValidBundleHasNoDiagnostics`（Task 5–7 的完整样例）以及上述每条诊断各一个用例。
-- [ ] **Step 2: 运行确认失败。**
-- [ ] **Step 3: 实现校验器。**
-- [ ] **Step 4: 运行 Knowledge 与 SourceGeneration 全部测试**
+- [x] **Step 1: 写失败测试**：`ValidBundleHasNoDiagnostics`（Task 5–7 的完整样例）以及上述每条诊断各一个用例。
+- [x] **Step 2: 运行确认失败。**
+- [x] **Step 3: 实现校验器。**
+- [x] **Step 4: 运行 Knowledge 与 SourceGeneration 全部测试**
 
 Run: `dotnet test tests/AtomUI.Tools.Agent.Knowledge.Tests/AtomUI.Tools.Agent.Knowledge.Tests.csproj --framework net10.0 && dotnet test tests/AtomUI.Tools.Agent.SourceGeneration.Tests/AtomUI.Tools.Agent.SourceGeneration.Tests.csproj --framework net10.0`
 Expected: 全绿；`dotnet build src/AtomUI.Tools.Agent.Knowledge -c Release -warnaserror` 0 警告（M0 完成后含 AOT 分析器）。
+
+- [x] **Step 5: 与 M0 Task 1 汇合后验收 AOT 读取（R1 放行门槛）**
+
+AtomUI.Cli 以 AOT 发布并读取知识包，因此冒烟程序必须覆盖 `BundleJsonReader` 与 `TokenValuesJson.Read`：在
+`tests/AtomUI.Tools.Agent.Knowledge.AotSmoke/Program.cs` 中增加一份最小知识包与 `token-values.json` 的往返比较。
+
+M0 和 M1 的模型开发可以并行。此步由 M1 Task 8 负责，前置是 M0 Task 1 的冒烟程序与本计划的读写器。若模型先完成，将此步保留为待验，待两项产物齐备再执行。
+
+Run: M0 Task 1 Step 4 的发布与运行命令，使用 R1 候选的 Knowledge 源码和依赖。
+
+Expected: 知识清单、知识包和 Token 快照三种输入往返一致，0 个 AOT/trim 警告，退出码 0。记录候选提交、SDK、RID 与运行结果，供 R1 放行引用。
+
+## 2026-12-05 执行与验收
+
+**结论**　M1 通过。三种知识产物的模型、确定性读写与结构校验已完成。现有 SourceGeneration 继续使用 netstandard2.0 目标，读取器由 net10.0 目标提供。程序集源版本可用于合并前一致性校验，序列化后的版本只记录在 `provenance.version`。
+
+验收基于 `release/1.0` 的 `7baa88a` 加本次工作区实现，运行环境为 macOS arm64、.NET SDK `10.0.403`。候选源码、测试及构建输入的指纹和原始命令日志见本地 `.artifacts/verification/m1/evidence.log`，文件级指纹见同目录 `inputs.sha256`。
+
+| 检查 | 结果 |
+| --- | --- |
+| 计划用例与回归 | 全解决方案 349 项通过，0 失败、0 跳过。其中 Knowledge 38 项、SourceGeneration 170 项、Export 12 项、LLMsGenerator 129 项。先写用例合批确认旧实现缺少知识包类型，并单独复现 L1 译文覆盖英文原文后修复。 |
+| Release 与 AOT 分析 | Knowledge 的 netstandard2.0 和 net10.0 Release 构建通过，0 警告、0 错误。 |
+| NativeAOT 冒烟 | 完成 M0 Task 1 所需的冒烟入口。`osx-arm64` 发布通过，生成 Mach-O arm64 原生可执行文件。知识清单、产品知识包和 Token 快照的 UTF-8 往返均逐字节一致，程序退出码 0。 |
+
+V0 与 M1 两项前置均已验收。M2 可按[路线图](2026-12-04-agent-docs-roadmap.md#m2-抽取宿主迁移)进入详细实施计划编写。

@@ -87,7 +87,7 @@ Agent 文档设置任何 MSBuild 属性或构建配置。它取代 P1 `llms.conf
 | `targetFramework` | 项目有多个目标框架时必填；工具按该目标框架加载 |
 | `ignoredAssemblies` | 可选；`projects` 中会被加载、但不属于任何产品的程序集（如 Gallery、测试、工具），不抽取 |
 | `ruleSeverity` | 可选；规范检查规则 ID 到 `warning` 或 `error` 的映射，默认全部为 `warning` |
-| `extractionPlugins` | 可选；产品抽取插件的项目文件路径列表，见 [Agent 知识抽取](../../tools/agent-knowledge/overview.md) |
+| `extractionPlugins` | 可选；产品抽取插件的项目文件路径列表，见 [Agent 知识抽取](../../tools/agent-docs/extraction.md) |
 | `products` | 必填，至少一项；按下表声明每个产品 |
 
 | 产品字段 | 说明 |
@@ -103,7 +103,7 @@ Agent 文档设置任何 MSBuild 属性或构建配置。它取代 P1 `llms.conf
 | `carrierPackage` | 可选；承载包内文档的 NuGet 包，必须是本产品某个程序集的包 ID |
 | `narrativeRoot` | 叙述根目录，相对仓库根。仓库只有一个产品时可省略（默认 `docs/agent`）；多个产品时必填，且互不相同、互不嵌套 |
 | `samples` | 示例工程目录，相对仓库根。仓库只有一个产品时可省略（默认 `samples/Agent`）；多个产品时，需要示例的产品必填，且互不相同 |
-| `themeFiles` | 可选；本产品主题 AXAML 的 glob 列表，相对仓库根，用于抽取主题来源默认值与抽象模板结构；缺省为本产品各项目目录下的 `**/Themes/**/*.axaml` |
+| `themeFiles` | 可选；本产品主题 AXAML 的 glob 列表，相对仓库根，用于抽取主题来源默认值与抽象模板结构；缺省为本产品各项目目录下的 `**/Themes/**/*.axaml`。显式空数组表示本轮没有主题文件输入 |
 | `groups` | 可选；分组 ID 到各语言标题的映射，只能包含本产品程序集中 `LLMsExport` 使用的分组 |
 | `relatedDocs` | 可选；产品 llms.txt `## Optional` 节中的外链，`[标题, 绝对 http(s) URL]` 二元组列表 |
 
