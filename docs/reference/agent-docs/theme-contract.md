@@ -78,7 +78,7 @@ using System.Reflection;
 - **组件 Token 集**：标有 `ControlTokenAttribute` 的类。Token 是该类及其基类链（止于 `TokenRootType`，不含）上的
   公开实例属性，抽取名称、类型与 `<summary>`。
 - **关联组件**：组件 Token 集的类型名为 `<组件名>Token`，与组件同程序集。找不到同名组件时，该 Token 集作为独立条目
-  进入知识清单，并由 Analyzer 告警。
+  进入知识清单，并由规范检查告警。
 - **全局 Token 集**：标有 `GlobalTokenAttribute` 的类。只有带 `TokenLayerAttribute` 的属性才是全局 Token；层级取该特性的
   第一个构造参数，它是枚举，成员名必须为 `Seed`、`Map`、`Alias`，写入 `layer`：`seed`、`map`、`alias`。
 - **不抽取计算表达式**：Token 的取值规则属于各设计语言的内部实现，本契约只要求名称、类型、说明与层级；数值由
@@ -86,13 +86,17 @@ using System.Reflection;
 
 ### Token 引用入口
 
-- `TokenResourceExtension` 的每个封闭派生类型对应一个引用枚举，即其泛型实参。
-- 组件 Token 集 `<X>Token` 的引用枚举名为 `<X>TokenKind`，枚举成员名即 Token 名；`GlobalTokenKindType` 对应全局 Token。
+- `TokenResourceExtension` 的每个封闭派生类型是一个 Token 引用标记扩展，它的泛型实参是**引用枚举**：枚举成员名就是可以
+  经该标记扩展引用的 Token 名。一个引用枚举可以同时包含全局 Token 与某个组件 Token 集的 Token。
+- 组件 Token 集 `<X>Token` 的引用标记扩展是同程序集中名为 `<X>TokenResourceExtension` 的封闭派生类型；它的引用枚举写入
+  知识清单的 `kindType`，并且必须包含该 Token 集的全部 Token 名。引用枚举的类型名不做约定。
+- 泛型实参为 `GlobalTokenKindType` 的标记扩展引用全局 Token。
 - 主题 AXAML 中经 xmlns 解析到这些派生类型的标记扩展即为 Token 引用；`tokenRef` 写作 `<引用枚举短名>.<成员名>`。
+- 这些标记扩展与引用枚举可以由产品自己的 Source Generator 生成；工具加载的是包含生成代码的完整项目，因此同样可见。
 
 ### 主题来源默认值与模板结构
 
-- 输入是 buildTransitive props 在开关打开时加入 `AdditionalFiles` 的主题 AXAML。
+- 输入是 `agent.config.json` 中该产品 `themeFiles` 声明的主题 AXAML，由工具直接读取。
 - 识别目标类型为导出组件的 Avalonia `ControlTheme`：
   - 直接 `Setter` 记为 `theme` 默认值；
   - `^[Property=Value]` 形式的嵌套样式记为带 `condition` 的默认值；
@@ -137,7 +141,7 @@ public static string Export(IReadOnlyList<System.Reflection.Assembly> assemblies
 - 值使用不变文化字符串；无法表示的值省略。
 - Token 集的键为其文档注释 ID，可以是被引用程序集中声明的 Token 集。例如设计语言类产品为依赖产品的组件 Token
   提供取值时，这些取值随设计语言产品发布。
-- 工具（`tokens` 子命令）在独立进程中调用入口，校验结构后写入知识汇集目录的 `token-values.json`。知识清单本身
+- 工具（`tokens` 子命令）在独立进程中加载产品的常规构建输出并调用入口，校验结构后写入工作目录的 `token-values.json`。知识清单本身
   不含 Token 数值，二者在合并阶段进入产品知识包。
 
 ## 版本
@@ -148,15 +152,15 @@ public static string Export(IReadOnlyList<System.Reflection.Assembly> assemblies
 
 ## 校验
 
-开关构建中由 Analyzer 校验。诊断前缀与默认严重性沿用[代码侧约定](code-conventions.md)。
+由 `atomui-agent-docs extract` 在抽取时校验，不进入产品的编译。诊断前缀与默认严重性沿用[代码侧约定](code-conventions.md)。
 
 | ID | 规则 | 报告位置 |
 | --- | --- | --- |
 | `ATOMUIAGENT013` | 存在 `AtomUIAgent.Theme.*` 映射，但缺少 `ContractVersion`、版本不受支持，或映射值无法解析为类型或方法 | 声明映射的程序集 |
 | `ATOMUIAGENT014` | 映射到角色的类型形状不符合本文要求（特性用途、构造参数、同名属性类型、层级枚举成员名等） | 声明映射的程序集 |
 | `ATOMUIAGENT015` | 组件 Token 集在本程序集内找不到同名组件 | 声明 Token 集的程序集 |
-| `ATOMUIAGENT016` | 组件 Token 集缺少对应的引用枚举，或引用枚举的成员与 Token 名不一致 | 声明 Token 集的程序集 |
+| `ATOMUIAGENT016` | 组件 Token 集缺少名为 `<X>TokenResourceExtension` 的引用标记扩展，或其引用枚举不包含该 Token 集的全部 Token 名 | 声明 Token 集的程序集 |
 
-`ATOMUIAGENT013`、`ATOMUIAGENT014` 只可能是映射写错，定义方的 CI 应设为错误。
+`ATOMUIAGENT013`、`ATOMUIAGENT014` 只可能是映射写错，定义方应在 `ruleSeverity` 中设为错误。
 
 `tokens` 子命令校验快照结构：`contractVersion` 受支持、`variants` 非空且 `id` 唯一、取值键只引用已声明的 `variants`。

@@ -2,7 +2,8 @@
 
 Agent 文档库是存放生成物的专门仓库，与源产品分离，是 LLM 与消费程序的稳定契约。本文定义的布局与任何具体仓库无关：
 生成器只把库根当作参数，写入它的工作区。AtomUI 生态当前的实例是 AtomUI.AgentDocs（GitHub 主仓 + Gitee 镜像，所有
-生态产品共用）；提交、推送与镜像同步由发布流水线负责，见[发布流水线](../../tools/llms-generator/publishing.md)。
+生态产品共用）；提交与推送由 CI 发布流水线或本地维护者完成，
+镜像同步由库仓库自己负责，见[发布流水线](../../tools/llms-generator/publishing.md)。
 
 ## 目录结构
 

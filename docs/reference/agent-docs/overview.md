@@ -2,7 +2,7 @@
 
 本标准回答一个问题：**AI 编码 Agent 拿到 AtomUI 的文档后，能否写出正确的代码**。它从 Agent 的需求出发，
 规定 AtomUI 生态所有产品（AtomUI、AtomUI.Mobile、AtomUI.Charts、AtomUI.DockSystem、DataGrid 商业版等）
-必须提供什么、以什么形态提供；生成器、AtomUI.Cli、MCP 与官网都只消费符合本标准的产物。
+必须提供什么、以什么形态提供；生成工具、AtomUI.Cli、MCP 与官网都只消费符合本标准的产物。
 
 ## 服务的任务
 
@@ -25,11 +25,12 @@ AtomUI 源码调研表明：公共 API 大量经 `AddOwner`、跨程序集基类
 ## 设计原则
 
 1. **硬事实来自代码**：类型、成员、签名、默认值、伪类、Semantic Part、Token、包与命名空间、版本，全部由
-   编译期抽取，任何人写文档不得复述这些事实。
+   工具对源码做语义分析后抽取，任何人写文档不得复述这些事实。
 2. **人只写机器给不出的内容**：何时用/不用、组合方式、注意事项、迁移说明、定制边界。
 3. **一切可验证**：人写内容中引用的 API 标识符对照事实校验；示例必须能编译；成员说明缺失与缺译都是失败。
-4. **一套算法**：抽取逻辑只在 AtomUI.Tools 的通用基础包中维护，各产品只补专属概念。
-5. **不影响日常开发**：所有 Agent 文档相关的抽取、校验与计算默认关闭，只在 CI 与发布流水线开启。
+4. **一套算法**：抽取逻辑只在 AtomUI.Tools 中维护，各产品只补专属概念。
+5. **不干扰产品的编译**：抽取、校验与计算全部在工具进程中进行。标准不要求产品在编译过程中安装任何生成器、分析器、
+   MSBuild 属性或构建目标；产品的日常构建、IDE 与正式打包与没有接入时完全一样。
 6. **规范驱动，不耦合生态项目**：本标准由 AtomUI.Tools 制定，生态产品遵守。工具只经标准定义的入口获取信息，
    不内置任何生态项目的类型名、命名空间或路径；产品自定义的概念由标准定义角色、产品声明映射。
 7. **产物带版本**：每份产物记录产品版本，以及生成它的标准、契约与工具版本；同一产品不同版本的知识可以比对。
@@ -38,12 +39,13 @@ AtomUI 源码调研表明：公共 API 大量经 `AddOwner`、跨程序集基类
 
 | 文档 | 所有权 |
 | --- | --- |
+| [三方分工与交互规范](collaboration.md) | AtomUI.Tools、生态项目、AtomUI.Cli 的分工、依赖方向、交互清单、责任矩阵、关键流程与变更传播（含架构图） |
 | [标准版本与合规等级](conformance.md) | 总则（工具获取信息的入口、平台与生态的边界）、标准版本与各格式版本的对应、产品声明、合规等级 L1–L3 与各等级的校验 |
 | [知识模型](knowledge-model.md) | **核心**：向 Agent 提供的全部知识 K1–K28、各自来源、载体与实现方、完备性要求 |
 | [LLMs 导出声明规范](llms-exports.md) | 每个程序集 `Properties/LLMsExports.cs` 的集中导出声明：组件、种类、分类、数据契约、数据类型、排除，及相关诊断 |
 | [主题知识契约](theme-contract.md) | 定义主题体系的产品如何声明主题角色映射、角色形状要求、Token 快照入口与输出格式 |
-| [代码侧约定](code-conventions.md) | 产品源码中可被自动抽取的写法、成员说明、弃用格式、Analyzer 规则 |
-| [知识清单 schema](knowledge-schema.md) | 编译期抽取产物 `*.knowledge.json` 的结构、标识符与版本化 |
+| [代码侧约定](code-conventions.md) | 产品源码中可被自动抽取的写法、成员说明、弃用格式、规范检查规则 |
+| [知识清单 schema](knowledge-schema.md) | 抽取产物 `*.knowledge.json` 的结构、标识符与版本化 |
 | [产品知识包 schema](bundle-schema.md) | 合并阶段产物 `bundle.json` 的结构：来源、产品、条目的合并规则、叙述、指南、规则、示例、Token 取值与跨产品引用 |
 | [叙述文档契约](narrative-contract.md) | 人写内容的目录结构、章节、多语言、示例工程 |
 | [生成页面模板](page-template.md) | 事实与叙述合并后的组件页、产品页结构（含 Button 完整示例） |
@@ -51,10 +53,10 @@ AtomUI 源码调研表明：公共 API 大量经 `AddOwner`、跨程序集基类
 
 ## 标准的实现
 
-本标准由 AtomUI.Tools 下的 `AtomUI.Tools.Agent.*` 基础包实现：知识模型、导出声明特性、Source Generator 框架、
-Avalonia 通用抽取器、主题体系抽取器（按[主题知识契约](theme-contract.md)识别 Semantic Part、Token、ControlTheme）、
-规范检查与导出工具都只在基础包中维护一份。各产品默认只引用基础包；存在本标准之外的专属概念时，才基于基础包
-编写自己的 AI 知识 Source Generator。分层、职责边界与接入方式见 [Agent 知识抽取工具](../../tools/agent-knowledge/overview.md)；
+本标准由 AtomUI.Tools 实现：知识模型、导出声明特性、Avalonia 通用抽取器、主题体系抽取器（按[主题知识契约](theme-contract.md)
+识别 Semantic Part、Token、ControlTheme）、规范检查与工具 `atomui-agent-docs` 都只在 AtomUI.Tools 中维护一份。各产品只引用
+只含特性的 `AtomUI.Tools.Agent.Annotations`，由工具加载产品项目完成抽取；存在本标准之外的专属概念时，可以提供抽取插件。
+组成、职责边界与接入方式见 [Agent 知识抽取](../../tools/agent-knowledge/overview.md)；
 从抽取到发布的整条管线见 [Agent 文档工具链架构](../../tools/architecture.md)；生成产物的库布局见 [Agent 文档库协议](../llms/overview.md)。
 
 ## 版本化

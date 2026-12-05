@@ -1,6 +1,6 @@
 # 知识清单 schema
 
-知识清单是编译期从产品源码抽取的硬事实，每个程序集一份：`<AssemblyName>.knowledge.json`。它是合并阶段的输入，
+知识清单是工具从产品源码抽取的硬事实，每个程序集一份：`<AssemblyName>.knowledge.json`。它是合并阶段的输入，
 程序读取它而不解析源码或 Markdown；AtomUI.Cli、MCP 等程序消费方读取由它合并而成的产品知识包（见
 [Agent 文档工具链架构](../../tools/architecture.md)）。
 
@@ -13,7 +13,7 @@
   事件 `E:…`、方法 `M:…`、字段（枚举成员）`F:…`。译文资源、叙述引用与 CLI 查询都用此 ID。
 - 类型引用写完全限定名；泛型用 `List<T>` 形式；可空写 `?` 后缀。
 - 来自 Avalonia 等外部程序集的声明者写为 `<类型ID>@<程序集版本>`。
-- 说明字段 `summary` 为英文原文；其他语言由生成器从译文资源合并，不进入知识清单。
+- 说明字段 `summary` 为英文原文；其他语言由合并阶段从译文资源合并，不进入知识清单。
 
 ## 顶层
 
@@ -22,7 +22,7 @@
   "schemaVersion": 1,
   "standard": 1,
   "assembly": { "name": "AtomUI.Desktop.Controls", "packageId": "AtomUI.Desktop.Controls", "version": "6.2.10" },
-  "extractor": { "name": "AtomUI.Tools.Agent.SourceGeneration", "version": "1.0.0" },
+  "extractor": { "name": "AtomUI.Tools.Agent.Extraction", "version": "1.0.0" },
   "dependencies": [ { "packageId": "AtomUI.Controls", "version": "6.2.10" } ],
   "xmlns": [
     { "uri": "https://atomui.net", "prefix": "atom", "clrNamespaces": ["AtomUI.Desktop.Controls"] }
@@ -184,7 +184,7 @@ K28 抽象模板结构，来自组件 ControlTheme 的 `Template`（识别规则
 {
   "id": "T:AtomUI.Desktop.Controls.ButtonToken",
   "identity": "Button",
-  "kindType": "T:AtomUI.Desktop.Controls.ButtonTokenKind",
+  "kindType": "T:AtomUI.Desktop.Controls.ButtonTokenKey",
   "tokens": [
     {
       "name": "ContentPadding",
@@ -211,7 +211,7 @@ K28 抽象模板结构，来自组件 ControlTheme 的 `Template`（识别规则
 
 ## extensions 与 extensionDescriptors
 
-产品 SG 写入产品专属概念的唯一位置；基础包的抽取器从不写入。哪些概念可以用扩展、哪些必须进入知识模型，见
+产品抽取插件写入产品专属概念的唯一位置；内置抽取器从不写入。哪些概念可以用扩展、哪些必须进入知识模型，见
 [Agent 文档工具链架构 · 扩展点](../../tools/architecture.md)。
 
 顶层的扩展描述：

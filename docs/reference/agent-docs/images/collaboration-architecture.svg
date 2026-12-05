@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1460 800" width="1460" height="800" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#434343"/></marker></defs>
+<rect width="1460" height="800" fill="#ffffff"/>
+<text x="730.0" y="36" font-size="20" font-weight="700" fill="#1f1f1f" text-anchor="middle">AtomUI Agent 文档体系 · 三方分工与交互</text>
+<rect x="30" y="70" width="300" height="440" rx="10" fill="#FFF7E6" stroke="#FA8C16" stroke-width="1.5"/>
+<text x="180" y="98" font-size="16" font-weight="700" fill="#AD4E00" text-anchor="middle">生态项目</text>
+<text x="180" y="117" font-size="11.5" font-weight="400" fill="#AD4E00" text-anchor="middle">知识提供方 · AtomUI、Mobile、Charts …</text>
+<rect x="50" y="134" width="260" height="56" rx="6" fill="#ffffff" stroke="#FA8C16" stroke-width="1.2"/>
+<text x="180.0" y="159.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">源码与声明</text>
+<text x="180.0" y="177.0" font-size="11.5" font-weight="400" fill="#595959" text-anchor="middle">LLMsExports.cs · 主题角色映射</text>
+<rect x="50" y="202" width="260" height="48" rx="6" fill="#ffffff" stroke="#FA8C16" stroke-width="1.2"/>
+<text x="180.0" y="231.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">叙述 · 示例工程 · 译文</text>
+<rect x="50" y="262" width="260" height="56" rx="6" fill="#ffffff" stroke="#FA8C16" stroke-width="1.2"/>
+<text x="180.0" y="287.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">agent.config.json</text>
+<text x="180.0" y="305.0" font-size="11.5" font-weight="400" fill="#595959" text-anchor="middle">产品划分 · 合规等级 · 语言</text>
+<rect x="50" y="430" width="260" height="56" rx="6" fill="#ffffff" stroke="#FA8C16" stroke-width="1.2"/>
+<text x="180.0" y="455.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">文档生成 workflow（可选）</text>
+<text x="180.0" y="473.0" font-size="11.5" font-weight="400" fill="#595959" text-anchor="middle">手动 · 随发版 · 发版之后</text>
+<rect x="450" y="70" width="330" height="540" rx="10" fill="#E6F4FF" stroke="#1677FF" stroke-width="1.5"/>
+<text x="615" y="98" font-size="16" font-weight="700" fill="#0958D9" text-anchor="middle">AtomUI.Tools</text>
+<text x="615" y="117" font-size="11.5" font-weight="400" fill="#0958D9" text-anchor="middle">标准与生产工具</text>
+<rect x="470" y="134" width="290" height="56" rx="6" fill="#ffffff" stroke="#1677FF" stroke-width="1.2"/>
+<text x="615.0" y="159.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">Agent 文档标准与契约</text>
+<text x="615.0" y="177.0" font-size="11.5" font-weight="400" fill="#595959" text-anchor="middle">知识包 schema · 库协议 · 消费契约</text>
+<rect x="470" y="202" width="290" height="48" rx="6" fill="#ffffff" stroke="#1677FF" stroke-width="1.2"/>
+<text x="615.0" y="223.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">导出声明特性包</text>
+<text x="615.0" y="241.0" font-size="11.5" font-weight="400" fill="#595959" text-anchor="middle">AtomUI.Tools.Agent.Annotations · 仅编译期</text>
+<rect x="470" y="288" width="290" height="80" rx="6" fill="#1677FF" stroke="#0958D9" stroke-width="1.2"/>
+<text x="615.0" y="325.0" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">工具 atomui-agent-docs</text>
+<text x="615.0" y="343.0" font-size="11.5" font-weight="400" fill="#E6F4FF" text-anchor="middle">抽取 · Token 计算 · 合并 · 渲染 · 发布</text>
+<rect x="470" y="430" width="290" height="56" rx="6" fill="#ffffff" stroke="#1677FF" stroke-width="1.2"/>
+<text x="615.0" y="455.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">可复用 workflow</text>
+<text x="615.0" y="473.0" font-size="11.5" font-weight="400" fill="#595959" text-anchor="middle">publish-agent-docs</text>
+<rect x="470" y="530" width="290" height="56" rx="6" fill="#ffffff" stroke="#1677FF" stroke-width="1.2"/>
+<text x="615.0" y="555.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">读取器包</text>
+<text x="615.0" y="573.0" font-size="11.5" font-weight="400" fill="#595959" text-anchor="middle">AtomUI.Tools.Agent.Knowledge</text>
+<rect x="890" y="190" width="230" height="320" rx="10" fill="#F6FFED" stroke="#52C41A" stroke-width="1.5"/>
+<text x="1005" y="218" font-size="16" font-weight="700" fill="#237804" text-anchor="middle">AtomUI.AgentDocs</text>
+<text x="1005" y="237" font-size="11.5" font-weight="400" fill="#237804" text-anchor="middle">Agent 文档库 · 交换介质</text>
+<rect x="910" y="258" width="190" height="60" rx="6" fill="#ffffff" stroke="#52C41A" stroke-width="1.2"/>
+<text x="1005.0" y="285.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">bundle.json · manifest</text>
+<text x="1005.0" y="303.0" font-size="11.5" font-weight="400" fill="#595959" text-anchor="middle">给程序读取</text>
+<rect x="910" y="420" width="190" height="60" rx="6" fill="#ffffff" stroke="#52C41A" stroke-width="1.2"/>
+<text x="1005.0" y="447.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">llms.txt 与页面</text>
+<text x="1005.0" y="465.0" font-size="11.5" font-weight="400" fill="#595959" text-anchor="middle">给模型阅读</text>
+<rect x="1220" y="70" width="210" height="440" rx="10" fill="#F9F0FF" stroke="#722ED1" stroke-width="1.5"/>
+<text x="1325" y="98" font-size="16" font-weight="700" fill="#391085" text-anchor="middle">AtomUI.Cli</text>
+<text x="1325" y="117" font-size="11.5" font-weight="400" fill="#391085" text-anchor="middle">消费与执行</text>
+<rect x="1238" y="134" width="174" height="48" rx="6" fill="#ffffff" stroke="#722ED1" stroke-width="1.2"/>
+<text x="1325.0" y="163.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">知识查询命令</text>
+<rect x="1238" y="194" width="174" height="48" rx="6" fill="#ffffff" stroke="#722ED1" stroke-width="1.2"/>
+<text x="1325.0" y="223.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">MCP server</text>
+<rect x="1238" y="262" width="174" height="56" rx="6" fill="#ffffff" stroke="#722ED1" stroke-width="1.2"/>
+<text x="1325.0" y="287.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">项目分析</text>
+<text x="1325.0" y="305.0" font-size="11.5" font-weight="400" fill="#595959" text-anchor="middle">lint · usage · migrate</text>
+<rect x="1238" y="330" width="174" height="48" rx="6" fill="#ffffff" stroke="#722ED1" stroke-width="1.2"/>
+<text x="1325.0" y="359.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">setup 写入</text>
+<rect x="910" y="660" width="190" height="56" rx="6" fill="#F5F5F5" stroke="#8c8c8c" stroke-width="1.2"/>
+<text x="1005.0" y="693.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">AI 编码 Agent</text>
+<rect x="1170" y="660" width="120" height="56" rx="6" fill="#F5F5F5" stroke="#8c8c8c" stroke-width="1.2"/>
+<text x="1230.0" y="693.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">开发者</text>
+<rect x="1310" y="660" width="120" height="56" rx="6" fill="#F5F5F5" stroke="#8c8c8c" stroke-width="1.2"/>
+<text x="1370.0" y="693.0" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">用户项目</text>
+<path d="M470,162 L332,162" fill="none" stroke="#434343" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<rect x="350.2" y="140" width="79.5" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="390" y="154" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">① 规范约束</text>
+<path d="M470,226 L332,226" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="341.8" y="204" width="96.5" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="390" y="218" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">② NuGet 引用</text>
+<path d="M330,328 L468,328" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="362.8" y="306" width="54.5" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="390" y="320" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">③ 输入</text>
+<path d="M310,458 L468,458" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="362.8" y="436" width="54.5" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="390" y="450" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">④ 调用</text>
+<path d="M615,430 L615,370" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="625.5" y="390" width="35.0" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="643" y="404" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">运行</text>
+<path d="M760,328 L888,328" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="779.0" y="306" width="92.0" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="825" y="320" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">⑤ 推送生成物</text>
+<path d="M1100,288 L1218,288" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="1114.0" y="266" width="92.0" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1160" y="280" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">⑥ 读取知识包</text>
+<path d="M760,558 L1180,558 L1180,470 L1218,470" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="811.8" y="536" width="96.5" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="860" y="550" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">⑦ NuGet 引用</text>
+<path d="M1005,480 L1005,658" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="954.0" y="586" width="102.0" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1005" y="600" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">⑩ 按 URL 阅读</text>
+<path d="M1232,510 L1232,612 L1060,612 L1060,658" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="1099.8" y="590" width="92.5" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1146" y="604" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">⑧ MCP tools</text>
+<path d="M1262,510 L1262,658" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="1258.0" y="626" width="79.5" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1262" y="640" font-size="12.5" font-weight="500" fill="#262626" text-anchor="start">⑧ 命令输出</text>
+<path d="M1380,510 L1380,658" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="1329.8" y="570" width="100.5" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1380" y="584" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">⑨ 分析 · 写入</text>
+<path d="M1005,716 L1005,756 L1370,756 L1370,718" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="1160.0" y="734" width="60.0" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1190" y="748" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">编写代码</text>
+<rect x="30" y="560" width="380" height="170" rx="8" fill="#FAFAFA" stroke="#D9D9D9" stroke-width="1"/>
+<text x="48" y="586" font-size="13" font-weight="700" fill="#1f1f1f" text-anchor="start">图例</text>
+<path d="M48,610 L108,610" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="120" y="615" font-size="12.5" font-weight="400" fill="#1f1f1f" text-anchor="start">数据、调用或包引用</text>
+<path d="M48,636 L108,636" stroke="#434343" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<text x="120" y="641" font-size="12.5" font-weight="400" fill="#1f1f1f" text-anchor="start">规范约束</text>
+<text x="48" y="668" font-size="12.5" font-weight="400" fill="#1f1f1f" text-anchor="start">① – ⑩ 对应正文「交互清单」中的编号</text>
+<text x="48" y="692" font-size="12.5" font-weight="400" fill="#1f1f1f" text-anchor="start">抽取在工具进程中进行，不进入生态项目的编译；</text>
+<text x="48" y="712" font-size="12.5" font-weight="400" fill="#1f1f1f" text-anchor="start">生态项目与 AtomUI.Cli 只经 Agent 文档库交换知识</text>
+<rect x="50" y="338" width="260" height="46" rx="6" fill="#ffffff" stroke="#FA8C16" stroke-width="1.2"/>
+<text x="180.0" y="357" font-size="13" font-weight="600" fill="#1f1f1f" text-anchor="middle">本地开发机运行工具（可选）</text>
+<text x="180.0" y="374" font-size="11.5" font-weight="400" fill="#595959" text-anchor="middle">atomui-agent-docs run · 可一次多个项目</text>
+<path d="M310,361 L468,361" fill="none" stroke="#434343" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="345.0" y="338" width="90.0" height="19" rx="3" fill="#ffffff" fill-opacity="0.92"/>
+<text x="390" y="352" font-size="12.5" font-weight="500" fill="#262626" text-anchor="middle">④ 直接运行</text>
+</svg>

@@ -13,7 +13,8 @@
 2. **集中**：每个程序集的全部导出声明集中在**唯一**一个文件 `Properties/LLMsExports.cs` 中，一处即可审阅本程序集
    对 AI 暴露的全部表面。
 3. **类型安全**：声明以 `typeof(T)` 与 `nameof(T.Member)` 引用目标；重命名随 IDE 重构同步，删除即编译失败。
-4. **仅编译期**：声明特性全部带 `[Conditional("ATOMUI_AGENT_KNOWLEDGE")]`，不进入发布程序集的元数据；产品对
+4. **仅编译期**：声明特性全部带 `[Conditional("ATOMUI_AGENT_KNOWLEDGE")]`。产品自己的构建从不定义该符号，声明不进入任何
+   程序集的元数据；只有工具在抽取时定义它，使声明参与语义分析。产品对
    `AtomUI.Tools.Agent.Annotations` 无运行时依赖。主题角色映射是唯一例外：它必须随发布程序集被下游产品读到，因此使用 BCL 的
    `AssemblyMetadataAttribute`，同样不引入运行时依赖。
 5. **显式导出**：只有被声明导出的类型才进入知识清单；未声明的公开类型不会被 AI 看到。
@@ -42,7 +43,7 @@
 ```
 
 组件节内按分类枚举顺序、分组、类型名排序；数据类型与排除节按类型名排序。排序只为便于审阅，
-生成器的输出顺序不依赖声明顺序。
+抽取器的输出顺序不依赖声明顺序。
 
 ## 声明特性
 
@@ -214,7 +215,7 @@ public sealed class LLMsExcludeAttribute : Attribute
 
 ## 规则与诊断
 
-以下规则由 `AtomUI.Tools.Agent.SourceGeneration` 中的 Analyzer 在 `AtomUIAgentKnowledge=true` 时检查：
+以下规则由 `atomui-agent-docs extract` 在抽取时检查：
 
 | ID | 规则 |
 | --- | --- |
@@ -223,7 +224,7 @@ public sealed class LLMsExcludeAttribute : Attribute
 | `ATOMUIAGENT008` | `public`、非抽象、派生自 `Avalonia.Controls.Control` 的类，既未被 `LLMsExport` 导出，也未被 `LLMsExclude` 排除，且不在约定排除的命名空间中 |
 | `ATOMUIAGENT009` | 本规范的特性出现在 `Properties/LLMsExports.cs` 以外的文件中 |
 | `ATOMUIAGENT010` | 导出、数据类型或排除的目标类型不在本程序集内，或不是 `public` |
-| `ATOMUIAGENT011` | 同一类型被多次 `LLMsExport`，或同时被导出与整体排除；多次导出时生成器只输出一项，按以下全序选取，与声明顺序无关：`LLMsCategory` 枚举值最小；其次 `Group` 序数最小（未设置者优先）；其次 `Kind` 枚举值最小；其次 `ItemsProperty`（按声明值）序数最小（未设置者优先）；其次 `ItemData` 类型 ID 按声明顺序连接后序数最小；最后源位置（文件路径序数、再文本位置）最前。其余各项均报告本诊断 |
+| `ATOMUIAGENT011` | 同一类型被多次 `LLMsExport`，或同时被导出与整体排除；多次导出时抽取器只输出一项，按以下全序选取，与声明顺序无关：`LLMsCategory` 枚举值最小；其次 `Group` 序数最小（未设置者优先）；其次 `Kind` 枚举值最小；其次 `ItemsProperty`（按声明值）序数最小（未设置者优先）；其次 `ItemData` 类型 ID 按声明顺序连接后序数最小；最后源位置（文件路径序数、再文本位置）最前。其余各项均报告本诊断 |
 | `ATOMUIAGENT012` | `ItemsProperty`（显式设置或声明了 `ItemData` 时检查）在组件及基类链上不是 `public` 实例属性，也没有对应的 `public static` `<名称>Property` 字段；或 `LLMsExclude` 的成员名在目标类型及其基类链上不存在或不是 `public` |
 
 产品 CI 应把 `ATOMUIAGENT009`–`ATOMUIAGENT012` 设为错误（它们只可能是声明写错）。

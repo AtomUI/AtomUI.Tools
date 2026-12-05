@@ -29,6 +29,7 @@ docs/
 |   |-- overview.md
 |   |-- agent-docs/
 |   |   |-- overview.md
+|   |   |-- collaboration.md
 |   |   |-- conformance.md
 |   |   |-- knowledge-model.md
 |   |   |-- llms-exports.md

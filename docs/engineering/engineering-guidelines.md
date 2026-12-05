@@ -215,7 +215,7 @@ docs/
 │   ├── overview.md                      # 工具设计导航
 │   ├── architecture.md                  # Agent 文档工具链架构：阶段、产物、分层、扩展点、跨工具不变量
 │   ├── agent-knowledge/
-│   │   └── overview.md                  # Agent 知识抽取工具：基础包分层、职责边界、扩展点、打包、开关
+│   │   └── overview.md                  # Agent 知识抽取：工具侧加载与抽取、主题识别、插件、产品接入
 │   └── llms-generator/
 │       ├── overview.md                  # 定位、命令、模块、流程、测试、维护不变量
 │       └── publishing.md                # 发布流水线（可复用 workflow、Gitee 镜像）
@@ -223,6 +223,7 @@ docs/
 │   ├── overview.md                      # 协议导航
 │   ├── agent-docs/
 │   │   ├── overview.md                  # AtomUI Agent 文档标准入口
+│   │   ├── collaboration.md             # 三方分工与交互规范（含架构图）
 │   │   ├── conformance.md               # 总则、标准版本与合规等级 L1–L3
 │   │   ├── knowledge-model.md           # 知识模型 K1–K28（标准核心）
 │   │   ├── llms-exports.md              # LLMs 导出声明规范（Properties/LLMsExports.cs）

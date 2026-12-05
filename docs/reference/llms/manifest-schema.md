@@ -72,7 +72,7 @@
   "generator": { "name": "atomui-agent-docs", "version": "1.0.0" },
   "standard": 1,
   "conformanceLevel": "L2",
-  "extractor": { "name": "AtomUI.Tools.Agent.SourceGeneration", "version": "1.0.0" },
+  "extractor": { "name": "AtomUI.Tools.Agent.Extraction", "version": "1.0.0" },
   "packages": ["AtomUI.Controls", "AtomUI.Desktop.Controls"],
   "bundle": { "path": "bundle.json", "bytes": 2048311, "sha256": "…" },
   "description": { "cn": "AtomUI 桌面端控件库……", "en": "AtomUI desktop control library……" },

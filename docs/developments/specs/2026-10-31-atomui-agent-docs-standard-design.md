@@ -126,3 +126,30 @@ P4（Cli 对接）由 S7 取代。
 - 三项取舍：产品短名由 `agent.config.json` 新增的 `aliases` 提供；CLI 的 `--lang zh` 在读取时映射为库语言代码 `cn`；
   `changelog` 由版本间知识包差异与迁移指南构成，不收录发布说明原文。
 - CLI 侧设计见 AtomUI.Cli 仓库 `docs/architecture/agent-docs-integration-design.md`。
+
+### 2026-12-04：抽取移出产品的编译过程
+
+用户明确要求：文档生成不得干扰生态项目的编译，必须与产品的编译过程完全抽离。据此取代第 3 节中的三条决策：
+
+| 被取代的决策 | 新结论 | 理由 |
+| --- | --- | --- |
+| 抽取实现：Roslyn 语义模型 source generator | 仍用 Roslyn 语义模型，但宿主改为工具进程：`atomui-agent-docs extract` 用 MSBuildWorkspace 加载产品项目后抽取 | 生成器运行在产品编译内，即使默认关闭也占用编译过程；且 Source Generator 看不到其他生成器的产出，AtomUI 的 Token 引用标记扩展与 Semantic Part 样式类型都由其自有生成器产出，在编译内无法抽取 |
+| 产物通道：生成器产出含事实 JSON 常量的 `.g.cs`，构建后以 MetadataLoadContext 导出 | 工具直接写出知识清单；产品程序集中不含任何知识数据 | 不再需要把数据塞进程序集再读出，也不再需要隔离「知识构建」与正式构建 |
+| 性能：`AtomUIAgentKnowledge` 开关控制，默认关闭 | 取消开关。产品只引用只含编译期特性的 Annotations；本仓库不向产品分发任何 Source Generator、Analyzer、MSBuild 属性或构建目标 | 用户约束「不得影响日常开发编译时长」由结构保证，而不是靠开关 |
+
+连带变化：规范检查（`ATOMUIAGENT` 规则）改为抽取期由工具执行；原先的 MSBuild 属性（主题 AXAML 位置等）改为 `agent.config.json` 字段
+（`projects`、`targetFramework`、`themeFiles`、`ruleSeverity`、`extractionPlugins`）；产品 SG 扩展点改为抽取插件；打包规则中「分析器程序集」
+相关内容作废。主题知识契约同时更正：Token 引用入口以 `<X>TokenResourceExtension` 的泛型实参为引用枚举，不再约定枚举名为 `<X>TokenKind`
+（AtomUI 实际的引用枚举是同时含全局与组件 Token 的 `<X>TokenKey`）。实施前先在 AtomUI 上验证工具侧加载（路线图 V0）。
+
+### 2026-12-04：文档生成与产品发版解耦
+
+用户要求：由发版 workflow 触发知识生成应当是可选的，不强制。结论：文档生成是独立流程，触发方式（手动、随发版、发版之后、本地运行）
+全部可选；workflow 增加 `ref` 输入，可为任意已发布版本生成或补生成；文档生成失败不影响发版；文档库不保证包含产品的每个已发布版本，
+消费方按版本解析规则回退。
+
+### 2026-12-04：本地开发机生成并推送
+
+用户要求：本地开发机也能用工具为所有生态项目生成文档并推送到 AtomUI.AgentDocs。结论：本地运行是与 CI workflow 并列的正式路径。
+新增 `run` 子命令（一个或多个仓库，按产品依赖排序，依次 extract、tokens、generate、verify）；工具仍不执行 git 操作，提交与推送由
+维护者完成；用于发布时要求干净工作区并检出目标 tag，否则默认拒绝写入；文档库接受发布机器人与有写权限维护者两类推送。

@@ -65,7 +65,7 @@ manifest 的 `bundle` 字段中，与版本目录一起不可变（例外见 [Ag
   "version": "6.3.2",
   "repository": "AtomUI/AtomUI",
   "sourceCommit": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
-  "extractor": { "name": "AtomUI.Tools.Agent.SourceGeneration", "version": "1.1.0" },
+  "extractor": { "name": "AtomUI.Tools.Agent.Extraction", "version": "1.1.0" },
   "tool": { "name": "atomui-agent-docs", "version": "1.1.0" },
   "themeContract": 1,
   "sinceBase": "6.3.1"

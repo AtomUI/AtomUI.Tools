@@ -214,7 +214,7 @@
 
 ### 定制边界
 
-- 外观定制使用组件 Token（`ButtonTokenKind`）与 Semantic Part Style。
+- 外观定制使用组件 Token（经 `ButtonTokenResource` 引用）与 Semantic Part Style。
 - `PART_*` 等模板节点名属于内部实现，不得作为样式选择器依据。
 
 ## 注意事项

@@ -32,13 +32,17 @@ Token 表），只能通过标识符引用。
 
 ## agent.config.json
 
-仓库级声明：仓库遵守的标准版本，以及仓库发布的全部产品。它取代 P1 `llms.config.json` 的源侧职责。
+仓库级声明：仓库遵守的标准版本、工具要加载的项目，以及仓库发布的全部产品。它是产品向工具提供配置的唯一位置，产品不需要为
+Agent 文档设置任何 MSBuild 属性或构建配置。它取代 P1 `llms.config.json` 的源侧职责。
 
 ```json
 {
   "standard": 1,
   "repository": "AtomUI/AtomUI",
+  "projects": ["AtomUI.slnx"],
+  "targetFramework": "net10.0",
   "ignoredAssemblies": ["AtomUI.Toolkits.GalleryBase"],
+  "ruleSeverity": { "ATOMUIAGENT001": "error", "ATOMUIAGENT003": "error", "ATOMUIAGENT008": "error" },
   "products": [
     {
       "id": "AtomUI.Desktop",
@@ -53,6 +57,7 @@ Token 表），只能通过标识符引用。
       "carrierPackage": "AtomUI.Desktop.Controls",
       "narrativeRoot": "docs/agent/desktop",
       "samples": "samples/Agent.Desktop",
+      "themeFiles": ["src/AtomUI.Desktop.Controls/**/Themes/**/*.axaml"],
       "groups": { "statistical": { "cn": "统计图表", "en": "Statistical" } },
       "relatedDocs": [ ["Ant Design", "https://ant.design/"] ]
     },
@@ -78,7 +83,11 @@ Token 表），只能通过标识符引用。
 | --- | --- |
 | `standard` | 必填；仓库遵守的[标准版本](conformance.md)，对仓库内全部产品生效 |
 | `repository` | 必填；源仓库标识 `<owner>/<name>`，写入知识包来源信息，并用于产品 ID 归属校验 |
-| `ignoredAssemblies` | 可选；开关构建会产出知识清单、但不属于任何产品的程序集（如 Gallery、工具） |
+| `projects` | 必填；工具要加载的解决方案或项目文件，相对仓库根。工具自己加载它们做语义分析，不参与产品的编译 |
+| `targetFramework` | 项目有多个目标框架时必填；工具按该目标框架加载 |
+| `ignoredAssemblies` | 可选；`projects` 中会被加载、但不属于任何产品的程序集（如 Gallery、测试、工具），不抽取 |
+| `ruleSeverity` | 可选；规范检查规则 ID 到 `warning` 或 `error` 的映射，默认全部为 `warning` |
+| `extractionPlugins` | 可选；产品抽取插件的项目文件路径列表，见 [Agent 知识抽取](../../tools/agent-knowledge/overview.md) |
 | `products` | 必填，至少一项；按下表声明每个产品 |
 
 | 产品字段 | 说明 |
@@ -94,12 +103,13 @@ Token 表），只能通过标识符引用。
 | `carrierPackage` | 可选；承载包内文档的 NuGet 包，必须是本产品某个程序集的包 ID |
 | `narrativeRoot` | 叙述根目录，相对仓库根。仓库只有一个产品时可省略（默认 `docs/agent`）；多个产品时必填，且互不相同、互不嵌套 |
 | `samples` | 示例工程目录，相对仓库根。仓库只有一个产品时可省略（默认 `samples/Agent`）；多个产品时，需要示例的产品必填，且互不相同 |
+| `themeFiles` | 可选；本产品主题 AXAML 的 glob 列表，相对仓库根，用于抽取主题来源默认值与抽象模板结构；缺省为本产品各项目目录下的 `**/Themes/**/*.axaml` |
 | `groups` | 可选；分组 ID 到各语言标题的映射，只能包含本产品程序集中 `LLMsExport` 使用的分组 |
 | `relatedDocs` | 可选；产品 llms.txt `## Optional` 节中的外链，`[标题, 绝对 http(s) URL]` 二元组列表 |
 
 规则：
 
-- **程序集归属**：知识汇集目录中的每份知识清单必须恰好属于一个产品，或列在 `ignoredAssemblies` 中，否则合并失败，
+- **程序集归属**：`projects` 加载到的每个带导出声明的程序集必须恰好属于一个产品，或列在 `ignoredAssemblies` 中，否则失败，
   不静默丢弃。
 - **同仓库多产品的顺序**：一次运行按产品间依赖排序（产品 A 的程序集引用了产品 B 的程序集，则先生成 B），先生成的
   产品知识包对后生成的产品可见，就像它已在 Agent 文档库中一样；存在循环依赖时失败。
@@ -137,7 +147,7 @@ alternatives:
 英文译本的章节标题为 `## When to use`、`## When not to use`、`## Composition`、`## Pitfalls`。
 
 正文中引用 API 一律用反引号包住标识符：`` `Button.IsLoading` ``、`` `atom:Space` ``、
-`` `ButtonTokenKind.ContentPadding` ``。生成器对照知识清单校验这些引用（见 [校验与验收](validation.md)）。
+`` `ButtonTokenKey.ContentPadding` ``。工具对照知识清单校验这些引用（见 [校验与验收](validation.md)）。
 
 ## 产品级叙述
 
@@ -195,4 +205,4 @@ Avalonia 应用工程，不引用 Gallery、测试或内部项目。
 - 示例只使用公开 API、内联数据或示例自身 code-behind 中的简单数据；禁止 `gallery:` 资源、
   ViewModel 框架与外部服务。
 - 单个示例不超过 60 行，聚焦一个用法。
-- 工程在 CI 中编译（`AtomUIAgentKnowledge=true` 流水线），编译失败即标准校验失败。
+- 工程在发布流水线与 PR 校验中编译，编译失败即标准校验失败。
